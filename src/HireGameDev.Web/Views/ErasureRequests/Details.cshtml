@@ -1,0 +1,38 @@
+@model HireGameDev.Web.Controllers.ErasureDetailsPage
+@{ ViewData["Title"] = "Deletion request details"; }
+<section class="p-sg-stack">
+    <a asp-action="Review">← Deletion requests</a>
+    <header><h1>Deletion request details</h1>
+        <p>@Model.Scope · @Model.RequestedAt.ToUniversalTime().ToString("u")</p>
+        <p>Account: @Model.Email<br />User ID: @Model.UserId<br />Request ID: @Model.RequestId<br />Account status: @(Model.IsDeleted ? "Marked deleted" : Model.IsActive ? "Active" : "Inactive")</p>
+    </header>
+    <section class="c-card"><h2>Linked data overview</h2>
+        <p>This is a partial, live database overview—not an exhaustive inventory or proof of deletion. Counts can change while a request is being handled.</p>
+        <ul>
+            <li>Candidate profile: @(Model.HasCandidate ? "Present" : "Not found"); profile photo reference: @(Model.HasPhoto ? "Present" : "Not found")</li>
+            <li>Applications: @Model.Applications; stored application snapshots: @Model.Snapshots</li>
+            <li>Studios owned: @Model.OwnedStudios; Studio memberships: @Model.StudioMemberships; jobs posted: @Model.PostedJobs</li>
+            <li>Consent records: @Model.Consents; resume parse log entries: @Model.ResumeLogs</li>
+        </ul>
+        <p>Also check profile details, Identity credentials, audit and security logs, other activity, Studio data, files, providers, external exports and backups. A file reference does not prove whether an object exists.</p>
+        @if (Model.OwnedStudios > 0) { <p><strong>Studio ownership needs separate review.</strong> Do not remove the owner without an approved plan for the Studio and its members.</p> }
+    </section>
+    <section class="c-card"><h2>Deletion is not available here</h2>
+        <p><strong>There is no account or data deletion action on this page.</strong> Legal holds, linked records, file deletion and backup reconciliation are not implemented. Do not run ad hoc deletion commands against real data; escalate until a supported and approved process exists.</p>
+        <p><a asp-action="Process">Open the manual privacy checklist</a></p>
+    </section>
+    <section class="c-card"><h2>Backup and communication follow-up</h2>
+        <p>Record that an action was documented in the restricted case record. These entries do not delete backups, send a message, verify the action, or track deadlines. Do not include personal data or message contents in the reason.</p>
+        <form asp-action="RecordFollowUp" method="post" class="c-form">
+            <input type="hidden" name="requestId" value="@Model.RequestId" />
+            <label>Action <select name="kind" required><option value="">Choose an action</option><option value="backup">Backup follow-up documented</option><option value="communication">Communication documented</option></select></label>
+            <label>Non-sensitive reason or restricted case reference <input class="c-input" name="reason" maxlength="500" required /></label>
+            <label><input type="checkbox" name="confirmed" value="true" required /> I recorded this action in the restricted case record and understand this button does not perform it.</label>
+            <button class="c-btn c-btn--secondary" type="submit">Record follow-up</button>
+        </form>
+        <h3>Recent follow-up entries</h3>
+        @if (Model.FollowUps.Count == 0) { <p>No follow-up entries recorded here.</p> }
+        <ul>@foreach (var entry in Model.FollowUps) { <li>@entry.At.ToUniversalTime().ToString("u") — @(entry.Action == "account.erasure_backup_followup_recorded" ? "Backup follow-up" : "Communication") — @entry.Reason</li> }</ul>
+        <p>Showing up to 50 entries. Keep the full case history and backup deadlines in the restricted case record.</p>
+    </section>
+</section>

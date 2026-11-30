@@ -86,6 +86,64 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
     }
 
     [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
+    [HttpGet("details/{requestId}")]
+    public async Task<IActionResult> Details(string requestId, CancellationToken ct)
+    {
+        Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
+        if (!await IsActiveAdmin(ct)) return Forbid();
+        if (!Guid.TryParse(requestId, out var id) || id == Guid.Empty) return NotFound();
+        var key = id.ToString();
+        var request = await db.AuditLogs.AsNoTracking().Where(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+            a.ActorType == AuditActorType.User && (a.Action == "account.erasure_requested" || a.Action == "data.erasure_requested"))
+            .Select(a => new { a.ActorUserId, a.Action, a.CreatedAt }).FirstOrDefaultAsync(ct);
+        if (request?.ActorUserId is not Guid userId) return NotFound();
+        var user = await db.Users.AsNoTracking().Where(u => u.Id == userId)
+            .Select(u => new { u.Email, u.IsActive, u.DeletedAt }).SingleOrDefaultAsync(ct);
+        if (user is null) return NotFound();
+        var candidate = await db.CandidateProfiles.AsNoTracking().Where(c => c.UserId == userId)
+            .Select(c => new { c.Id, HasPhoto = c.PhotoPath != null }).SingleOrDefaultAsync(ct);
+        var candidateId = candidate?.Id;
+        var candidateKey = candidateId.GetValueOrDefault();
+        var applications = db.Applications.AsNoTracking().Where(a => candidateKey != Guid.Empty && a.CandidateId == candidateKey);
+        var snapshots = await (from snapshot in db.ApplicationSnapshots.AsNoTracking()
+            join app in applications on snapshot.ApplicationId equals app.Id select snapshot.ApplicationId).CountAsync(ct);
+        var events = await db.AuditLogs.AsNoTracking().Where(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+            a.ActorType == AuditActorType.Admin && (a.Action == "account.erasure_backup_followup_recorded" ||
+            a.Action == "account.erasure_communication_recorded"))
+            .OrderByDescending(a => a.CreatedAt).ThenByDescending(a => a.Id)
+            .Select(a => new ErasureFollowUp(a.Action, a.CreatedAt, a.Reason)).Take(50).ToListAsync(ct);
+        var model = new ErasureDetailsPage(key, userId, user.Email, user.IsActive, user.DeletedAt != null,
+            request.Action == "data.erasure_requested" ? "Data deletion" : "Account deletion", request.CreatedAt,
+            candidateId.HasValue, candidate?.HasPhoto ?? false, await applications.CountAsync(ct), snapshots,
+            await db.StudioProfiles.AsNoTracking().CountAsync(s => s.OwnerUserId == userId, ct),
+            await db.StudioMembers.AsNoTracking().CountAsync(m => m.UserId == userId, ct),
+            await db.Jobs.AsNoTracking().CountAsync(j => j.PostedByUserId == userId, ct),
+            await db.ConsentRecords.AsNoTracking().CountAsync(c => c.UserId == userId, ct),
+            await db.ResumeParseLogs.AsNoTracking().CountAsync(r => r.UserId == userId, ct), events);
+        return View(model);
+    }
+
+    // The case record, not audit reasons, holds any sensitive details and operational deadlines.
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
+    [HttpPost("follow-up"), ValidateAntiForgeryToken, EnableRateLimiting(RateLimitPolicies.CandidateSettingsWrite)]
+    public async Task<IActionResult> RecordFollowUp(string? requestId, string? kind, string? reason, bool confirmed, CancellationToken ct)
+    {
+        Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
+        if (!await IsActiveAdmin(ct)) return Forbid();
+        reason = reason?.Trim();
+        if (!ModelState.IsValid || !confirmed || !Guid.TryParse(requestId, out var id) || id == Guid.Empty ||
+            kind is not ("backup" or "communication") || string.IsNullOrWhiteSpace(reason) || reason.Length > 500) return BadRequest();
+        var key = id.ToString();
+        if (!await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+            a.ActorType == AuditActorType.User && (a.Action == "account.erasure_requested" || a.Action == "data.erasure_requested"), ct)) return NotFound();
+        db.AuditLogs.Add(new AuditLog { ActorUserId = Actor, ActorType = AuditActorType.Admin, EntityType = "erasure_request", EntityId = key,
+            Action = kind == "backup" ? "account.erasure_backup_followup_recorded" : "account.erasure_communication_recorded",
+            Reason = reason, CreatedAt = clock.UtcNow });
+        await db.SaveChangesAsync(ct);
+        return RedirectToAction(nameof(Details), new { requestId = key });
+    }
+
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     [HttpGet("process")]
     public async Task<IActionResult> Process(CancellationToken ct)
     {
@@ -142,3 +200,8 @@ public sealed record ErasureRequestRow(string RequestId, Guid UserId, string? Em
 public sealed record ErasureReviewPage(string Status, IReadOnlyList<ErasureRequestRow> Requests, int Page, int TotalPages);
 
 public sealed record ErasureRequestStatus(DateTimeOffset RequestedAt, string Scope, bool Reviewed, bool Fulfilled);
+
+public sealed record ErasureFollowUp(string Action, DateTimeOffset At, string? Reason);
+public sealed record ErasureDetailsPage(string RequestId, Guid UserId, string? Email, bool IsActive, bool IsDeleted,
+    string Scope, DateTimeOffset RequestedAt, bool HasCandidate, bool HasPhoto, int Applications, int Snapshots,
+    int OwnedStudios, int StudioMemberships, int PostedJobs, int Consents, int ResumeLogs, IReadOnlyList<ErasureFollowUp> FollowUps);
