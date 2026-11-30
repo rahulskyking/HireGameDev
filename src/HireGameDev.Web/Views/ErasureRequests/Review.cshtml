@@ -1,18 +1,40 @@
-@model IReadOnlyList<HireGameDev.Web.Controllers.ErasureRequestRow>
+@model HireGameDev.Web.Controllers.ErasureReviewPage
 @{ ViewData["Title"] = "Account erasure requests"; }
 <section class="p-sg-stack">
-    <h1>Account erasure requests</h1>
-    <p>Oldest 100 unreviewed requests. Marking reviewed only removes a request from this list; it does not delete data or confirm completion. Follow the manual privacy process and contact the account holder as appropriate. Do not include personal details in the audit reason.</p>
-    @if (Model.Count == 0) { <p>No unreviewed requests.</p> }
-    @foreach (var request in Model)
+    <a asp-controller="Admin" asp-action="Index">← Admin console</a>
+    <header><h1>Account erasure requests</h1>
+        <p>Requests require a manual process. <strong>Review does not delete data, complete the request or notify the account holder.</strong></p>
+        <p><a asp-action="Process">Open the manual privacy checklist →</a></p>
+    </header>
+    <nav class="c-btn-group" aria-label="Request review status">
+        <a class="c-btn c-btn--secondary" asp-action="Review" asp-route-status="unreviewed" aria-current="@(Model.Status == "unreviewed" ? "page" : null)">Awaiting review</a>
+        <a class="c-btn c-btn--secondary" asp-action="Review" asp-route-status="reviewed" aria-current="@(Model.Status == "reviewed" ? "page" : null)">Reviewed</a>
+    </nav>
+    <p>Showing @(Model.Status == "reviewed" ? "reviewed" : "unreviewed") requests, oldest first. Reviewed requests remain available here; their presence does not indicate completion.</p>
+    @if (Model.Requests.Count == 0) { <p>No requests in this view.</p> }
+    @foreach (var request in Model.Requests)
     {
         <article class="c-card">
-            <p>Requested: @request.RequestedAt.ToString("u")<br />Account: @request.Email<br />User ID: @request.UserId<br />Request ID: @request.RequestId</p>
-            <form asp-action="MarkReviewed" method="post">
-                <input type="hidden" name="requestId" value="@request.RequestId" />
-                <label>Review reason <input name="reason" maxlength="500" required /></label>
-                <button class="c-btn c-btn--primary" type="submit">Mark reviewed</button>
-            </form>
+            <h2>@(request.Reviewed ? "Reviewed — follow-up may still be needed" : "Awaiting review")</h2>
+            <p>Requested: @request.RequestedAt.ToUniversalTime().ToString("u")<br />Account: @request.Email<br />User ID: @request.UserId<br />Request ID: @request.RequestId</p>
+            @if (!request.Reviewed)
+            {
+                <form asp-action="MarkReviewed" method="post" class="c-form">
+                    <input type="hidden" name="requestId" value="@request.RequestId" />
+                    <label>Non-sensitive review reason <input class="c-input" name="reason" maxlength="500" required /></label>
+                    <p>Do not put personal data, identity documents or detailed case notes in the audit reason.</p>
+                    <button class="c-btn c-btn--secondary" type="submit">Mark reviewed</button>
+                </form>
+            }
+            else { <p>Review is recorded. Check the restricted manual case record for follow-up; this screen cannot confirm deletion.</p> }
         </article>
+    }
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Erasure request pages" class="c-btn-group">
+            @if (Model.Page > 1) { <a asp-action="Review" asp-route-status="@Model.Status" asp-route-page="@(Model.Page - 1)">← Previous</a> }
+            <span>Page @Model.Page of @Model.TotalPages</span>
+            @if (Model.Page < Model.TotalPages) { <a asp-action="Review" asp-route-status="@Model.Status" asp-route-page="@(Model.Page + 1)">Next →</a> }
+        </nav>
     }
 </section>

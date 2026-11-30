@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using HireGameDev.Application.Abstractions;
 using HireGameDev.Domain.Entities;
+using HireGameDev.Domain.Constants;
 using HireGameDev.Domain.Enums;
 using HireGameDev.Infrastructure.Persistence;
 using HireGameDev.Web.Authorization;
@@ -21,6 +22,11 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
 {
     private Guid Actor => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
     private void Private() { Response.Headers.CacheControl = "private, no-store"; Response.Headers["Referrer-Policy"] = "no-referrer"; Response.Headers["X-Robots-Tag"] = "noindex, nofollow"; }
+    private Task<bool> IsActiveAdmin(CancellationToken ct) => (from u in db.Users.AsNoTracking()
+        join ur in db.UserRoles.AsNoTracking() on u.Id equals ur.UserId
+        join role in db.Roles.AsNoTracking() on ur.RoleId equals role.Id
+        where u.Id == Actor && u.IsActive && u.DeletedAt == null && role.NormalizedName == HireGameDevRoleNames.Admin.ToUpperInvariant()
+        select u.Id).AnyAsync(ct);
 
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -52,17 +58,35 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
 
     [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     [HttpGet("review")]
-    public async Task<IActionResult> Review(CancellationToken ct)
+    public async Task<IActionResult> Review(string? status, CancellationToken ct, int page = 1)
     {
         Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
-        if (!await db.Users.AsNoTracking().AnyAsync(u => u.Id == Actor && u.IsActive && u.DeletedAt == null, ct)) return Forbid();
-        var requests = await (from request in db.AuditLogs.AsNoTracking()
+        if (!await IsActiveAdmin(ct)) return Forbid();
+        status ??= "unreviewed";
+        if (status is not ("unreviewed" or "reviewed")) return BadRequest();
+        var query = from request in db.AuditLogs.AsNoTracking()
             join user in db.Users.AsNoTracking() on request.ActorUserId equals (Guid?)user.Id
-            where request.Action == "account.erasure_requested" && request.EntityType == "erasure_request"
-                && !db.AuditLogs.Any(review => review.EntityType == "erasure_request" && review.EntityId == request.EntityId && review.Action == "account.erasure_request_reviewed")
+            where request.Action == "account.erasure_requested" && request.EntityType == "erasure_request" && request.ActorType == AuditActorType.User
+            let reviewed = db.AuditLogs.Any(review => review.EntityType == "erasure_request" && review.EntityId == request.EntityId &&
+                review.Action == "account.erasure_request_reviewed" && review.ActorType == AuditActorType.Admin)
+            where status == "reviewed" ? reviewed : !reviewed
             orderby request.CreatedAt, request.Id
-            select new ErasureRequestRow(request.EntityId, user.Id, user.Email, request.CreatedAt)).Take(100).ToListAsync(ct);
-        return View(requests);
+            select new ErasureRequestRow(request.EntityId, user.Id, user.Email, request.CreatedAt, reviewed);
+        var count = await query.CountAsync(ct);
+        const int pageSize = 100;
+        var pages = Math.Max(1, (int)Math.Ceiling(count / (double)pageSize));
+        page = Math.Clamp(page, 1, pages);
+        var requests = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        return View(new ErasureReviewPage(status, requests, page, pages));
+    }
+
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
+    [HttpGet("process")]
+    public async Task<IActionResult> Process(CancellationToken ct)
+    {
+        Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
+        if (!await IsActiveAdmin(ct)) return Forbid();
+        return View();
     }
 
     [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
@@ -72,7 +96,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
         Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
         reason = reason?.Trim();
         if (!ModelState.IsValid || !Guid.TryParse(requestId, out var id) || id == Guid.Empty || string.IsNullOrWhiteSpace(reason) || reason.Length > 500) return BadRequest();
-        if (!await db.Users.AsNoTracking().AnyAsync(u => u.Id == Actor && u.IsActive && u.DeletedAt == null, ct)) return Forbid();
+        if (!await IsActiveAdmin(ct)) return Forbid();
         var key = id.ToString();
         if (!await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key && a.Action == "account.erasure_requested", ct)) return NotFound();
         if (!await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key && a.Action == "account.erasure_request_reviewed", ct))
@@ -84,6 +108,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
     }
 }
 
-public sealed record ErasureRequestRow(string RequestId, Guid UserId, string? Email, DateTimeOffset RequestedAt);
+public sealed record ErasureRequestRow(string RequestId, Guid UserId, string? Email, DateTimeOffset RequestedAt, bool Reviewed);
+public sealed record ErasureReviewPage(string Status, IReadOnlyList<ErasureRequestRow> Requests, int Page, int TotalPages);
 
 public sealed record ErasureRequestStatus(DateTimeOffset RequestedAt, bool Reviewed);
