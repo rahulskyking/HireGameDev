@@ -1,6 +1,6 @@
 # Application workflow
 
-This workflow is available automatically in the ASP.NET Core `Development` environment. It is not enabled outside Development. It is **not approved for real personal data, public use or production deployment**. The retention deletion prototype is still disabled and no application PDF feature exists.
+The owner requested the built workflow be enabled in all environments. It has not been verified or approved for real personal data, public use or production deployment; see `FREE_RELEASE_READINESS.md`. The retention deletion prototype is still disabled and no application PDF feature exists.
 
 Run the Development app normally and sign in as a Candidate or Studio. No extra application-feature setting is required. Use a disposable local PostgreSQL database and fictional accounts/data. Apply the checked-in migrations against that database (see `POSTGRES_TESTS.md`).
 
@@ -16,7 +16,7 @@ Before step 1, sign in as the Studio Owner or Recruiter, create a job draft in S
 
 ## Before any exposure
 
-Run `dotnet build`, `dotnet test`, and the non-skipped PostgreSQL integration suite described in `POSTGRES_TESTS.md`, plus the manual walkthrough. These checks are not a substitute for privacy/legal review; access, retention, account deletion, PDF storage, backup and audit/operational handling remain unfinished. Complete the wider deadlock/race and load tests, deployment review and end-to-end/browser tests before deciding whether to change the Development-only guard. Do not enable this for production as a configuration shortcut.
+Run `dotnet build`, `dotnet test`, and the non-skipped PostgreSQL integration suite described in `POSTGRES_TESTS.md`, plus the manual walkthrough. These checks are not a substitute for privacy/legal review; access, retention, account deletion, PDF storage, backup and audit/operational handling remain unfinished. Complete the wider deadlock/race and load tests, deployment review and end-to-end/browser tests before allowing real production use. Enabling routes does not complete these gates.
 
 ## Optional browser smoke test
 
@@ -47,7 +47,7 @@ After withdrawing, the owner can explicitly delete the stored application snapsh
 
 ## Account erasure request intake (Development only)
 
-Signed-in active users can request data deletion or account deletion from account management. It records a minimal request in the existing audit log; it does not delete, disable, or export anything. Administrators can page through unreviewed, reviewed and manually completed requests in the Development admin console. Marking reviewed does not mean deletion; marking completed is an Admin attestation after manual action, not automated deletion or independent proof. Duplicate submissions are separate requests; users can see their 10 most recent requests while their account exists. There is no notification, SLA, cancellation, detailed case management, legal-hold system or automated fulfillment. Reviewers must verify identity and handle Studio ownership, linked records, third-party copies, legal holds and backups through an approved manual process. See `docs/MANUAL_PRIVACY_PROCESS.md`. Audit records and account identifiers themselves remain personal data and need an approved retention policy. The intake is not approved for real data; no production scheduler or backup deletion has been enabled.
+Signed-in active users can request data deletion or account deletion from account management. It records a minimal request in the existing audit log; it does not delete, disable, or export anything. Administrators can page through unreviewed, reviewed and manually completed requests in the admin console. Marking reviewed does not mean deletion; marking completed is an Admin attestation after manual action, not automated deletion or independent proof. Duplicate submissions are separate requests; users can see their 10 most recent requests while their account exists. There is no notification, SLA, cancellation, detailed case management, legal-hold system or automated fulfillment. Reviewers must verify identity and handle Studio ownership, linked records, third-party copies, legal holds and backups through an approved manual process. See `docs/MANUAL_PRIVACY_PROCESS.md`. Audit records and account identifiers themselves remain personal data and need an approved retention policy. The intake is not approved for real data; no production scheduler or backup deletion has been enabled.
 
 
 ## Initial quota foundation (Development workflow)

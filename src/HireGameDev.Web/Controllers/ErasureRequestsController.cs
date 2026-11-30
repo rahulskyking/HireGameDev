@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HireGameDev.Web.Controllers;
 
-// Development-only intake: recording a request never deletes or disables an account.
+// Intake and review do not delete or disable an account.
 [Authorize]
 [Route("account/erasure-request")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
@@ -32,7 +32,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        Private(); if (!environment.IsDevelopment()) return NotFound();
+        Private();
         if (!await db.Users.AsNoTracking().AnyAsync(u => u.Id == Actor && u.IsActive && u.DeletedAt == null, ct)) return Forbid();
         var requests = await db.AuditLogs.AsNoTracking()
             .Where(a => a.ActorUserId == Actor && a.ActorType == AuditActorType.User &&
@@ -50,7 +50,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
     [HttpPost(""), ValidateAntiForgeryToken, EnableRateLimiting(RateLimitPolicies.CandidateSettingsWrite)]
     public async Task<IActionResult> Submit(bool confirmed, string? scope, CancellationToken ct)
     {
-        Private(); if (!environment.IsDevelopment()) return NotFound();
+        Private();
         if (!ModelState.IsValid || !confirmed || scope is not ("account" or "data")) return BadRequest();
         if (!await db.Users.AsNoTracking().AnyAsync(u => u.Id == Actor && u.IsActive && u.DeletedAt == null, ct)) return Forbid();
         db.AuditLogs.Add(new AuditLog { ActorUserId = Actor, ActorType = AuditActorType.User,
@@ -63,7 +63,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
     [HttpGet("review")]
     public async Task<IActionResult> Review(string? status, CancellationToken ct, int page = 1)
     {
-        Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
+        Private(); if (portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
         if (!await IsActiveAdmin(ct)) return Forbid();
         status ??= "unreviewed";
         if (status is not ("unreviewed" or "reviewed" or "fulfilled")) return BadRequest();
@@ -90,7 +90,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
     [HttpGet("details/{requestId}")]
     public async Task<IActionResult> Details(string requestId, CancellationToken ct)
     {
-        Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
+        Private(); if (portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
         if (!await IsActiveAdmin(ct)) return Forbid();
         if (!Guid.TryParse(requestId, out var id) || id == Guid.Empty) return NotFound();
         var key = id.ToString();
@@ -153,7 +153,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
     [HttpPost("follow-up"), ValidateAntiForgeryToken, EnableRateLimiting(RateLimitPolicies.CandidateSettingsWrite)]
     public async Task<IActionResult> RecordFollowUp(string? requestId, string? kind, string? reason, bool confirmed, CancellationToken ct)
     {
-        Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
+        Private(); if (portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
         if (!await IsActiveAdmin(ct)) return Forbid();
         reason = reason?.Trim();
         if (!ModelState.IsValid || !confirmed || !Guid.TryParse(requestId, out var id) || id == Guid.Empty ||
@@ -172,7 +172,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
     [HttpGet("process")]
     public async Task<IActionResult> Process(CancellationToken ct)
     {
-        Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
+        Private(); if (portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
         if (!await IsActiveAdmin(ct)) return Forbid();
         return View();
     }
@@ -181,7 +181,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
     [HttpPost("review"), ValidateAntiForgeryToken, EnableRateLimiting(RateLimitPolicies.CandidateSettingsWrite)]
     public async Task<IActionResult> MarkReviewed(string? requestId, string? reason, CancellationToken ct)
     {
-        Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
+        Private(); if (portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
         reason = reason?.Trim();
         if (!ModelState.IsValid || !Guid.TryParse(requestId, out var id) || id == Guid.Empty || string.IsNullOrWhiteSpace(reason) || reason.Length > 500) return BadRequest();
         if (!await IsActiveAdmin(ct)) return Forbid();
@@ -199,7 +199,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
     [HttpPost("fulfill"), ValidateAntiForgeryToken, EnableRateLimiting(RateLimitPolicies.CandidateSettingsWrite)]
     public async Task<IActionResult> MarkFulfilled(string? requestId, string? reason, bool verified, CancellationToken ct)
     {
-        Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
+        Private(); if (portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
         if (!await IsActiveAdmin(ct)) return Forbid();
         reason = reason?.Trim();
         if (!ModelState.IsValid || !verified || !Guid.TryParse(requestId, out var id) || id == Guid.Empty ||

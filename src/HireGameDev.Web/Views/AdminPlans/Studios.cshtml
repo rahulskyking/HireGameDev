@@ -6,7 +6,7 @@
     <partial name="_PlansNavigation" />
     <header class="plans-header">
         <div><p class="plans-eyebrow">ADMINISTRATION <span>/</span> STUDIO ACCESS</p><h1>Studio packages<span>.</span></h1><p>Find a Studio and assign its package directly.</p></div>
-        <div class="plans-header-meta"><span class="plans-status" data-on="@Model.PremiumEnabled.ToString().ToLowerInvariant()"><span aria-hidden="true">●</span> Premium @(Model.PremiumEnabled ? "on" : "off")</span><span>Development only</span></div>
+        <div class="plans-header-meta"><span class="plans-status" data-on="@Model.PremiumEnabled.ToString().ToLowerInvariant()"><span aria-hidden="true">●</span> Premium @(Model.PremiumEnabled ? "on" : "off")</span><span>Admin controls</span></div>
     </header>
     @if (TempData["StudioPlanMessage"] is string message) { <div class="plans-notice" role="status">✓ &nbsp;@message</div> }
     @if (TempData["StudioPlanError"] is string error) { <div class="plans-notice plans-notice--error" role="alert">@error</div> }

@@ -1,3 +1,4 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
 @model HireGameDev.Web.Controllers.ErasureDetailsPage
 @{ ViewData["Title"] = "Deletion request"; }
 @section Styles { <link rel="stylesheet" href="~/css/privacy-requests.css" asp-append-version="true" /> }
@@ -8,7 +9,7 @@
         <h1>@Model.Scope request</h1><p>@Model.Email · @Model.RequestedAt.ToUniversalTime().ToString("u")</p>
         <details class="privacy-ids"><summary>Request and account IDs</summary><p>Request: @Model.RequestId<br />User: @Model.UserId<br />Account: @(Model.IsDeleted ? "Marked deleted" : Model.IsActive ? "Active" : "Inactive")</p></details>
     </header>
-    <div class="privacy-notice"><strong>Development only.</strong> Use fictitious data. Full account deletion and legal-hold checks are not available in the app. <a asp-action="Process">View checklist</a></div>
+    <div class="privacy-notice">Full account deletion and legal-hold checks are not available in the app. Review requests and handle them manually. <a asp-action="Process">View checklist</a></div>
     <div class="privacy-detail-grid">
         <main class="privacy-main">
             <section class="privacy-card privacy-step"><span class="privacy-step-number">1</span><div>
@@ -39,6 +40,8 @@
                         <div><dt>Consent records / resume logs</dt><dd>@Model.Consents / @Model.ResumeLogs</dd></div>
                     </dl>
                 </details>
+                @if (Environment.IsDevelopment())
+                {
                 @if (TempData["SnapshotDeletionMessage"] is string message) { <p role="status" class="privacy-notice">@message</p> }
                 <details class="privacy-expand"><summary>Withdrawn application snapshots</summary>
                     <p>This option permanently deletes one withdrawn snapshot, including phone and screening answer. It does not delete the account, profile, history, files or backups.</p>
@@ -60,6 +63,7 @@
                         }
                     }
                 </details>
+                }
                 <details class="privacy-expand"><summary>Record backup or communication follow-up</summary>
                     <p>This records a note only; it does not send a message, delete backups or set reminders.</p>
                     <form asp-action="RecordFollowUp" method="post" class="privacy-form">

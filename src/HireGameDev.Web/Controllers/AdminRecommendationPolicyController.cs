@@ -17,7 +17,7 @@ namespace HireGameDev.Web.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class AdminRecommendationPolicyController(IWebHostEnvironment environment, IPortalNavigator portals, AppDbContext db, IRecommendationPolicyService? policies = null) : Controller
 {
-    private bool Enabled => environment.IsDevelopment() && portals.ResolvePortal(HttpContext) == PortalSite.Landing && policies is not null;
+    private bool Enabled => portals.ResolvePortal(HttpContext) == PortalSite.Landing && policies is not null;
     private Guid Actor => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
     private void Private() { Response.Headers.CacheControl = "private, no-store"; Response.Headers["Referrer-Policy"] = "no-referrer"; Response.Headers["X-Robots-Tag"] = "noindex, nofollow"; }
     private Task<bool> IsActiveAdmin(CancellationToken ct) => (from u in db.Users.AsNoTracking()

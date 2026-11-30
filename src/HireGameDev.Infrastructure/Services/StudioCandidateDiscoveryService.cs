@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HireGameDev.Infrastructure.Services;
 
-// Development-only discovery. All returned fields use an explicit allowlist. Never return
+// Discovery returns an explicit allowlist. Never return
 // phone, email, compensation, application snapshots, NDA credits or private files.
 internal sealed class StudioCandidateDiscoveryService(AppDbContext db) : IStudioCandidateDiscoveryService
 {

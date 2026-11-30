@@ -18,7 +18,7 @@ namespace HireGameDev.Web.Controllers;
 public sealed class AdminPlansController(IWebHostEnvironment environment, IPortalNavigator portals, AppDbContext db,
     IPlanEntitlementService? plans = null, ISearchAllowanceDraftService? searchDrafts = null, ISearchQuotaService? searchQuotas = null, IPlanCatalogService? catalog = null) : Controller
 {
-    private bool Enabled => environment.IsDevelopment() && portals.ResolvePortal(HttpContext) == PortalSite.Landing && plans is not null && searchDrafts is not null && searchQuotas is not null;
+    private bool Enabled => portals.ResolvePortal(HttpContext) == PortalSite.Landing && plans is not null && searchDrafts is not null && searchQuotas is not null;
     private Guid Actor => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
     private void Private() { Response.Headers.CacheControl = "private, no-store"; Response.Headers.Vary = "Cookie"; Response.Headers["Referrer-Policy"] = "no-referrer"; Response.Headers["X-Robots-Tag"] = "noindex, nofollow"; }
     private Task<bool> IsActiveAdmin(CancellationToken ct) => (from u in db.Users.AsNoTracking()

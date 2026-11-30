@@ -4,10 +4,11 @@ using HireGameDev.Domain.Enums;
 
 namespace HireGameDev.Web.Models.Applications;
 
-// Deliberately impossible to enable outside Development. Never use for real personal data.
+// Application and discovery routes are available in all deployment environments.
+// Availability is not a substitute for privacy, security or operational review.
 public static class ApplicationFeature
 {
-    public static bool Enabled(IWebHostEnvironment environment) => environment.IsDevelopment();
+    public static bool Enabled(IWebHostEnvironment environment) => true;
 }
 
 public sealed record ApplicationReviewPage(Guid JobId, string? JobSlug, string? ScreeningAnswer, ApplicationReviewOffer Offer);

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HireGameDev.Infrastructure.Services;
 
-// Development-only entry point. Bounded retrieval, V1 scoring, no payment/activity input.
+// Bounded retrieval, V1 scoring, no payment/activity input.
 internal sealed class CandidateJobRecommendationService(AppDbContext db, IClock clock, IJobCardFitService fits, IPublicJobQueryService jobs, IRecommendationPolicyService policies) : ICandidateJobRecommendationService
 {
     public async Task<Result<CandidateJobRecommendationsPage>> GetAsync(Guid actorUserId, CancellationToken cancellationToken = default)

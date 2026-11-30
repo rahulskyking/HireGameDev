@@ -40,17 +40,19 @@ public sealed class ErasureRequestsControllerTests
     }
 
     [Fact]
-    public async Task EndpointsRemainDisabledOutsideDevelopment()
+    public async Task ProductionIntakeRequiresAnActiveAccountAndAdminActionsRequireAdmin()
     {
         var clock = new Clock(); await using var db = Database(clock);
-        var controller = Controller(db, clock, Guid.NewGuid(), "Production");
-        Assert.IsType<NotFoundResult>(await controller.Submit(true, "account", default));
-        Assert.IsType<NotFoundResult>(await controller.Review(null, default));
-        Assert.IsType<NotFoundResult>(await controller.Details(Guid.NewGuid().ToString(), default));
-        Assert.IsType<NotFoundResult>(await controller.RecordFollowUp(Guid.NewGuid().ToString(), "backup", "case", true, default));
+        var user = new ApplicationUser { Id = Guid.NewGuid(), IsActive = true };
+        db.Users.Add(user); await db.SaveChangesAsync();
+        var controller = Controller(db, clock, user.Id, "Production");
+        Assert.IsType<ViewResult>(await controller.Submit(true, "account", default));
+        Assert.IsType<ForbidResult>(await controller.Review(null, default));
+        Assert.IsType<ForbidResult>(await controller.Details(Guid.NewGuid().ToString(), default));
+        Assert.IsType<ForbidResult>(await controller.RecordFollowUp(Guid.NewGuid().ToString(), "backup", "case", true, default));
         Assert.IsType<NotFoundResult>(await controller.DeleteWithdrawnSnapshot(Guid.NewGuid().ToString(), Guid.NewGuid(), "case", true, true, default));
-        Assert.IsType<NotFoundResult>(await controller.MarkFulfilled(Guid.NewGuid().ToString(), "test", true, default));
-        Assert.Empty(db.AuditLogs);
+        Assert.IsType<ForbidResult>(await controller.MarkFulfilled(Guid.NewGuid().ToString(), "test", true, default));
+        Assert.Single(db.AuditLogs);
     }
 
     [Fact]

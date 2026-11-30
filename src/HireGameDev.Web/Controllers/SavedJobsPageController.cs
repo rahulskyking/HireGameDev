@@ -18,7 +18,7 @@ public sealed class SavedJobsPageController(ISavedJobService service, IJobCardFi
         Private();
         var result = await service.ListAsync(Actor(), page, 20, cancellationToken);
         if (result.IsFailure) return Forbid();
-        if (environment?.IsDevelopment() == true && cardFits is not null)
+        if (cardFits is not null)
         {
             var visibleIds = result.Value.Items.Where(x => x.Job is not null).Select(x => x.JobId).ToArray();
             ViewData["FitScores"] = await cardFits.GetAsync(Actor(), visibleIds, cancellationToken);

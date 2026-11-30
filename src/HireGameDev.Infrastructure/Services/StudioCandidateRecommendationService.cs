@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HireGameDev.Infrastructure.Services;
 
-// Development-only unsolicited discovery. No contact details, private compensation,
+// Unsolicited discovery. No contact details, private compensation,
 // portfolio contents, application snapshots, activity or Premium state are returned.
 internal sealed class StudioCandidateRecommendationService(AppDbContext db, IClock clock, IRecommendationPolicyService policies) : IStudioCandidateRecommendationService
 {

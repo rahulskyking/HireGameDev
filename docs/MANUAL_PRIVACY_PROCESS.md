@@ -1,3 +1,5 @@
+> Update: request intake and Admin review are enabled in all environments by the owner’s request. Snapshot deletion remains Development-only; this does not establish production readiness. See `FREE_RELEASE_READINESS.md`.
+
 # Manual privacy process — first-release preparation
 
 **Status: not ready for production or real personal data.** This is an internal working procedure, not legal advice or proof of compliance. The application does not yet provide complete account erasure, legal holds, a retention scheduler, a backup reconciliation workflow, or a verified fulfillment mechanism. Do not claim a request has been completed merely because it was reviewed. Automatic retention is deferred; this does not defer privacy responsibilities.
@@ -10,7 +12,7 @@ A product owner and qualified privacy/legal reviewer must approve and document:
 - Purpose and retention period for each category, including records required for legal, fraud, employment or accounting reasons; exceptions and retention holds; and who can authorize or lift a hold. The proposed application snapshot period below is not legal approval for every record or request.
 - A supported, tested erasure method for each data store and linked record. The current app **cannot fulfill full account erasure** and foreign keys can restrict deleting an account; no ad hoc production SQL or unregistered deletion prototype is approved. Decide how to handle Studio ownership, teams, applications and other linked records.
 - Backup and log inventory, who controls each copy, documented expiry, access restrictions, safe restoration and reconciliation before restored data is used. Confirm any vendor/export/third-party retention and whether specific erasures can be propagated. Do not promise individual deletion from immutable backups unless the backup owner confirms it.
-- Access-control, security, audit, incident-response and operational review. Verify the request channel exists and is monitored outside Development. The current admin review and erasure intake are Development-only and unsuitable for real requests.
+- Access-control, security, audit, incident-response and operational review. Verify the request channel exists and is monitored outside Development. The request intake and Admin review are enabled in code across environments, but are not yet approved or operationally ready for real requests.
 
 If these conditions cannot be met, do **not** expose the Development application/erasure workflow for real personal data. Public browsing does not eliminate the need to assess data collected by registrations, Studio accounts, logs and other enabled features.
 

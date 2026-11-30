@@ -33,7 +33,7 @@ public sealed class PublicJobsController(IPublicJobQueryService jobs, IReference
             if (result.IsSuccess) results = result.Value;
             else ModelState.AddModelError("", result.Error.Message);
         }
-        var quotaCandidate = environment?.IsDevelopment() == true && searchQuotas is not null && ViewerUserId() is Guid &&
+        var quotaCandidate = searchQuotas is not null && ViewerUserId() is Guid &&
             User.IsInRole(HireGameDevRoleNames.Candidate) && User.FindFirstValue(HireGameDevClaimTypes.AccountType) == HireGameDevRoleNames.Candidate;
         if (quotaCandidate) { Response.Headers.CacheControl = "private, no-store"; Response.Headers.Vary = "Cookie"; Response.Headers["Referrer-Policy"] = "no-referrer"; }
         if (quotaCandidate && ModelState.IsValid && results is not null)
@@ -61,7 +61,7 @@ public sealed class PublicJobsController(IPublicJobQueryService jobs, IReference
         if (PublicJobUi.HasFilters(search) || (results?.Page ?? 1) > 1)
             Response.Headers["X-Robots-Tag"] = "noindex, follow";
         var canonicalPath = PublicJobUi.PageUrl(results is null ? new PublicJobSearch() : search, results?.Page ?? 1);
-        var showMatches = environment?.IsDevelopment() == true && ViewerUserId().HasValue &&
+        var showMatches = ViewerUserId().HasValue &&
             User.IsInRole(HireGameDevRoleNames.Candidate) && User.FindFirstValue(HireGameDevClaimTypes.AccountType) == HireGameDevRoleNames.Candidate;
         IReadOnlyDictionary<Guid, ApplicationFitScore>? fits = null;
         if (showMatches && cardFits is not null && results is not null && ViewerUserId() is Guid candidateId)
@@ -90,7 +90,7 @@ public sealed class PublicJobsController(IPublicJobQueryService jobs, IReference
     public async Task<IActionResult> StartSearch([FromForm] PublicJobSearch search, Guid? searchRun, Guid intentId, CancellationToken cancellationToken)
     {
         Response.Headers.CacheControl = "private, no-store"; Response.Headers["Referrer-Policy"] = "no-referrer";
-        if (environment?.IsDevelopment() != true || searchQuotas is null || !ViewerUserId().HasValue) return NotFound();
+        if (searchQuotas is null || !ViewerUserId().HasValue) return NotFound();
         // Controller-level AllowAnonymous is needed for public browse and overrides action
         // authorization metadata, so explicitly require a Candidate here as well.
         if (!User.IsInRole(HireGameDevRoleNames.Candidate) || User.FindFirstValue(HireGameDevClaimTypes.AccountType) != HireGameDevRoleNames.Candidate) return Forbid();
@@ -136,7 +136,7 @@ public sealed class PublicJobsController(IPublicJobQueryService jobs, IReference
             if (state.IsSuccess) isSaved = state.Value;
         }
         ApplicationFitScore? fit = null;
-        var showFit = environment?.IsDevelopment() == true && ViewerUserId().HasValue &&
+        var showFit = ViewerUserId().HasValue &&
             User.IsInRole(HireGameDevRoleNames.Candidate) && User.FindFirstValue(HireGameDevClaimTypes.AccountType) == HireGameDevRoleNames.Candidate;
         if (showFit && applicationReview is not null && ViewerUserId() is Guid candidateId)
         {

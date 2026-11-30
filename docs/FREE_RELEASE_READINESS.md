@@ -1,26 +1,22 @@
-# Free release: current boundaries
+# Free release: enabled flows and remaining gates
 
-This is a release checklist, not an approval to launch. Confirm the actual deployment and get privacy/legal review before accepting real personal data.
+**Code availability is not production readiness.** The owner requested the built flow be enabled across environments. This change exposes personal-data workflows; do not deploy or accept real data until the outstanding checks below are resolved.
 
-## Available outside Development
+## Enabled in code for production
 
-- Public job browsing, Studio profiles, account/profile and Studio/job management are present. Production deployment, integrations and end-to-end flows still need verification.
-- Paid billing is not implemented. Do not advertise a paid subscription or purchase flow.
+- Candidate application review, submission, tracking and withdrawal; Studio applicant review and status changes; Candidate and Studio recommendations and discovery.
+- Plan settings, search quotas and manual Studio tier assignment, plus signed-in account/data deletion requests and Admin review. Existing authorization and security checks still apply.
+- Premium remains off by default. An assigned Studio tier applies even while it is off. Billing and payment activation remain unavailable; other proposed paid benefits and featured placements are not enabled.
 
-## Still Development-only
+## Still unavailable
 
-- Applying to jobs, application review, recommendations and Candidate discovery. The production job page does not accept applications. Studio job pages now state this before publishing; listings are still publishable for browsing.
-- Plan administration and deletion-request intake/review. The Development deletion controls do not provide full account erasure. Do not use Development as a shortcut to expose these features to real users.
+Full account erasure, legal-hold enforcement and backup reconciliation are not implemented. The withdrawn-snapshot deletion prototype remains Development-only. Request review and manual-completion recording do not delete an account, notify a user or independently prove fulfillment. An approved, tested manual handling process is needed before taking real requests. Automatic retention is not scheduled.
 
-## Before a real launch
+## Before a real deployment
 
-1. The intended first release includes the full Candidate application and Studio hiring flow, not browsing-only. Complete the privacy, access, concurrency and operational work in `APPLICATION_WORKFLOW.md` before exposing it. A published listing currently has no in-app application path in production.
-2. Approve and implement a workable privacy request, deletion and backup process for all real data collected, not just applications. See `MANUAL_PRIVACY_PROCESS.md`; the current manual-review screen does not itself delete accounts or send notifications.
-3. Verify actual production configuration, trusted proxies, HTTPS, domain routing, email delivery, secure key persistence, storage and backups against `deploy/OPERATIONS.md`. Check public legal and contact details with the appropriate reviewers.
-4. Run a fresh build and tests, including non-skipped PostgreSQL tests against a disposable database, and check migrations against the intended target database. Test the deployed end-to-end paths and accessibility, then perform security and operational review. New plan assignment, search quotas and switches still need dedicated concurrency coverage.
+1. Have the privacy lead and qualified legal reviewer approve retention, identity verification, holds, Studio ownership, supported deletion methods, backup handling and response deadlines. See `MANUAL_PRIVACY_PROCESS.md`. Do not use ad hoc deletion commands on real data.
+2. Verify production configuration, trusted proxies, HTTPS, domain routing, email delivery, persistent protected Data Protection keys, storage and backups using `deploy/OPERATIONS.md`. Review public legal and contact details.
+3. Build and run the complete tests, including the non-skipped PostgreSQL tests on a disposable database. Review and apply migrations against the intended target after backup. Exercise real authorization, end-to-end, concurrency, deadlock and load behavior in a safe staging environment before release.
+4. Confirm monitoring, abuse controls, security and privacy review, and a named operator for deletion requests before allowing real users.
 
-A previous local run built successfully and showed no pending migrations; 42 of 43 PostgreSQL tests passed in the full run, and the remaining test passed alone after a database-creation timeout. This does not establish a clean full-suite run, nor verify subsequent changes or production readiness.
-
-## Added subscription coverage
-
-`SubscriptionControls_ManualStudioOverrideAndConcurrentSearchQuota` exercises the switch, a manual Plus Studio override, removal of that override, and concurrent Candidate searches at a limit of one on disposable PostgreSQL. This test has not yet been run and does not cover all entitlement consumers, payment or privacy workflows.
+Earlier local results: build succeeded, no migrations were shown pending, 42 of 43 PostgreSQL tests passed in the full run and the remaining test passed alone after a database-creation timeout. These results predate the current changes and do not establish a clean full-suite run. The newer subscription tests have not been run here.
