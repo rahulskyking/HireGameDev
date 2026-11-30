@@ -1,23 +1,27 @@
 @model IReadOnlyList<HireGameDev.Web.Controllers.ErasureRequestStatus>
-@{ ViewData["Title"] = "Request account erasure"; }
+@{ ViewData["Title"] = "Request data or account deletion"; }
 <section class="p-sg-section">
-    <h1>Request account erasure</h1>
-    <p>Your request will be recorded for manual review. Submitting it does not delete or disable your account or stop you using it.</p>
-    <p>Review must consider application records, Studio ownership, legal holds, backups and any copies already downloaded. Do not include sensitive details in this request.</p>
+    <h1>Request data or account deletion</h1>
+    <p>Your request will be reviewed and handled manually. Submitting it does not delete or disable your account. An administrator may contact you to verify your identity and clarify what you want deleted.</p>
+    <p>Some records or backup copies may need separate handling or be retained where legally required. Please do not enter sensitive details here.</p>
     @if (Model.Count > 0)
     {
         <h2>Your recent requests</h2>
-        <p>Showing up to 10 most recent requests. Reviewed means an administrator reviewed the request; it does not mean your account or data has been deleted.</p>
+        <p>Showing your 10 most recent requests. Reviewed means review has started, not that anything has been deleted. A completed status is recorded by an administrator; contact us about any remaining backup or retained records.</p>
         <ul>
             @foreach (var request in Model)
             {
-                <li>@request.RequestedAt.ToString("u") — @(request.Reviewed ? "Reviewed" : "Awaiting review")</li>
+                <li>@request.RequestedAt.ToUniversalTime().ToString("u") — @request.Scope — @(request.Fulfilled ? "Marked completed by administrator" : request.Reviewed ? "Reviewed — follow-up pending" : "Awaiting review")</li>
             }
         </ul>
-        <p>To follow up on a request, contact the <a href="/Legal/Grievance">Grievance Officer</a>. A new submission creates a separate request.</p>
+        <p>To follow up, contact the <a href="/Legal/Grievance">Grievance Officer</a>. A new submission creates a separate request.</p>
     }
-    <form asp-action="Submit" method="post">
-        <label><input type="checkbox" name="confirmed" value="true" required /> I want to request account erasure for review.</label>
+    <form asp-action="Submit" method="post" class="c-form">
+        <fieldset><legend>What would you like to request?</legend>
+            <label><input type="radio" name="scope" value="data" required /> Deletion of some of my data (we will contact you about the details)</label><br />
+            <label><input type="radio" name="scope" value="account" required /> Deletion of my account and associated data</label>
+        </fieldset>
+        <label><input type="checkbox" name="confirmed" value="true" required /> I understand this is a request for manual review, not immediate deletion.</label>
         <div><button class="c-btn c-btn--primary" type="submit">Submit request</button></div>
     </form>
     <p><a asp-controller="Account" asp-action="Manage">Back to account</a></p>

@@ -1,22 +1,23 @@
 @model HireGameDev.Web.Controllers.ErasureReviewPage
-@{ ViewData["Title"] = "Account erasure requests"; }
+@{ ViewData["Title"] = "Data and account deletion requests"; }
 <section class="p-sg-stack">
     <a asp-controller="Admin" asp-action="Index">← Admin console</a>
-    <header><h1>Account erasure requests</h1>
+    <header><h1>Data and account deletion requests</h1>
         <p>Requests require a manual process. <strong>Review does not delete data, complete the request or notify the account holder.</strong></p>
         <p><a asp-action="Process">Open the manual privacy checklist →</a></p>
     </header>
     <nav class="c-btn-group" aria-label="Request review status">
         <a class="c-btn c-btn--secondary" asp-action="Review" asp-route-status="unreviewed" aria-current="@(Model.Status == "unreviewed" ? "page" : null)">Awaiting review</a>
-        <a class="c-btn c-btn--secondary" asp-action="Review" asp-route-status="reviewed" aria-current="@(Model.Status == "reviewed" ? "page" : null)">Reviewed</a>
+        <a class="c-btn c-btn--secondary" asp-action="Review" asp-route-status="reviewed" aria-current="@(Model.Status == "reviewed" ? "page" : null)">Reviewed / pending</a>
+        <a class="c-btn c-btn--secondary" asp-action="Review" asp-route-status="fulfilled" aria-current="@(Model.Status == "fulfilled" ? "page" : null)">Marked completed</a>
     </nav>
-    <p>Showing @(Model.Status == "reviewed" ? "reviewed" : "unreviewed") requests, oldest first. Reviewed requests remain available here; their presence does not indicate completion.</p>
+    <p>Showing @Model.Status requests, oldest first. A completed status is an administrator's attestation, not an automated deletion or independent verification.</p>
     @if (Model.Requests.Count == 0) { <p>No requests in this view.</p> }
     @foreach (var request in Model.Requests)
     {
         <article class="c-card">
-            <h2>@(request.Reviewed ? "Reviewed — follow-up may still be needed" : "Awaiting review")</h2>
-            <p>Requested: @request.RequestedAt.ToUniversalTime().ToString("u")<br />Account: @request.Email<br />User ID: @request.UserId<br />Request ID: @request.RequestId</p>
+            <h2>@(request.Fulfilled ? "Marked completed" : request.Reviewed ? "Reviewed — follow-up pending" : "Awaiting review")</h2>
+            <p>Request: @request.Scope<br />Requested: @request.RequestedAt.ToUniversalTime().ToString("u")<br />Account: @request.Email<br />User ID: @request.UserId<br />Request ID: @request.RequestId</p>
             @if (!request.Reviewed)
             {
                 <form asp-action="MarkReviewed" method="post" class="c-form">
@@ -26,7 +27,17 @@
                     <button class="c-btn c-btn--secondary" type="submit">Mark reviewed</button>
                 </form>
             }
-            else { <p>Review is recorded. Check the restricted manual case record for follow-up; this screen cannot confirm deletion.</p> }
+            else if (!request.Fulfilled)
+            {
+                <p>Review is recorded. Consult the restricted case record and complete all applicable actions before recording completion. The app does not delete anything.</p>
+                <form asp-action="MarkFulfilled" method="post" class="c-form">
+                    <input type="hidden" name="requestId" value="@request.RequestId" />
+                    <label>Non-sensitive completion reason or case reference <input class="c-input" name="reason" maxlength="500" required /></label>
+                    <label><input type="checkbox" name="verified" value="true" required /> I verified the approved manual actions and documented any legally retained data, backup follow-up and communication in the restricted case record.</label>
+                    <button class="c-btn c-btn--secondary" type="submit">Record manual completion</button>
+                </form>
+            }
+            else { <p>An administrator recorded completion. Consult the restricted case record for retained data and backup follow-up; the app did not perform or verify deletion.</p> }
         </article>
     }
     @if (Model.TotalPages > 1)

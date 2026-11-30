@@ -35,23 +35,25 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
         if (!await db.Users.AsNoTracking().AnyAsync(u => u.Id == Actor && u.IsActive && u.DeletedAt == null, ct)) return Forbid();
         var requests = await db.AuditLogs.AsNoTracking()
             .Where(a => a.ActorUserId == Actor && a.ActorType == AuditActorType.User &&
-                a.EntityType == "erasure_request" && a.Action == "account.erasure_requested")
+                a.EntityType == "erasure_request" && (a.Action == "account.erasure_requested" || a.Action == "data.erasure_requested"))
             .OrderByDescending(a => a.CreatedAt).ThenByDescending(a => a.Id)
-            .Select(a => new ErasureRequestStatus(a.CreatedAt,
+            .Select(a => new ErasureRequestStatus(a.CreatedAt, a.Action == "data.erasure_requested" ? "Data deletion" : "Account deletion",
                 db.AuditLogs.Any(r => r.EntityType == "erasure_request" && r.EntityId == a.EntityId &&
-                    r.Action == "account.erasure_request_reviewed" && r.ActorType == AuditActorType.Admin)))
+                    r.Action == "account.erasure_request_reviewed" && r.ActorType == AuditActorType.Admin),
+                db.AuditLogs.Any(r => r.EntityType == "erasure_request" && r.EntityId == a.EntityId &&
+                    r.Action == "account.erasure_request_fulfilled" && r.ActorType == AuditActorType.Admin)))
             .Take(10).ToListAsync(ct);
         return View(requests);
     }
 
     [HttpPost(""), ValidateAntiForgeryToken, EnableRateLimiting(RateLimitPolicies.CandidateSettingsWrite)]
-    public async Task<IActionResult> Submit(bool confirmed, CancellationToken ct)
+    public async Task<IActionResult> Submit(bool confirmed, string? scope, CancellationToken ct)
     {
         Private(); if (!environment.IsDevelopment()) return NotFound();
-        if (!ModelState.IsValid || !confirmed) return BadRequest();
+        if (!ModelState.IsValid || !confirmed || scope is not ("account" or "data")) return BadRequest();
         if (!await db.Users.AsNoTracking().AnyAsync(u => u.Id == Actor && u.IsActive && u.DeletedAt == null, ct)) return Forbid();
         db.AuditLogs.Add(new AuditLog { ActorUserId = Actor, ActorType = AuditActorType.User,
-            Action = "account.erasure_requested", EntityType = "erasure_request", EntityId = Guid.NewGuid().ToString(), CreatedAt = clock.UtcNow });
+            Action = scope == "account" ? "account.erasure_requested" : "data.erasure_requested", EntityType = "erasure_request", EntityId = Guid.NewGuid().ToString(), CreatedAt = clock.UtcNow });
         await db.SaveChangesAsync(ct);
         return View("Submitted");
     }
@@ -63,15 +65,18 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
         Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
         if (!await IsActiveAdmin(ct)) return Forbid();
         status ??= "unreviewed";
-        if (status is not ("unreviewed" or "reviewed")) return BadRequest();
+        if (status is not ("unreviewed" or "reviewed" or "fulfilled")) return BadRequest();
         var query = from request in db.AuditLogs.AsNoTracking()
             join user in db.Users.AsNoTracking() on request.ActorUserId equals (Guid?)user.Id
-            where request.Action == "account.erasure_requested" && request.EntityType == "erasure_request" && request.ActorType == AuditActorType.User
+            where (request.Action == "account.erasure_requested" || request.Action == "data.erasure_requested") && request.EntityType == "erasure_request" && request.ActorType == AuditActorType.User
             let reviewed = db.AuditLogs.Any(review => review.EntityType == "erasure_request" && review.EntityId == request.EntityId &&
                 review.Action == "account.erasure_request_reviewed" && review.ActorType == AuditActorType.Admin)
-            where status == "reviewed" ? reviewed : !reviewed
+            let fulfilled = db.AuditLogs.Any(done => done.EntityType == "erasure_request" && done.EntityId == request.EntityId &&
+                done.Action == "account.erasure_request_fulfilled" && done.ActorType == AuditActorType.Admin)
+            where status == "fulfilled" ? fulfilled : status == "reviewed" ? reviewed && !fulfilled : !reviewed && !fulfilled
             orderby request.CreatedAt, request.Id
-            select new ErasureRequestRow(request.EntityId, user.Id, user.Email, request.CreatedAt, reviewed);
+            select new ErasureRequestRow(request.EntityId, user.Id, user.Email, request.CreatedAt,
+                request.Action == "data.erasure_requested" ? "Data deletion" : "Account deletion", reviewed, fulfilled);
         var count = await query.CountAsync(ct);
         const int pageSize = 100;
         var pages = Math.Max(1, (int)Math.Ceiling(count / (double)pageSize));
@@ -98,7 +103,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
         if (!ModelState.IsValid || !Guid.TryParse(requestId, out var id) || id == Guid.Empty || string.IsNullOrWhiteSpace(reason) || reason.Length > 500) return BadRequest();
         if (!await IsActiveAdmin(ct)) return Forbid();
         var key = id.ToString();
-        if (!await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key && a.Action == "account.erasure_requested", ct)) return NotFound();
+        if (!await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key && (a.Action == "account.erasure_requested" || a.Action == "data.erasure_requested") && a.ActorType == AuditActorType.User, ct)) return NotFound();
         if (!await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key && a.Action == "account.erasure_request_reviewed", ct))
         {
             db.AuditLogs.Add(new AuditLog { ActorUserId = Actor, ActorType = AuditActorType.Admin, Action = "account.erasure_request_reviewed", EntityType = "erasure_request", EntityId = key, Reason = reason, CreatedAt = clock.UtcNow });
@@ -106,9 +111,34 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
         }
         return RedirectToAction(nameof(Review));
     }
+    // An operator's attestation, not a deletion operation or verification of backup expiry.
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
+    [HttpPost("fulfill"), ValidateAntiForgeryToken, EnableRateLimiting(RateLimitPolicies.CandidateSettingsWrite)]
+    public async Task<IActionResult> MarkFulfilled(string? requestId, string? reason, bool verified, CancellationToken ct)
+    {
+        Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
+        if (!await IsActiveAdmin(ct)) return Forbid();
+        reason = reason?.Trim();
+        if (!ModelState.IsValid || !verified || !Guid.TryParse(requestId, out var id) || id == Guid.Empty ||
+            string.IsNullOrWhiteSpace(reason) || reason.Length > 500) return BadRequest();
+        var key = id.ToString();
+        if (!await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+            (a.Action == "account.erasure_requested" || a.Action == "data.erasure_requested") && a.ActorType == AuditActorType.User, ct)) return NotFound();
+        if (!await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+            a.Action == "account.erasure_request_reviewed" && a.ActorType == AuditActorType.Admin, ct)) return BadRequest();
+        if (!await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+            a.Action == "account.erasure_request_fulfilled" && a.ActorType == AuditActorType.Admin, ct))
+        {
+            db.AuditLogs.Add(new AuditLog { ActorUserId = Actor, ActorType = AuditActorType.Admin,
+                Action = "account.erasure_request_fulfilled", EntityType = "erasure_request", EntityId = key, Reason = reason, CreatedAt = clock.UtcNow });
+            await db.SaveChangesAsync(ct);
+        }
+        return RedirectToAction(nameof(Review), new { status = "fulfilled" });
+    }
+
 }
 
-public sealed record ErasureRequestRow(string RequestId, Guid UserId, string? Email, DateTimeOffset RequestedAt, bool Reviewed);
+public sealed record ErasureRequestRow(string RequestId, Guid UserId, string? Email, DateTimeOffset RequestedAt, string Scope, bool Reviewed, bool Fulfilled);
 public sealed record ErasureReviewPage(string Status, IReadOnlyList<ErasureRequestRow> Requests, int Page, int TotalPages);
 
-public sealed record ErasureRequestStatus(DateTimeOffset RequestedAt, bool Reviewed);
+public sealed record ErasureRequestStatus(DateTimeOffset RequestedAt, string Scope, bool Reviewed, bool Fulfilled);
