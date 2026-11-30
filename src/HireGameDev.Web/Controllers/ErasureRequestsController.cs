@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using HireGameDev.Application.Abstractions;
+using HireGameDev.Application.Abstractions.Applications;
 using HireGameDev.Domain.Entities;
 using HireGameDev.Domain.Constants;
 using HireGameDev.Domain.Enums;
@@ -18,7 +19,7 @@ namespace HireGameDev.Web.Controllers;
 [Authorize]
 [Route("account/erasure-request")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWebHostEnvironment environment, IPortalNavigator portals) : Controller
+public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWebHostEnvironment environment, IPortalNavigator portals, IWithdrawnApplicationSnapshotDeletionService? snapshotDeletion = null) : Controller
 {
     private Guid Actor => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
     private void Private() { Response.Headers.CacheControl = "private, no-store"; Response.Headers["Referrer-Policy"] = "no-referrer"; Response.Headers["X-Robots-Tag"] = "noindex, nofollow"; }
@@ -119,8 +120,28 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
             await db.StudioMembers.AsNoTracking().CountAsync(m => m.UserId == userId, ct),
             await db.Jobs.AsNoTracking().CountAsync(j => j.PostedByUserId == userId, ct),
             await db.ConsentRecords.AsNoTracking().CountAsync(c => c.UserId == userId, ct),
-            await db.ResumeParseLogs.AsNoTracking().CountAsync(r => r.UserId == userId, ct), events);
+            await db.ResumeParseLogs.AsNoTracking().CountAsync(r => r.UserId == userId, ct), events,
+            await applications.Where(a => a.Status == ApplicationStatus.Withdrawn).OrderBy(a => a.SubmittedAt).ThenBy(a => a.Id)
+                .Select(a => new ErasureApplication(a.Id, a.SnapshotPurgedAt != null)).Take(50).ToListAsync(ct));
         return View(model);
+    }
+
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
+    [HttpPost("delete-withdrawn-snapshot"), ValidateAntiForgeryToken, EnableRateLimiting(RateLimitPolicies.CandidateSettingsWrite)]
+    public async Task<IActionResult> DeleteWithdrawnSnapshot(string? requestId, Guid applicationId, string? reason,
+        bool confirmed, bool noHold, CancellationToken ct)
+    {
+        Private(); if (!environment.IsDevelopment() || portals.ResolvePortal(HttpContext) != PortalSite.Landing) return NotFound();
+        if (!await IsActiveAdmin(ct)) return Forbid();
+        reason = reason?.Trim();
+        if (!ModelState.IsValid || !confirmed || !noHold || !Guid.TryParse(requestId, out var id) || id == Guid.Empty ||
+            applicationId == Guid.Empty || string.IsNullOrWhiteSpace(reason) || reason.Length > 500) return BadRequest();
+        if (snapshotDeletion is null) return NotFound();
+        var result = await snapshotDeletion.DeleteForRequestAsync(Actor, id, applicationId, reason, ct);
+        TempData["SnapshotDeletionMessage"] = result.IsSuccess
+            ? (result.Value ? "The withdrawn application snapshot was deleted. Other account data and backups remain." : "The snapshot was already deleted. Other account data and backups remain.")
+            : "Snapshot deletion was not performed. Check the request, application state and case record before retrying.";
+        return RedirectToAction(nameof(Details), new { requestId = id.ToString() });
     }
 
     // The case record, not audit reasons, holds any sensitive details and operational deadlines.
@@ -204,4 +225,6 @@ public sealed record ErasureRequestStatus(DateTimeOffset RequestedAt, string Sco
 public sealed record ErasureFollowUp(string Action, DateTimeOffset At, string? Reason);
 public sealed record ErasureDetailsPage(string RequestId, Guid UserId, string? Email, bool IsActive, bool IsDeleted,
     string Scope, DateTimeOffset RequestedAt, bool HasCandidate, bool HasPhoto, int Applications, int Snapshots,
-    int OwnedStudios, int StudioMemberships, int PostedJobs, int Consents, int ResumeLogs, IReadOnlyList<ErasureFollowUp> FollowUps);
+    int OwnedStudios, int StudioMemberships, int PostedJobs, int Consents, int ResumeLogs, IReadOnlyList<ErasureFollowUp> FollowUps,
+    IReadOnlyList<ErasureApplication> WithdrawnApplications);
+public sealed record ErasureApplication(Guid Id, bool Purged);

@@ -48,6 +48,7 @@ public sealed class ErasureRequestsControllerTests
         Assert.IsType<NotFoundResult>(await controller.Review(null, default));
         Assert.IsType<NotFoundResult>(await controller.Details(Guid.NewGuid().ToString(), default));
         Assert.IsType<NotFoundResult>(await controller.RecordFollowUp(Guid.NewGuid().ToString(), "backup", "case", true, default));
+        Assert.IsType<NotFoundResult>(await controller.DeleteWithdrawnSnapshot(Guid.NewGuid().ToString(), Guid.NewGuid(), "case", true, true, default));
         Assert.IsType<NotFoundResult>(await controller.MarkFulfilled(Guid.NewGuid().ToString(), "test", true, default));
         Assert.Empty(db.AuditLogs);
     }
@@ -55,7 +56,7 @@ public sealed class ErasureRequestsControllerTests
     [Fact]
     public void ReviewAndCompletionRequireAdminPolicyAndCsrf()
     {
-        foreach (var name in new[] { nameof(ErasureRequestsController.MarkReviewed), nameof(ErasureRequestsController.MarkFulfilled), nameof(ErasureRequestsController.RecordFollowUp) })
+        foreach (var name in new[] { nameof(ErasureRequestsController.MarkReviewed), nameof(ErasureRequestsController.MarkFulfilled), nameof(ErasureRequestsController.RecordFollowUp), nameof(ErasureRequestsController.DeleteWithdrawnSnapshot) })
         {
             var method = typeof(ErasureRequestsController).GetMethod(name)!;
             Assert.Equal(AuthorizationPolicies.AdminOnly, method.GetCustomAttribute<AuthorizeAttribute>()!.Policy);

@@ -3,6 +3,7 @@ using HireGameDev.Application.Abstractions;
 using HireGameDev.Application.Abstractions.Applications;
 using HireGameDev.Application.Common;
 using HireGameDev.Domain.Entities;
+using HireGameDev.Domain.Constants;
 using HireGameDev.Domain.Enums;
 using HireGameDev.Domain.Rules;
 using HireGameDev.Infrastructure.Persistence;
@@ -16,7 +17,26 @@ namespace HireGameDev.Infrastructure.Services;
 // Never register for production until privacy, legal and operational review is complete.
 internal sealed class WithdrawnApplicationSnapshotDeletionService(AppDbContext db, IClock clock) : IWithdrawnApplicationSnapshotDeletionService
 {
-    public async Task<Result<bool>> DeleteAsync(Guid actorUserId, Guid applicationId, CancellationToken cancellationToken = default)
+    public Task<Result<bool>> DeleteAsync(Guid actorUserId, Guid applicationId, CancellationToken cancellationToken = default) =>
+        DeleteCoreAsync(actorUserId, null, null, applicationId, null, cancellationToken);
+
+    public async Task<Result<bool>> DeleteForRequestAsync(Guid adminUserId, Guid requestId, Guid applicationId, string reason, CancellationToken cancellationToken = default)
+    {
+        reason = reason?.Trim() ?? "";
+        if (adminUserId == Guid.Empty || requestId == Guid.Empty || applicationId == Guid.Empty || reason.Length is 0 or > 500)
+            return Failure(Unavailable());
+        if (!db.Database.IsNpgsql() || db.Database.CurrentTransaction is not null || db.ChangeTracker.HasChanges())
+            return Failure(Error.Conflict("Applications.UnitOfWorkBusy", "This operation requires PostgreSQL and a clean unit of work."));
+        // Lookup is repeated after locking inside the transaction; never trust an application ID supplied by the operator.
+        var key = requestId.ToString();
+        var owner = await db.AuditLogs.AsNoTracking().Where(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+            a.ActorType == AuditActorType.User && (a.Action == "account.erasure_requested" || a.Action == "data.erasure_requested"))
+            .Select(a => a.ActorUserId).SingleOrDefaultAsync(cancellationToken);
+        if (!owner.HasValue) return Failure(Unavailable());
+        return await DeleteCoreAsync(owner.Value, adminUserId, requestId, applicationId, reason, cancellationToken);
+    }
+
+    private async Task<Result<bool>> DeleteCoreAsync(Guid actorUserId, Guid? adminUserId, Guid? requestId, Guid applicationId, string? reason, CancellationToken cancellationToken)
     {
         if (!db.Database.IsNpgsql()) return Failure(Error.Failure("Applications.PostgresRequired", "This operation requires PostgreSQL."));
         if (db.Database.CurrentTransaction is not null || db.ChangeTracker.HasChanges())
@@ -25,6 +45,25 @@ internal sealed class WithdrawnApplicationSnapshotDeletionService(AppDbContext d
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
         try
         {
+            if (adminUserId.HasValue)
+            {
+                if (!await LockAsync("SELECT id FROM users WHERE id = @id FOR SHARE", adminUserId.Value, cancellationToken))
+                    return await AbortAsync(tx, Unavailable(), cancellationToken);
+                var isAdmin = await (from user in db.Users.AsNoTracking()
+                    join membership in db.UserRoles.AsNoTracking() on user.Id equals membership.UserId
+                    join role in db.Roles.AsNoTracking() on membership.RoleId equals role.Id
+                    where user.Id == adminUserId && user.IsActive && user.DeletedAt == null && role.NormalizedName == HireGameDevRoleNames.Admin.ToUpperInvariant()
+                    select user.Id).AnyAsync(cancellationToken);
+                var key = requestId!.Value.ToString();
+                var validRequest = await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+                    a.ActorType == AuditActorType.User && a.ActorUserId == actorUserId &&
+                    (a.Action == "account.erasure_requested" || a.Action == "data.erasure_requested"), cancellationToken);
+                var reviewed = await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+                    a.ActorType == AuditActorType.Admin && a.Action == "account.erasure_request_reviewed", cancellationToken);
+                var completed = await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+                    a.ActorType == AuditActorType.Admin && a.Action == "account.erasure_request_fulfilled", cancellationToken);
+                if (!isAdmin || !validRequest || !reviewed || completed) return await AbortAsync(tx, Unavailable(), cancellationToken);
+            }
             // Follow withdrawal's order; retention also locks job before application.
             if (!await LockAsync("SELECT id FROM users WHERE id = @id FOR SHARE", actorUserId, cancellationToken) ||
                 !await LockAsync("SELECT id FROM candidate_profiles WHERE user_id = @id FOR UPDATE", actorUserId, cancellationToken))
@@ -73,8 +112,11 @@ internal sealed class WithdrawnApplicationSnapshotDeletionService(AppDbContext d
             var deleted = await db.ApplicationSnapshots.Where(s => s.ApplicationId == applicationId).ExecuteDeleteAsync(cancellationToken);
             if (deleted != 1) return await AbortAsync(tx, Inconsistent(), cancellationToken);
             app.SnapshotPurgedAt = now;
-            db.AuditLogs.Add(new AuditLog { ActorUserId = actorUserId, ActorType = AuditActorType.User,
-                Action = "application.snapshot_deleted_by_candidate", EntityType = "application", EntityId = applicationId.ToString(), CreatedAt = now });
+            db.AuditLogs.Add(new AuditLog { ActorUserId = adminUserId ?? actorUserId,
+                ActorType = adminUserId.HasValue ? AuditActorType.Admin : AuditActorType.User,
+                Action = adminUserId.HasValue ? "application.snapshot_deleted_by_admin" : "application.snapshot_deleted_by_candidate",
+                EntityType = "application", EntityId = applicationId.ToString(), Reason = reason,
+                AfterData = requestId.HasValue ? System.Text.Json.JsonSerializer.Serialize(new { requestId }) : null, CreatedAt = now });
             await db.SaveChangesAsync(cancellationToken);
             await tx.CommitAsync(cancellationToken);
             db.ChangeTracker.Clear();

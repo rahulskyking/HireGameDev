@@ -17,9 +17,27 @@
         <p>Also check profile details, Identity credentials, audit and security logs, other activity, Studio data, files, providers, external exports and backups. A file reference does not prove whether an object exists.</p>
         @if (Model.OwnedStudios > 0) { <p><strong>Studio ownership needs separate review.</strong> Do not remove the owner without an approved plan for the Studio and its members.</p> }
     </section>
-    <section class="c-card"><h2>Deletion is not available here</h2>
-        <p><strong>There is no account or data deletion action on this page.</strong> Legal holds, linked records, file deletion and backup reconciliation are not implemented. Do not run ad hoc deletion commands against real data; escalate until a supported and approved process exists.</p>
-        <p><a asp-action="Process">Open the manual privacy checklist</a></p>
+    <section class="c-card"><h2>Delete a withdrawn application snapshot</h2>
+        <p><strong>Development and fictitious data only.</strong> This permanently deletes the selected withdrawn application's snapshot, including phone and screening answer. It retains the application, history, consent metadata, live profile, files and backups. It does not fulfill account deletion.</p>
+        <p>The request must already be reviewed. Confirm the requester wants this specific snapshot deleted, and check the restricted case record for legal holds and retention obligations. The app has no legal-hold system and cannot check those for you.</p>
+        @if (TempData["SnapshotDeletionMessage"] is string message) { <p role="status">@message</p> }
+        @if (Model.WithdrawnApplications.Count == 0) { <p>No withdrawn applications found.</p> }
+        else {
+            <p>Up to 50 withdrawn applications are shown. A missing snapshot is not necessarily proof of deletion.</p>
+            @foreach (var app in Model.WithdrawnApplications) {
+                <div><p>Application ID: @app.Id — @(app.Purged ? "Snapshot marked purged" : "Not marked purged")</p>
+                @if (!app.Purged) {
+                    <form asp-action="DeleteWithdrawnSnapshot" method="post" class="c-form">
+                        <input type="hidden" name="requestId" value="@Model.RequestId" /><input type="hidden" name="applicationId" value="@app.Id" />
+                        <label>Non-sensitive reason or case reference <input class="c-input" name="reason" maxlength="500" required /></label>
+                        <label><input type="checkbox" name="noHold" value="true" required /> I checked the approved case record and confirmed no applicable legal hold or retention restriction prevents this deletion.</label>
+                        <label><input type="checkbox" name="confirmed" value="true" required /> I verified the request covers this snapshot and understand deletion is irreversible.</label>
+                        <button class="c-btn c-btn--secondary" type="submit">Delete this withdrawn snapshot</button>
+                    </form>
+                }</div>
+            }
+        }
+        <p><strong>Full account deletion is not available.</strong> Studio ownership, linked records, file deletion and backup reconciliation remain unresolved. Do not run ad hoc deletion commands against real data. <a asp-action="Process">Open the manual privacy checklist</a></p>
     </section>
     <section class="c-card"><h2>Backup and communication follow-up</h2>
         <p>Record that an action was documented in the restricted case record. These entries do not delete backups, send a message, verify the action, or track deadlines. Do not include personal data or message contents in the reason.</p>

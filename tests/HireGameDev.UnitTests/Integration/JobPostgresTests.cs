@@ -6,6 +6,7 @@ using HireGameDev.Application.Features.Audit;
 using HireGameDev.Application.Features.Jobs;
 using HireGameDev.Application.Features.Applications;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
 using HireGameDev.Domain.Entities;
 using HireGameDev.Domain.Enums;
 using HireGameDev.Infrastructure.Identity;
@@ -1394,6 +1395,66 @@ public sealed class JobPostgresTests
             Assert.Single(await check.Db.AuditLogs.Where(x => x.EntityId == fixture.Application.ToString() && x.Action == "application.snapshot_deleted_by_candidate").ToListAsync());
             var detail = await new CandidateApplicationDetailService(check.Db).GetAsync(fixture.CandidateUser, fixture.Application);
             Assert.True(detail.IsSuccess && detail.Value.SnapshotPurged);
+        }
+    }
+
+    [PostgresFact]
+    public async Task AdminSnapshotDeletion_RequiresReviewedOwnedRequestAndIsAtomic()
+    {
+        await using var h = await DatabaseHarness.Create();
+        var fixture = await RetentionRaceFixture(h, alreadyWithdrawn: true);
+        var request = Guid.NewGuid(); var admin = Guid.NewGuid(); var otherRequest = Guid.NewGuid();
+        await using (var setup = h.Session())
+        {
+            var role = await setup.Db.Roles.SingleOrDefaultAsync(r => r.NormalizedName == "ADMIN");
+            if (role is null) { role = new ApplicationRole { Id = Guid.NewGuid(), Name = "admin", NormalizedName = "ADMIN" }; setup.Db.Roles.Add(role); }
+            setup.Db.Users.Add(new ApplicationUser { Id = admin, UserName = "admin-snapshot@example.com", Email = "admin-snapshot@example.com" });
+            setup.Db.UserRoles.Add(new IdentityUserRole<Guid> { UserId = admin, RoleId = role.Id });
+            setup.Db.AuditLogs.AddRange(
+                new AuditLog { ActorUserId = fixture.CandidateUser, ActorType = AuditActorType.User, EntityType = "erasure_request", EntityId = request.ToString(), Action = "data.erasure_requested", CreatedAt = new TestClock().UtcNow },
+                new AuditLog { ActorUserId = h.Owner, ActorType = AuditActorType.User, EntityType = "erasure_request", EntityId = otherRequest.ToString(), Action = "account.erasure_requested", CreatedAt = new TestClock().UtcNow });
+            await setup.Db.SaveChangesAsync();
+        }
+        await using (var check = h.Session())
+        {
+            var service = new WithdrawnApplicationSnapshotDeletionService(check.Db, new TestClock());
+            Assert.True((await service.DeleteForRequestAsync(admin, request, fixture.Application, "case reference")).IsFailure); // not reviewed
+            Assert.True((await service.DeleteForRequestAsync(h.Owner, request, fixture.Application, "case reference")).IsFailure); // not admin
+            Assert.True((await service.DeleteForRequestAsync(admin, otherRequest, fixture.Application, "case reference")).IsFailure);
+        }
+        await using (var setup = h.Session())
+        {
+            setup.Db.AuditLogs.AddRange(
+                new AuditLog { ActorUserId = admin, ActorType = AuditActorType.Admin, EntityType = "erasure_request", EntityId = request.ToString(), Action = "account.erasure_request_reviewed", Reason = "reviewed", CreatedAt = new TestClock().UtcNow },
+                new AuditLog { ActorUserId = admin, ActorType = AuditActorType.Admin, EntityType = "erasure_request", EntityId = otherRequest.ToString(), Action = "account.erasure_request_reviewed", Reason = "reviewed", CreatedAt = new TestClock().UtcNow });
+            await setup.Db.SaveChangesAsync();
+        }
+        await using (var mismatch = h.Session())
+            Assert.True((await new WithdrawnApplicationSnapshotDeletionService(mismatch.Db, new TestClock()).DeleteForRequestAsync(admin, otherRequest, fixture.Application, "case reference")).IsFailure);
+        await using (var failing = h.Session(interceptor: new FailAfterSave()))
+            await Assert.ThrowsAsync<InjectedFailure>(() => new WithdrawnApplicationSnapshotDeletionService(failing.Db, new TestClock()).DeleteForRequestAsync(admin, request, fixture.Application, "case reference"));
+        await using (var check = h.Session())
+        {
+            Assert.True(await check.Db.ApplicationSnapshots.AnyAsync(x => x.ApplicationId == fixture.Application));
+            Assert.Null((await check.Db.Applications.SingleAsync(x => x.Id == fixture.Application)).SnapshotPurgedAt);
+            Assert.False(await check.Db.AuditLogs.AnyAsync(x => x.Action == "application.snapshot_deleted_by_admin"));
+        }
+        await using (var session = h.Session())
+        {
+            var service = new WithdrawnApplicationSnapshotDeletionService(session.Db, new TestClock());
+            var deleted = await service.DeleteForRequestAsync(admin, request, fixture.Application, "case reference");
+            Assert.True(deleted.IsSuccess && deleted.Value);
+            var repeated = await service.DeleteForRequestAsync(admin, request, fixture.Application, "case reference");
+            Assert.True(repeated.IsSuccess && !repeated.Value);
+        }
+        await using (var check = h.Session())
+        {
+            Assert.False(await check.Db.ApplicationSnapshots.AnyAsync(x => x.ApplicationId == fixture.Application));
+            Assert.NotNull((await check.Db.Applications.SingleAsync(x => x.Id == fixture.Application)).SnapshotPurgedAt);
+            var audit = Assert.Single(await check.Db.AuditLogs.Where(x => x.Action == "application.snapshot_deleted_by_admin").ToListAsync());
+            Assert.Equal(admin, audit.ActorUserId); Assert.Equal("case reference", audit.Reason);
+            Assert.Contains(request.ToString(), audit.AfterData!);
+            Assert.Equal(2, await check.Db.ApplicationStatusHistory.CountAsync(x => x.ApplicationId == fixture.Application));
         }
     }
 
