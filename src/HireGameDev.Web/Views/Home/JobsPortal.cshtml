@@ -14,7 +14,7 @@
 
         <h1>Verified game studio roles across India.</h1>
         <p class="p-hero__lead">
-            Every role lists transparent &#8377;&nbsp;LPA bands, engine &amp; discipline requirements, work mode, and studio responsiveness.
+            Explore roles from verified Studios, with salary details, skills and work mode.
         </p>
 
         <div class="c-chip-list" aria-label="Indian gaming hubs">
@@ -32,11 +32,12 @@
         <div class="c-empty__icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /></svg>
         </div>
-        <h2 id="jobs-board-status" class="c-empty__title">Structured Job Feed &amp; Candidate Onboarding Ready for Phase 1–2</h2>
+        <h2 id="jobs-board-status" class="c-empty__title">Your next role starts here</h2>
         <p class="c-empty__desc">
-            Create your developer account now so your verified identity is ready for 5-step portfolio &amp; shipped-credit onboarding (`M1.1`–`M1.4`) and full-text job search (`M2.4`).
+            Browse available roles or create a developer profile to share your skills and experience.
         </p>
         <div class="c-btn-group">
+            <a asp-controller="PublicJobs" asp-action="Index" class="c-btn c-btn--secondary">Browse jobs</a>
             @if (isAuthenticated)
             {
                 <a asp-controller="Candidate" asp-action="Profile" class="c-btn c-btn--primary">Developer Profile &amp; Onboarding</a>

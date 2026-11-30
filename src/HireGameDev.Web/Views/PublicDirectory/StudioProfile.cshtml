@@ -167,38 +167,7 @@
             </div>
         }
 
-        <!-- Candidate-Facing Studio Responsiveness Strip -->
-        <div class="c-notification" style="margin-top: 12px;">
-            <div class="c-notification__body">
-                <strong>Applicant Responsiveness (90-Day Rolling)</strong>
-                @if (s.Apps90d >= 5 && s.ResponseRate90d.HasValue)
-                {
-                    <p class="c-hint" style="margin: 2px 0 0 0;">
-                        Responded to <strong>@s.ResponseRate90d.Value.ToString("0")%</strong> of @s.Apps90d applications
-                        @if (s.MedianFirstResponseHours.HasValue)
-                        {
-                            <span>&middot; Median first response in <strong>@s.MedianFirstResponseHours.Value.ToString("0.#")h</strong></span>
-                        }
-                    </p>
-                }
-                else
-                {
-                    <p class="c-hint" style="margin: 2px 0 0 0;">
-                        New on HireGameDev &middot; Public response-rate metrics automatically unlock once @s.Name receives 5+ applications.
-                    </p>
-                }
-            </div>
-            @if (s.Apps90d >= 5 && s.ResponseRate90d.HasValue)
-            {
-                <span class="c-badge @(s.ResponseRate90d.Value >= 75m ? "c-badge--success" : "c-badge--info")">
-                    @s.ResponseRate90d.Value.ToString("0")% response rate
-                </span>
-            }
-            else
-            {
-                <span class="c-badge c-badge--neutral">Metrics pending</span>
-            }
-        </div>
+        @* Response metrics are not shown until their calculation and accuracy are implemented and verified. *@
     </section>
 
     <div class="p-sg-grid-2" style="align-items: start;">

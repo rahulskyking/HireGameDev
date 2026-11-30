@@ -33,6 +33,7 @@
     </header>
     @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment) && effectiveStatus == JobStatus.Active && job.ApplicationsCount < job.ApplicationCap)
     { <p><a asp-controller="StudioCandidateRecommendations" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@job.StudioId">Find matching candidates →</a></p> }
+    @if (!HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment)) { <div class="jw-note"><strong>Applications are not available yet</strong><p>Published jobs can be viewed, but candidates cannot apply through HireGameDev.</p></div> }
     @if (TempData["StatusMessage"] is string message) { <div class="jw-notice jw-notice--success" role="status"><strong>@message</strong>@if (job.Status == JobStatus.Active && !expired) { <p>This saved job is Active. Find it under the Active tab in your job list.</p> }</div> }
     @if (Model.Error is not null || findings.Any(x => x.Severity != JobFindingSeverity.Warning))
     {
@@ -60,7 +61,7 @@
                 <div class="jw-fields">
                     <div class="jw-stat"><small>Salary range</small><strong>@(job.Content.SalaryMin?.ToString("0.##") ?? "—") – @(job.Content.SalaryMax?.ToString("0.##") ?? "—") @job.Content.PayUnit</strong></div>
                     <div class="jw-stat"><small>Experience</small><strong>@(job.Content.MinYears?.ToString("0.#") ?? "—") – @(job.Content.MaxYears?.ToString("0.#") ?? "Any") years</strong></div>
-                    <div class="jw-stat"><small>Applications</small><strong>@job.ApplicationsCount / @job.ApplicationCap</strong></div>
+                    @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment)) { <div class="jw-stat"><small>Applications</small><strong>@job.ApplicationsCount / @job.ApplicationCap</strong></div> }
                     <div class="jw-stat"><small>Openings</small><strong>@job.Content.Openings</strong></div>
                 </div>
                 <div class="jw-panel-head"><h2>Description</h2></div><p class="jw-description">@(string.IsNullOrWhiteSpace(job.Content.Description) ? "No description saved yet." : job.Content.Description)</p>
