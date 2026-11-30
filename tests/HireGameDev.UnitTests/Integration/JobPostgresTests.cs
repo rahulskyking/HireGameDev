@@ -1,6 +1,7 @@
 using System.Data.Common;
 using HireGameDev.Application.Abstractions;
 using HireGameDev.Application.Abstractions.Audit;
+using HireGameDev.Application.Abstractions.Plans;
 using HireGameDev.Application.Common;
 using HireGameDev.Application.Features.Audit;
 using HireGameDev.Application.Features.Jobs;
@@ -37,6 +38,73 @@ public sealed class PostgresFactAttribute : FactAttribute
 [Trait("Category", "PostgresIntegration")]
 public sealed class JobPostgresTests
 {
+    [PostgresFact]
+    public async Task SubscriptionControls_ManualStudioOverrideAndConcurrentSearchQuota()
+    {
+        await using var h = await DatabaseHarness.Create();
+        var admin = Guid.NewGuid(); var candidate = Guid.NewGuid();
+        await using (var setup = h.Session())
+        {
+            var role = await setup.Db.Roles.SingleOrDefaultAsync(r => r.NormalizedName == "ADMIN");
+            if (role is null) { role = new ApplicationRole { Id = Guid.NewGuid(), Name = "admin", NormalizedName = "ADMIN" }; setup.Db.Roles.Add(role); }
+            setup.Db.Users.AddRange(
+                new ApplicationUser { Id = admin, UserName = "subscription-admin@example.com", Email = "subscription-admin@example.com" },
+                new ApplicationUser { Id = candidate, AccountType = AccountType.Candidate, UserName = "quota-candidate@example.com", Email = "quota-candidate@example.com" });
+            setup.Db.UserRoles.Add(new IdentityUserRole<Guid> { UserId = admin, RoleId = role.Id });
+            await setup.Db.SaveChangesAsync();
+        }
+        await using (var session = h.Session())
+        {
+            var audit = new NullAudit();
+            var plans = new PlanEntitlementService(session.Db, audit);
+            var searches = new SearchQuotaService(session.Db, new TestClock(), plans, audit);
+            Assert.False(await plans.PremiumEnabledAsync());
+            Assert.Null((await plans.GetAsync("studio", h.Studio)).Limit);
+            Assert.Null(await plans.GetSearchLimitAsync("candidate", candidate));
+            Assert.True((await searches.UpdateSettingsAsync(admin, new SearchQuotaSettings(1, 1), "test settings")).IsSuccess);
+            Assert.Null(await plans.GetSearchLimitAsync("candidate", candidate)); // Free remains unlimited with switch off.
+            Assert.True((await plans.AssignAsync(admin, "studio", h.Studio, "plus", "test assignment")).IsSuccess);
+            var plus = await plans.GetAsync("studio", h.Studio);
+            Assert.Equal("plus", plus.Plan); Assert.Equal(5, plus.Limit);
+            Assert.Equal(50, await plans.GetSearchLimitAsync("studio", h.Studio));
+            Assert.Equal(15, await plans.GetStudioPostingLimitAsync(h.Studio));
+            Assert.Equal(2, await plans.GetStudioSeatLimitAsync(h.Studio));
+            Assert.Null(await plans.GetSearchLimitAsync("candidate", candidate));
+            Assert.True((await plans.SetPremiumEnabledAsync(admin, true, "test switch")).IsSuccess);
+            Assert.Equal(1, await plans.GetSearchLimitAsync("candidate", candidate));
+        }
+        var fingerprintA = new string('a', 64); var fingerprintB = new string('b', 64);
+        var intentA = Guid.NewGuid(); var intentB = Guid.NewGuid();
+        await using (var first = h.Session())
+        await using (var second = h.Session())
+        {
+            var clock = new TestClock(); var audit = new NullAudit();
+            var searchA = new SearchQuotaService(first.Db, clock, new PlanEntitlementService(first.Db, audit), audit);
+            var searchB = new SearchQuotaService(second.Db, clock, new PlanEntitlementService(second.Db, audit), audit);
+            var results = await Task.WhenAll(
+                searchA.StartAsync(candidate, "candidate", null, fingerprintA, null, intentA),
+                searchB.StartAsync(candidate, "candidate", null, fingerprintB, null, intentB));
+            Assert.Equal(1, results.Count(x => x.IsSuccess));
+            Assert.Equal("Search.DailyLimit", Assert.Single(results.Where(x => x.IsFailure)).Error.Code);
+            var winnerA = results[0].IsSuccess;
+            var winner = winnerA ? results[0].Value : results[1].Value;
+            var retry = await searchA.StartAsync(candidate, "candidate", null, winnerA ? fingerprintA : fingerprintB, null, winnerA ? intentA : intentB);
+            Assert.True(retry.IsSuccess); Assert.Equal(winner.RunId, retry.Value.RunId);
+        }
+        await using (var check = h.Session())
+        {
+            var plans = new PlanEntitlementService(check.Db, new NullAudit());
+            var searches = new SearchQuotaService(check.Db, new TestClock(), plans, new NullAudit());
+            var usage = await searches.CheckAsync(candidate, "candidate", null, fingerprintA, null);
+            Assert.True(usage.IsSuccess); Assert.Equal(1, usage.Value.Used);
+            Assert.True((await plans.SetPremiumEnabledAsync(admin, false, "test switch off")).IsSuccess);
+            Assert.Null(await plans.GetSearchLimitAsync("candidate", candidate));
+            Assert.Equal(50, await plans.GetSearchLimitAsync("studio", h.Studio)); // manual override still applies.
+            Assert.True((await plans.AssignAsync(admin, "studio", h.Studio, "free", "remove assignment")).IsSuccess);
+            Assert.Null((await plans.GetAsync("studio", h.Studio)).Limit);
+        }
+    }
+
     [PostgresFact]
     public async Task PublicQueries_TranslateFiltersAndHideRevokedStudioWithoutScheduler()
     {
