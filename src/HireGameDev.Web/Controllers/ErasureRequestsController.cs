@@ -113,7 +113,11 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
             a.Action == "account.erasure_communication_recorded"))
             .OrderByDescending(a => a.CreatedAt).ThenByDescending(a => a.Id)
             .Select(a => new ErasureFollowUp(a.Action, a.CreatedAt, a.Reason)).Take(50).ToListAsync(ct);
-        var model = new ErasureDetailsPage(key, userId, user.Email, user.IsActive, user.DeletedAt != null,
+        var reviewed = await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+            a.ActorType == AuditActorType.Admin && a.Action == "account.erasure_request_reviewed", ct);
+        var fulfilled = await db.AuditLogs.AsNoTracking().AnyAsync(a => a.EntityType == "erasure_request" && a.EntityId == key &&
+            a.ActorType == AuditActorType.Admin && a.Action == "account.erasure_request_fulfilled", ct);
+        var model = new ErasureDetailsPage(key, userId, user.Email, user.IsActive, user.DeletedAt != null, reviewed, fulfilled,
             request.Action == "data.erasure_requested" ? "Data deletion" : "Account deletion", request.CreatedAt,
             candidateId.HasValue, candidate?.HasPhoto ?? false, await applications.CountAsync(ct), snapshots,
             await db.StudioProfiles.AsNoTracking().CountAsync(s => s.OwnerUserId == userId, ct),
@@ -188,7 +192,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
             db.AuditLogs.Add(new AuditLog { ActorUserId = Actor, ActorType = AuditActorType.Admin, Action = "account.erasure_request_reviewed", EntityType = "erasure_request", EntityId = key, Reason = reason, CreatedAt = clock.UtcNow });
             await db.SaveChangesAsync(ct);
         }
-        return RedirectToAction(nameof(Review));
+        return RedirectToAction(nameof(Details), new { requestId = key });
     }
     // An operator's attestation, not a deletion operation or verification of backup expiry.
     [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
@@ -212,7 +216,7 @@ public sealed class ErasureRequestsController(AppDbContext db, IClock clock, IWe
                 Action = "account.erasure_request_fulfilled", EntityType = "erasure_request", EntityId = key, Reason = reason, CreatedAt = clock.UtcNow });
             await db.SaveChangesAsync(ct);
         }
-        return RedirectToAction(nameof(Review), new { status = "fulfilled" });
+        return RedirectToAction(nameof(Details), new { requestId = key });
     }
 
 }
@@ -223,7 +227,7 @@ public sealed record ErasureReviewPage(string Status, IReadOnlyList<ErasureReque
 public sealed record ErasureRequestStatus(DateTimeOffset RequestedAt, string Scope, bool Reviewed, bool Fulfilled);
 
 public sealed record ErasureFollowUp(string Action, DateTimeOffset At, string? Reason);
-public sealed record ErasureDetailsPage(string RequestId, Guid UserId, string? Email, bool IsActive, bool IsDeleted,
+public sealed record ErasureDetailsPage(string RequestId, Guid UserId, string? Email, bool IsActive, bool IsDeleted, bool Reviewed, bool Fulfilled,
     string Scope, DateTimeOffset RequestedAt, bool HasCandidate, bool HasPhoto, int Applications, int Snapshots,
     int OwnedStudios, int StudioMemberships, int PostedJobs, int Consents, int ResumeLogs, IReadOnlyList<ErasureFollowUp> FollowUps,
     IReadOnlyList<ErasureApplication> WithdrawnApplications);

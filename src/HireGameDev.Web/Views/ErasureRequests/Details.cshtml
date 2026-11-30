@@ -1,56 +1,94 @@
 @model HireGameDev.Web.Controllers.ErasureDetailsPage
-@{ ViewData["Title"] = "Deletion request details"; }
-<section class="p-sg-stack">
-    <a asp-action="Review">← Deletion requests</a>
-    <header><h1>Deletion request details</h1>
-        <p>@Model.Scope · @Model.RequestedAt.ToUniversalTime().ToString("u")</p>
-        <p>Account: @Model.Email<br />User ID: @Model.UserId<br />Request ID: @Model.RequestId<br />Account status: @(Model.IsDeleted ? "Marked deleted" : Model.IsActive ? "Active" : "Inactive")</p>
+@{ ViewData["Title"] = "Deletion request"; }
+@section Styles { <link rel="stylesheet" href="~/css/privacy-requests.css" asp-append-version="true" /> }
+<div class="privacy-page">
+    <a class="privacy-back" asp-action="Review">← All requests</a>
+    <header class="privacy-heading">
+        <span class="privacy-badge">@(Model.Fulfilled ? "Marked completed" : Model.Reviewed ? "In progress" : "Awaiting review")</span>
+        <h1>@Model.Scope request</h1><p>@Model.Email · @Model.RequestedAt.ToUniversalTime().ToString("u")</p>
+        <details class="privacy-ids"><summary>Request and account IDs</summary><p>Request: @Model.RequestId<br />User: @Model.UserId<br />Account: @(Model.IsDeleted ? "Marked deleted" : Model.IsActive ? "Active" : "Inactive")</p></details>
     </header>
-    <section class="c-card"><h2>Linked data overview</h2>
-        <p>This is a partial, live database overview—not an exhaustive inventory or proof of deletion. Counts can change while a request is being handled.</p>
-        <ul>
-            <li>Candidate profile: @(Model.HasCandidate ? "Present" : "Not found"); profile photo reference: @(Model.HasPhoto ? "Present" : "Not found")</li>
-            <li>Applications: @Model.Applications; stored application snapshots: @Model.Snapshots</li>
-            <li>Studios owned: @Model.OwnedStudios; Studio memberships: @Model.StudioMemberships; jobs posted: @Model.PostedJobs</li>
-            <li>Consent records: @Model.Consents; resume parse log entries: @Model.ResumeLogs</li>
-        </ul>
-        <p>Also check profile details, Identity credentials, audit and security logs, other activity, Studio data, files, providers, external exports and backups. A file reference does not prove whether an object exists.</p>
-        @if (Model.OwnedStudios > 0) { <p><strong>Studio ownership needs separate review.</strong> Do not remove the owner without an approved plan for the Studio and its members.</p> }
-    </section>
-    <section class="c-card"><h2>Delete a withdrawn application snapshot</h2>
-        <p><strong>Development and fictitious data only.</strong> This permanently deletes the selected withdrawn application's snapshot, including phone and screening answer. It retains the application, history, consent metadata, live profile, files and backups. It does not fulfill account deletion.</p>
-        <p>The request must already be reviewed. Confirm the requester wants this specific snapshot deleted, and check the restricted case record for legal holds and retention obligations. The app has no legal-hold system and cannot check those for you.</p>
-        @if (TempData["SnapshotDeletionMessage"] is string message) { <p role="status">@message</p> }
-        @if (Model.WithdrawnApplications.Count == 0) { <p>No withdrawn applications found.</p> }
-        else {
-            <p>Up to 50 withdrawn applications are shown. A missing snapshot is not necessarily proof of deletion.</p>
-            @foreach (var app in Model.WithdrawnApplications) {
-                <div><p>Application ID: @app.Id — @(app.Purged ? "Snapshot marked purged" : "Not marked purged")</p>
-                @if (!app.Purged) {
-                    <form asp-action="DeleteWithdrawnSnapshot" method="post" class="c-form">
-                        <input type="hidden" name="requestId" value="@Model.RequestId" /><input type="hidden" name="applicationId" value="@app.Id" />
-                        <label>Non-sensitive reason or case reference <input class="c-input" name="reason" maxlength="500" required /></label>
-                        <label><input type="checkbox" name="noHold" value="true" required /> I checked the approved case record and confirmed no applicable legal hold or retention restriction prevents this deletion.</label>
-                        <label><input type="checkbox" name="confirmed" value="true" required /> I verified the request covers this snapshot and understand deletion is irreversible.</label>
-                        <button class="c-btn c-btn--secondary" type="submit">Delete this withdrawn snapshot</button>
+    <div class="privacy-notice"><strong>Development only.</strong> Use fictitious data. Full account deletion and legal-hold checks are not available in the app. <a asp-action="Process">View checklist</a></div>
+    <div class="privacy-detail-grid">
+        <main class="privacy-main">
+            <section class="privacy-card privacy-step"><span class="privacy-step-number">1</span><div>
+                <h2>Review the request</h2>
+                @if (!Model.Reviewed && !Model.Fulfilled) {
+                    <p>Verify the person and what they want deleted. Record the details in your restricted case record.</p>
+                    <form asp-action="MarkReviewed" method="post" class="privacy-form">
+                        <input type="hidden" name="requestId" value="@Model.RequestId" />
+                        <label class="privacy-field">Review reason or case reference <input class="c-input" name="reason" maxlength="500" required /></label>
+                        <small>Do not include personal details.</small>
+                        <button class="c-btn c-btn--primary" type="submit">Mark reviewed</button>
                     </form>
-                }</div>
-            }
-        }
-        <p><strong>Full account deletion is not available.</strong> Studio ownership, linked records, file deletion and backup reconciliation remain unresolved. Do not run ad hoc deletion commands against real data. <a asp-action="Process">Open the manual privacy checklist</a></p>
-    </section>
-    <section class="c-card"><h2>Backup and communication follow-up</h2>
-        <p>Record that an action was documented in the restricted case record. These entries do not delete backups, send a message, verify the action, or track deadlines. Do not include personal data or message contents in the reason.</p>
-        <form asp-action="RecordFollowUp" method="post" class="c-form">
-            <input type="hidden" name="requestId" value="@Model.RequestId" />
-            <label>Action <select name="kind" required><option value="">Choose an action</option><option value="backup">Backup follow-up documented</option><option value="communication">Communication documented</option></select></label>
-            <label>Non-sensitive reason or restricted case reference <input class="c-input" name="reason" maxlength="500" required /></label>
-            <label><input type="checkbox" name="confirmed" value="true" required /> I recorded this action in the restricted case record and understand this button does not perform it.</label>
-            <button class="c-btn c-btn--secondary" type="submit">Record follow-up</button>
-        </form>
-        <h3>Recent follow-up entries</h3>
-        @if (Model.FollowUps.Count == 0) { <p>No follow-up entries recorded here.</p> }
-        <ul>@foreach (var entry in Model.FollowUps) { <li>@entry.At.ToUniversalTime().ToString("u") — @(entry.Action == "account.erasure_backup_followup_recorded" ? "Backup follow-up" : "Communication") — @entry.Reason</li> }</ul>
-        <p>Showing up to 50 entries. Keep the full case history and backup deadlines in the restricted case record.</p>
-    </section>
-</section>
+                } else { <p>Review recorded. This does not mean data has been deleted.</p> }
+            </div></section>
+            <section class="privacy-card privacy-step"><span class="privacy-step-number">2</span><div>
+                <h2>Handle deletion manually</h2>
+                <p>Check the request, legal holds and linked data before acting. Keep backup and communication follow-up in your restricted case record.</p>
+                @if (Model.OwnedStudios > 0) { <div class="privacy-notice"><strong>Studio owner:</strong> review ownership before taking action.</div> }
+                <p><strong>Account deletion is not available in the app.</strong> Do not use ad hoc commands on real data; escalate until an approved method is available.</p>
+                <details class="privacy-expand"><summary>View linked data</summary>
+                    <p class="privacy-muted">Partial overview only. Counts can change; also check files, logs, providers, exports and backups.</p>
+                    <dl class="privacy-facts">
+                        <div><dt>Candidate profile</dt><dd>@(Model.HasCandidate ? "Present" : "Not found")</dd></div>
+                        <div><dt>Photo reference</dt><dd>@(Model.HasPhoto ? "Present" : "Not found")</dd></div>
+                        <div><dt>Applications / snapshots</dt><dd>@Model.Applications / @Model.Snapshots</dd></div>
+                        <div><dt>Owned Studios / memberships</dt><dd>@Model.OwnedStudios / @Model.StudioMemberships</dd></div>
+                        <div><dt>Jobs posted</dt><dd>@Model.PostedJobs</dd></div>
+                        <div><dt>Consent records / resume logs</dt><dd>@Model.Consents / @Model.ResumeLogs</dd></div>
+                    </dl>
+                </details>
+                @if (TempData["SnapshotDeletionMessage"] is string message) { <p role="status" class="privacy-notice">@message</p> }
+                <details class="privacy-expand"><summary>Withdrawn application snapshots</summary>
+                    <p>This option permanently deletes one withdrawn snapshot, including phone and screening answer. It does not delete the account, profile, history, files or backups.</p>
+                    <p>Review the request first. The app cannot check legal holds; confirm them manually. Completed requests cannot be changed here.</p>
+                    @if (Model.WithdrawnApplications.Count == 0) { <p>No withdrawn applications found.</p> }
+                    else {
+                        <p class="privacy-muted">Showing up to 50 applications. A missing snapshot does not prove deletion.</p>
+                        @foreach (var app in Model.WithdrawnApplications) {
+                            <div class="privacy-subcard"><p>Application: @app.Id<br />@(app.Purged ? "Snapshot marked purged" : "Not marked purged")</p>
+                            @if (!app.Purged && Model.Reviewed && !Model.Fulfilled) {
+                                <form asp-action="DeleteWithdrawnSnapshot" method="post" class="privacy-form">
+                                    <input type="hidden" name="requestId" value="@Model.RequestId" /><input type="hidden" name="applicationId" value="@app.Id" />
+                                    <label class="privacy-field">Reason or case reference <input class="c-input" name="reason" maxlength="500" required /></label>
+                                    <label class="privacy-check"><input type="checkbox" name="noHold" value="true" required /><span>I checked the case record and confirmed no legal hold or retention restriction prevents deletion.</span></label>
+                                    <label class="privacy-check"><input type="checkbox" name="confirmed" value="true" required /><span>This request covers the snapshot. I understand deletion is irreversible.</span></label>
+                                    <button class="c-btn c-btn--danger-outline" type="submit">Delete snapshot</button>
+                                </form>
+                            }</div>
+                        }
+                    }
+                </details>
+                <details class="privacy-expand"><summary>Record backup or communication follow-up</summary>
+                    <p>This records a note only; it does not send a message, delete backups or set reminders.</p>
+                    <form asp-action="RecordFollowUp" method="post" class="privacy-form">
+                        <input type="hidden" name="requestId" value="@Model.RequestId" />
+                        <label class="privacy-field">Action <select class="c-input" name="kind" required><option value="">Choose an action</option><option value="backup">Backup follow-up documented</option><option value="communication">Communication documented</option></select></label>
+                        <label class="privacy-field">Reason or case reference <input class="c-input" name="reason" maxlength="500" required /></label>
+                        <small>No personal details or message contents.</small>
+                        <label class="privacy-check"><input type="checkbox" name="confirmed" value="true" required /><span>I recorded this in the restricted case record.</span></label>
+                        <button class="c-btn c-btn--secondary" type="submit">Record follow-up</button>
+                    </form>
+                    @if (Model.FollowUps.Count > 0) { <h3>Recent entries</h3><ul>@foreach (var entry in Model.FollowUps) { <li>@entry.At.ToUniversalTime().ToString("u") — @(entry.Action == "account.erasure_backup_followup_recorded" ? "Backup" : "Communication") — @entry.Reason</li> }</ul><p class="privacy-muted">Up to 50 entries shown. Keep full history and deadlines in the case record.</p> }
+                </details>
+            </div></section>
+            <section class="privacy-card privacy-step"><span class="privacy-step-number">3</span><div>
+                <h2>Record the outcome</h2>
+                @if (Model.Fulfilled) { <p>An Admin marked this request completed. Check the case record for any retained data and backup follow-up.</p> }
+                else if (!Model.Reviewed) { <p>Review the request before recording completion.</p> }
+                else {
+                    <p>Only mark completed after verifying the manual work. This does not delete data or notify the user.</p>
+                    <form asp-action="MarkFulfilled" method="post" class="privacy-form">
+                        <input type="hidden" name="requestId" value="@Model.RequestId" />
+                        <label class="privacy-field">Reason or case reference <input class="c-input" name="reason" maxlength="500" required /></label>
+                        <small>Do not include personal details.</small>
+                        <label class="privacy-check"><input type="checkbox" name="verified" value="true" required /><span>I verified the manual actions and documented retained data, backups and communication in the case record.</span></label>
+                        <button class="c-btn c-btn--secondary" type="submit">Record manual completion</button>
+                    </form>
+                }
+            </div></section>
+        </main>
+        <aside class="privacy-card privacy-aside"><h2>At a glance</h2><dl class="privacy-facts"><div><dt>Request</dt><dd>@Model.Scope</dd></div><div><dt>Status</dt><dd>@(Model.Fulfilled ? "Marked completed" : Model.Reviewed ? "In progress" : "Awaiting review")</dd></div><div><dt>Account</dt><dd>@Model.Email</dd></div></dl><p class="privacy-muted">Status changes do not delete data or send notifications.</p></aside>
+    </div>
+</div>

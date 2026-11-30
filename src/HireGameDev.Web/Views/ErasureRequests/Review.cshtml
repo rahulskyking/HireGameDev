@@ -1,52 +1,33 @@
 @model HireGameDev.Web.Controllers.ErasureReviewPage
-@{ ViewData["Title"] = "Data and account deletion requests"; }
-<section class="p-sg-stack">
-    <a asp-controller="Admin" asp-action="Index">← Admin console</a>
-    <header><h1>Data and account deletion requests</h1>
-        <p>Requests require a manual process. <strong>Review does not delete data, complete the request or notify the account holder.</strong></p>
-        <p><a asp-action="Process">Open the manual privacy checklist →</a></p>
-    </header>
-    <nav class="c-btn-group" aria-label="Request review status">
-        <a class="c-btn c-btn--secondary" asp-action="Review" asp-route-status="unreviewed" aria-current="@(Model.Status == "unreviewed" ? "page" : null)">Awaiting review</a>
-        <a class="c-btn c-btn--secondary" asp-action="Review" asp-route-status="reviewed" aria-current="@(Model.Status == "reviewed" ? "page" : null)">Reviewed / pending</a>
-        <a class="c-btn c-btn--secondary" asp-action="Review" asp-route-status="fulfilled" aria-current="@(Model.Status == "fulfilled" ? "page" : null)">Marked completed</a>
+@{ ViewData["Title"] = "Deletion requests"; }
+@section Styles { <link rel="stylesheet" href="~/css/privacy-requests.css" asp-append-version="true" /> }
+<div class="privacy-page">
+    <a class="privacy-back" asp-controller="Admin" asp-action="Index">← Admin console</a>
+    <header class="privacy-heading"><span class="privacy-eyebrow">Privacy</span><h1>Deletion requests</h1><p>Review requests and handle deletion manually. <a asp-action="Process">View checklist</a></p></header>
+    <nav class="privacy-tabs" aria-label="Request status">
+        <a asp-action="Review" asp-route-status="unreviewed" aria-current="@(Model.Status == "unreviewed" ? "page" : null)">Awaiting review</a>
+        <a asp-action="Review" asp-route-status="reviewed" aria-current="@(Model.Status == "reviewed" ? "page" : null)">In progress</a>
+        <a asp-action="Review" asp-route-status="fulfilled" aria-current="@(Model.Status == "fulfilled" ? "page" : null)">Marked completed</a>
     </nav>
-    <p>Showing @Model.Status requests, oldest first. A completed status is an administrator's attestation, not an automated deletion or independent verification.</p>
-    @if (Model.Requests.Count == 0) { <p>No requests in this view.</p> }
-    @foreach (var request in Model.Requests)
-    {
-        <article class="c-card">
-            <h2>@(request.Fulfilled ? "Marked completed" : request.Reviewed ? "Reviewed — follow-up pending" : "Awaiting review")</h2>
-            <p>Request: @request.Scope<br />Requested: @request.RequestedAt.ToUniversalTime().ToString("u")<br />Account: @request.Email<br />User ID: @request.UserId<br />Request ID: @request.RequestId</p>
-            <p><a asp-action="Details" asp-route-requestId="@request.RequestId">Inspect linked data and follow-up →</a></p>
-            @if (!request.Reviewed)
-            {
-                <form asp-action="MarkReviewed" method="post" class="c-form">
-                    <input type="hidden" name="requestId" value="@request.RequestId" />
-                    <label>Non-sensitive review reason <input class="c-input" name="reason" maxlength="500" required /></label>
-                    <p>Do not put personal data, identity documents or detailed case notes in the audit reason.</p>
-                    <button class="c-btn c-btn--secondary" type="submit">Mark reviewed</button>
-                </form>
-            }
-            else if (!request.Fulfilled)
-            {
-                <p>Review is recorded. Consult the restricted case record and complete all applicable actions before recording completion. The app does not delete anything.</p>
-                <form asp-action="MarkFulfilled" method="post" class="c-form">
-                    <input type="hidden" name="requestId" value="@request.RequestId" />
-                    <label>Non-sensitive completion reason or case reference <input class="c-input" name="reason" maxlength="500" required /></label>
-                    <label><input type="checkbox" name="verified" value="true" required /> I verified the approved manual actions and documented any legally retained data, backup follow-up and communication in the restricted case record.</label>
-                    <button class="c-btn c-btn--secondary" type="submit">Record manual completion</button>
-                </form>
-            }
-            else { <p>An administrator recorded completion. Consult the restricted case record for retained data and backup follow-up; the app did not perform or verify deletion.</p> }
-        </article>
+    <p class="privacy-muted">Oldest first. A completion status is recorded by an Admin; the app does not verify deletion.</p>
+    @if (Model.Requests.Count == 0) { <div class="privacy-card privacy-empty"><h2>No requests here</h2><p>Requests will appear here when their status changes.</p></div> }
+    else {
+        <div class="privacy-list">
+        @foreach (var request in Model.Requests)
+        {
+            <article class="privacy-card privacy-request-row">
+                <div><span class="privacy-badge">@(request.Fulfilled ? "Marked completed" : request.Reviewed ? "In progress" : "Awaiting review")</span>
+                    <h2>@request.Scope</h2><p>@request.Email <span aria-hidden="true">·</span> @request.RequestedAt.ToUniversalTime().ToString("u")</p></div>
+                <a class="c-btn c-btn--secondary" asp-action="Details" asp-route-requestId="@request.RequestId">Open request <span aria-hidden="true">→</span></a>
+            </article>
+        }
+        </div>
     }
-    @if (Model.TotalPages > 1)
-    {
-        <nav aria-label="Erasure request pages" class="c-btn-group">
+    @if (Model.TotalPages > 1) {
+        <nav class="privacy-pagination" aria-label="Request pages">
             @if (Model.Page > 1) { <a asp-action="Review" asp-route-status="@Model.Status" asp-route-page="@(Model.Page - 1)">← Previous</a> }
             <span>Page @Model.Page of @Model.TotalPages</span>
             @if (Model.Page < Model.TotalPages) { <a asp-action="Review" asp-route-status="@Model.Status" asp-route-page="@(Model.Page + 1)">Next →</a> }
         </nav>
     }
-</section>
+</div>

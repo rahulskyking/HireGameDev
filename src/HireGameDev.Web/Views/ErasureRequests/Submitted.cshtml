@@ -1,8 +1,11 @@
-@{ ViewData["Title"] = "Request recorded"; }
-<section class="p-sg-section">
-    <h1>Request recorded</h1>
-    <p>Your deletion request has been recorded for review. Nothing has been deleted or disabled.</p>
-    <p>For questions or to follow up, contact the <a href="/Legal/Grievance">Grievance Officer</a>.</p>
-    <p><a asp-action="Index">View your requests</a></p>
-    <a asp-controller="Account" asp-action="Manage">Back to account</a>
-</section>
+@{ ViewData["Title"] = "Request received"; }
+@section Styles { <link rel="stylesheet" href="~/css/privacy-requests.css" asp-append-version="true" /> }
+<div class="privacy-page privacy-page--narrow">
+    <section class="privacy-card privacy-success">
+        <span class="privacy-eyebrow">Request received</span>
+        <h1>We’ll review your request</h1>
+        <p>Your account and data have not been deleted or disabled. We may contact you if we need more details.</p>
+        <div class="privacy-actions"><a class="c-btn c-btn--primary" asp-action="Index">View requests</a><a class="c-btn c-btn--secondary" asp-controller="Account" asp-action="Manage">Account settings</a></div>
+        <p class="privacy-muted">Need help? Contact the <a href="/Legal/Grievance">Grievance Officer</a>.</p>
+    </section>
+</div>

@@ -80,6 +80,12 @@ public sealed class ErasureRequestsControllerTests
             EntityId = requestId.ToString(), Action = "account.erasure_requested", CreatedAt = clock.UtcNow });
         await db.SaveChangesAsync();
         var controller = Controller(db, clock, admin.Id, "Development");
+        var initial = Assert.IsType<ErasureDetailsPage>(Assert.IsType<ViewResult>(await controller.Details(requestId.ToString(), default)).Model);
+        Assert.False(initial.Reviewed); Assert.False(initial.Fulfilled);
+        var reviewed = Assert.IsType<RedirectToActionResult>(await controller.MarkReviewed(requestId.ToString(), "case 1", default));
+        Assert.Equal(nameof(ErasureRequestsController.Details), reviewed.ActionName);
+        var afterReview = Assert.IsType<ErasureDetailsPage>(Assert.IsType<ViewResult>(await controller.Details(requestId.ToString(), default)).Model);
+        Assert.True(afterReview.Reviewed); Assert.False(afterReview.Fulfilled);
         Assert.IsType<BadRequestResult>(await controller.RecordFollowUp(requestId.ToString(), "backup", "case 1", false, default));
         Assert.IsType<NotFoundResult>(await controller.RecordFollowUp(Guid.NewGuid().ToString(), "backup", "case 1", true, default));
         Assert.IsType<RedirectToActionResult>(await controller.RecordFollowUp(requestId.ToString(), "backup", "case 1", true, default));
