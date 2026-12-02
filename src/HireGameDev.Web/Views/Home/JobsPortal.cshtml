@@ -1,6 +1,6 @@
 @model HireGameDev.Application.Features.ReferenceData.ReferenceDataSummary?
 @{
-    ViewData["Title"] = "Game Developer Jobs in India";
+    ViewData["Title"] = "Game Developer Jobs";
     var studioUrl = ViewData["StudioUrl"] as string ?? "/";
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
 }
@@ -12,20 +12,12 @@
             <span>Candidate &amp; Public Job Board &middot; jobs.hiregamedev.com</span>
         </div>
 
-        <h1>Verified game studio roles across India.</h1>
+        <h1>Explore game development roles.</h1>
         <p class="p-hero__lead">
             Explore roles from verified Studios, with salary details, skills and work mode.
         </p>
 
-        <div class="c-chip-list" aria-label="Indian gaming hubs">
-            <span class="c-chip c-chip--accent">Bengaluru</span>
-            <span class="c-chip">Pune</span>
-            <span class="c-chip">Hyderabad</span>
-            <span class="c-chip">Mumbai MMR</span>
-            <span class="c-chip">Delhi NCR</span>
-            <span class="c-chip">Chennai</span>
-            <span class="c-chip">Remote (India)</span>
-        </div>
+
     </section>
 
     <section class="c-empty" aria-labelledby="jobs-board-status">

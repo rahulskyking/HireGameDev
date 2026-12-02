@@ -4,7 +4,7 @@
     var s = Model.Studio;
     ViewData["Title"] = s.IsPreviewMode
         ? $"{s.Name} (Preview) · Studio Directory"
-        : $"{s.Name} · Game Studio in {s.CityName ?? "India"}";
+        : (s.CityName is null ? $"{s.Name} · Game Studio" : $"{s.Name} · Game Studio in {s.CityName}");
 
     var monogram = StudioUiFormatters.BuildMonogram(s.Name);
     var hasSafeWebsite = ExternalUrlRules.TryNormalizeHttpsUrl(s.Website, out var safeWebsiteUrl, out _);

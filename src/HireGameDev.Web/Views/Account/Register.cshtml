@@ -15,7 +15,7 @@
     var subtitle = Model.IsPortalRoleLocked
         ? (isStudioPortal
             ? "Register with your company domain or personal email. One identity can also enable a Candidate profile later."
-            : "Showcase shipped credits, playable builds, and verified skills across India's game studios.")
+            : "Showcase your skills, experience and shipped work.")
         : "Choose whether you are joining as a Game Developer or a Game Studio first.";
 
     ViewData["Title"] = heading;
@@ -75,7 +75,7 @@
                             <input type="radio" asp-for="AccountType" value="@AccountType.Candidate" data-account-type-radio />
                             <span class="c-role-card__body">
                                 <span class="c-role-card__title">Game Developer</span>
-                                <span class="c-role-card__desc">Candidate profile, playable builds, and verified roles across India.</span>
+                                <span class="c-role-card__desc">Create a profile and explore game development roles.</span>
                             </span>
                         </label>
 

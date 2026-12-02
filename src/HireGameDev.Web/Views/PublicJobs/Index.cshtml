@@ -2,7 +2,7 @@
 @using HireGameDev.Application.Features.Jobs
 @model PublicJobBrowsePage
 @{
-    ViewData["Title"] = "Game development jobs in India";
+    ViewData["Title"] = "Game development jobs";
     var results = Model.Results;
     var searchQuotaEnabled = ViewData["SearchQuotaEnabled"] is true;
     var searchRun = ViewData["SearchRun"] as Guid?;
