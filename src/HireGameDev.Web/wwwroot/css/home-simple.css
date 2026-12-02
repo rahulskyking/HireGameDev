@@ -33,7 +33,8 @@
 .home-category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .home-category { min-height: 130px; padding: 20px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; gap: 12px; text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .home-category:hover { border-color: var(--accent-ink); background: var(--surface-2); color: var(--text); }
-.home-category-number { grid-column: 1 / -1; font-size: 11px; color: var(--text-muted); font-weight: 700; }
+.home-category-icon { grid-column: 1 / -1; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--accent-subtle); color: var(--text); }
+.home-category-icon svg { width: 24px; height: 24px; }
 .home-category-name { align-self: end; font-family: var(--font-heading); font-size: 18px; font-weight: 700; }
 .home-category-arrow { align-self: end; font-size: 20px; }
 .home-path-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }

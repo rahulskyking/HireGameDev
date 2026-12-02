@@ -4,7 +4,14 @@
     ViewData["Title"] = "Game developer jobs and studio hiring";
     var jobsUrl = ViewData["JobsUrl"] as string ?? "/jobs";
     var studioUrl = ViewData["StudioUrl"] as string ?? "/for-studios";
-    var categories = new[] { ("Programming", "Code & engineering", "01"), ("Art", "Art & animation", "02"), ("Design", "Game design", "03"), ("Audio", "Audio", "04"), ("Qa", "Quality assurance", "05"), ("Production", "Production", "06") };
+    var categories = new[] {
+        ("Programming", "Code & engineering", "M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14"),
+        ("Art", "Art & animation", "M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4h-.5a1.5 1.5 0 0 1 0-3H16a5 5 0 0 0 5-5c0-3.3-4-6-9-6ZM7.5 10h.01M10 6.8h.01M15 7h.01"),
+        ("Design", "Game design", "M12 3 3 8l9 5 9-5-9-5ZM3 8v8l9 5 9-5V8M12 13v8"),
+        ("Audio", "Audio", "M9 18V5l10-2v13M9 18a3 2 0 1 1-3-2 3 2 0 0 1 3 2Zm10-2a3 2 0 1 1-3-2 3 2 0 0 1 3 2Z"),
+        ("Qa", "Quality assurance", "M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3ZM8.5 12l2.3 2.3 4.7-4.7"),
+        ("Production", "Production", "M4 5h16v15H4V5Zm4-2v4m8-4v4M4 9h16M8 13h3m-3 3h6")
+    };
 }
 @section Styles { <link rel="stylesheet" href="~/css/home-simple.css" asp-append-version="true" /> }
 <div class="home-market">
@@ -33,9 +40,9 @@
     <section class="home-disciplines" aria-labelledby="disciplines-heading">
         <div class="home-section-header"><div><p class="home-label">EXPLORE OPPORTUNITIES</p><h2 id="disciplines-heading">Find your kind of work.</h2><p>Browse jobs by discipline.</p></div><a href="@jobsUrl">View all jobs <span aria-hidden="true">→</span></a></div>
         <div class="home-category-grid">
-            @foreach (var (category, label, number) in categories)
+            @foreach (var (category, label, iconPath) in categories)
             {
-                <a class="home-category" href="@PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs?Category=" + category)"><span class="home-category-number">@number</span><span class="home-category-name">@label</span><span class="home-category-arrow" aria-hidden="true">↗</span></a>
+                <a class="home-category" href="@PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs?Category=" + category)"><span class="home-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="@iconPath" /></svg></span><span class="home-category-name">@label</span><span class="home-category-arrow" aria-hidden="true">↗</span></a>
             }
         </div>
     </section>
