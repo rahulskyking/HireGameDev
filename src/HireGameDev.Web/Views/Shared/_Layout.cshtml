@@ -27,7 +27,7 @@
     {
         PortalSite.Jobs => "JOBS",
         PortalSite.Studio => "STUDIO",
-        _ => "IN"
+        _ => ""
     };
 
     var brandHref = currentPortal switch
@@ -56,7 +56,7 @@
         : "U";
     var fullTitle = ViewData["Title"] is string pageTitle && !string.IsNullOrWhiteSpace(pageTitle)
         ? $"{pageTitle} · HireGameDev"
-        : "HireGameDev · Game Industry Hiring in India";
+        : "HireGameDev · Game Industry Hiring";
 }
 <!DOCTYPE html>
 <html lang="en" data-theme="@htmlDataTheme">
@@ -85,7 +85,7 @@
                     <rect x="22.5" y="19.5" width="3" height="4" rx="0.8" fill="#ffe600" />
                 </svg>
                 <span>HireGameDev</span>
-                <span class="c-brand__tag">@brandTag</span>
+                @if (!string.IsNullOrEmpty(brandTag)) { <span class="c-brand__tag">@brandTag</span> }
             </a>
 
             <nav class="c-navbar__links" aria-label="Primary">

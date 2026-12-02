@@ -1,26 +1,43 @@
 @model HireGameDev.Application.Features.ReferenceData.ReferenceDataSummary?
+@inject IPortalNavigator PortalNavigator
 @{
     ViewData["Title"] = "Game developer jobs and studio hiring";
     var jobsUrl = ViewData["JobsUrl"] as string ?? "/jobs";
     var studioUrl = ViewData["StudioUrl"] as string ?? "/for-studios";
+    var categories = new[] { ("Programming", "Code & engineering", "01"), ("Art", "Art & animation", "02"), ("Design", "Game design", "03"), ("Audio", "Audio", "04"), ("Qa", "Quality assurance", "05"), ("Production", "Production", "06") };
 }
 @section Styles { <link rel="stylesheet" href="~/css/home-simple.css" asp-append-version="true" /> }
-<div class="home-simple">
-    <section class="home-intro" aria-labelledby="home-heading">
-        <p class="home-eyebrow"><span aria-hidden="true"></span> For India’s game industry</p>
-        <h1 id="home-heading">Great games start with <em>great people.</em></h1>
-        <p class="home-lead">Find your next game development role, or build the team behind your next game.</p>
-        <div class="home-actions">
-            <a class="c-btn c-btn--primary c-btn--lg" href="@jobsUrl">Find jobs <span aria-hidden="true">↗</span></a>
-            <a class="c-btn c-btn--secondary c-btn--lg" href="@studioUrl">Hire developers <span aria-hidden="true">↗</span></a>
+<div class="home-market">
+    <section class="home-hero" aria-labelledby="home-heading">
+        <div class="home-hero-copy">
+            <div class="home-kicker"><span aria-hidden="true"></span> THE GAME INDUSTRY, CONNECTED</div>
+            <h1 id="home-heading">Where game developers and studios <em>connect.</em></h1>
+            <p>Find your next opportunity or the people to build it with.</p>
+            <div class="home-actions">
+                <a class="c-btn c-btn--primary c-btn--lg" href="@jobsUrl">Find jobs <span aria-hidden="true">↗</span></a>
+                <a class="c-btn c-btn--secondary c-btn--lg" href="@studioUrl">Hire developers <span aria-hidden="true">↗</span></a>
+            </div>
         </div>
-        <p class="home-intro-note">A home for game developers and studios across India.</p>
+        <aside class="home-hero-panel" aria-label="What you can do">
+            <div class="home-panel-head"><span>MADE FOR GAME DEVELOPMENT</span><span aria-hidden="true">✳</span></div>
+            <div class="home-panel-main"><span class="home-panel-symbol" aria-hidden="true">✦</span><p>Good work starts<br />with the right people.</p></div>
+            <div class="home-panel-bottom"><span>DEVELOPERS</span><span aria-hidden="true">↔</span><span>STUDIOS</span></div>
+        </aside>
+    </section>
+    <section class="home-disciplines" aria-labelledby="disciplines-heading">
+        <div class="home-section-header"><div><p class="home-label">EXPLORE OPPORTUNITIES</p><h2 id="disciplines-heading">Find your kind of work.</h2><p>Browse jobs by discipline.</p></div><a href="@jobsUrl">View all jobs <span aria-hidden="true">→</span></a></div>
+        <div class="home-category-grid">
+            @foreach (var (category, label, number) in categories)
+            {
+                <a class="home-category" href="@PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs?Category=" + category)"><span class="home-category-number">@number</span><span class="home-category-name">@label</span><span class="home-category-arrow" aria-hidden="true">↗</span></a>
+            }
+        </div>
     </section>
     <section class="home-paths" aria-labelledby="home-paths-heading">
-        <div class="home-section-heading"><span>GET STARTED</span><h2 id="home-paths-heading">Choose your path.</h2><p>Whether you’re looking for your next role or building a team, start here.</p></div>
+        <div class="home-section-header"><div><p class="home-label">GET STARTED</p><h2 id="home-paths-heading">A place for both sides.</h2></div></div>
         <div class="home-path-grid">
-            <article class="home-path"><div class="home-path-top"><span>01 / FOR DEVELOPERS</span><span aria-hidden="true">↗</span></div><h3>Make your next move.</h3><p>Explore game development jobs and create a profile to share your skills and work.</p><a href="@jobsUrl">Explore jobs <span aria-hidden="true">→</span></a></article>
-            <article class="home-path"><div class="home-path-top"><span>02 / FOR STUDIOS</span><span aria-hidden="true">↗</span></div><h3>Find your next teammate.</h3><p>Create your Studio profile, publish roles and manage your hiring in one place.</p><a href="@studioUrl">Explore the Studio workspace <span aria-hidden="true">→</span></a></article>
+            <article class="home-path"><span class="home-label">FOR DEVELOPERS</span><h3>Show what you can do.</h3><p>Explore roles and build a profile with your skills, experience and work.</p><a href="@jobsUrl">Explore jobs <span aria-hidden="true">→</span></a></article>
+            <article class="home-path home-path--studio"><span class="home-label">FOR STUDIOS</span><h3>Build your team.</h3><p>Create a Studio profile, publish roles and manage your hiring in one place.</p><a href="@studioUrl">Explore the Studio workspace <span aria-hidden="true">→</span></a></article>
         </div>
     </section>
 </div>
