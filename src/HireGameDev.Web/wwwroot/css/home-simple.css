@@ -9,9 +9,18 @@
 .home-hero-copy > p { max-width: 500px; margin: 0; font-size: 18px; line-height: 1.6; color: var(--text-muted); }
 .home-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .home-actions .c-btn { min-height: 48px; }
-/* Artwork is decorative: the headline and actions remain readable without it. */
-.home-game-art { min-height: 310px; position: relative; overflow: hidden; border-radius: 14px; background: #1d1d1b; }
-.home-game-art img { width: 100%; height: 100%; min-height: 310px; position: absolute; inset: 0; object-fit: cover; object-position: center; }
+/* Decorative game-inspired shapes, independent of the page content. */
+.home-game-art { min-height: 310px; position: relative; overflow: hidden; border-radius: 14px; background-color: #1d1e1a; background-image: linear-gradient(#ffffff0a 1px, transparent 1px), linear-gradient(90deg, #ffffff0a 1px, transparent 1px); background-size: 32px 32px; }
+.home-game-orbit { position: absolute; width: 230px; height: 230px; top: 50%; left: 50%; border: 1px solid #f5d90040; border-radius: 50%; transform: translate(-50%, -50%); }
+.home-game-orbit::after { content: ""; position: absolute; inset: 18px; border: 1px dashed #ffffff26; border-radius: 50%; }
+.home-game-controller { position: absolute; left: 50%; top: 50%; width: 135px; color: #f5d900; transform: translate(-50%, -50%); filter: drop-shadow(0 0 18px #f5d90045); }
+.home-game-controller svg, .home-game-icon svg { display: block; width: 100%; }
+.home-game-icon { position: absolute; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid #ffffff35; border-radius: 12px; background: #292a24; color: #f5d900; }
+.home-game-icon--code { top: 16%; left: 18%; font-size: 15px; font-weight: 700; }
+.home-game-icon--spark { top: 20%; right: 15%; font-size: 24px; }
+.home-game-icon--cube { bottom: 15%; right: 21%; padding: 10px; }
+.home-game-dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #f5d900; }
+.home-game-dot--one { top: 27%; left: 49%; } .home-game-dot--two { bottom: 25%; left: 19%; } .home-game-dot--three { bottom: 16%; left: 46%; }
 .home-game-corner { position: absolute; width: 30px; height: 30px; opacity: .8; pointer-events: none; }
 .home-game-corner--top { top: 18px; left: 18px; border-top: 2px solid #f5d900; border-left: 2px solid #f5d900; }
 .home-game-corner--bottom { right: 18px; bottom: 18px; border-right: 2px solid #f5d900; border-bottom: 2px solid #f5d900; }
@@ -34,7 +43,7 @@
 .home-path p { max-width: 410px; margin: 0 0 18px; color: var(--text-muted); line-height: 1.6; }
 .home-path a { margin-top: auto; }
 .home-market a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
-@media (max-width: 760px) { .home-hero { grid-template-columns: 1fr; } .home-game-art, .home-game-art img { min-height: 260px; } .home-disciplines, .home-paths { margin-top: 50px; } .home-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .home-hero { grid-template-columns: 1fr; } .home-game-art { min-height: 260px; } .home-disciplines, .home-paths { margin-top: 50px; } .home-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 500px) { .home-hero { padding: 24px; } .home-hero h1 { font-size: clamp(36px, 10vw, 48px); } .home-actions { flex-direction: column; align-items: stretch; width: 100%; } .home-path-grid { grid-template-columns: 1fr; } .home-category { min-height: 110px; padding: 16px; } .home-category-name { font-size: 16px; } }
 
 .home-how { margin-top: 72px; }
@@ -50,11 +59,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .home-hero-copy { animation: home-enter .6s ease-out both; }
   .home-game-art { animation: home-enter .7s .1s ease-out both; }
-  .home-game-art img { animation: home-world-breathe 9s ease-in-out infinite alternate; }
+  .home-game-icon--code, .home-game-icon--cube { animation: home-float 4s ease-in-out infinite alternate; }
+  .home-game-icon--spark { animation: home-float 4.5s 1s ease-in-out infinite alternate-reverse; }
   .home-category, .home-path, .home-actions .c-btn { transition: transform .2s ease, border-color .2s ease, background-color .2s ease; }
   .home-category:hover, .home-path:hover, .home-actions .c-btn:hover { transform: translateY(-3px); }
   @keyframes home-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes home-world-breathe { from { transform: scale(1); } to { transform: scale(1.035); } }
+  @keyframes home-float { from { transform: translateY(0); } to { transform: translateY(-8px); } }
 }
 @media (max-width: 760px) { .home-how, .home-final { margin-top: 50px; } .home-steps { grid-template-columns: 1fr; } }
 @media (max-width: 500px) { .home-final .home-actions { width: 100%; } }
