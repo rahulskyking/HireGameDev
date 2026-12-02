@@ -4,7 +4,7 @@
 .home-intro > * { position: relative; z-index: 1; }
 .home-eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 24px; color: #e4e2d7; font-size: 12px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
 .home-eyebrow span { width: 8px; height: 8px; border-radius: 50%; background: #f5d900; }
-.home-intro h1 { max-width: 820px; margin: 0; font-size: clamp(42px, 6.7vw, 78px); line-height: 1.02; letter-spacing: -.055em; }
+.home-intro h1 { color: #f8f7ef; max-width: 820px; margin: 0; font-size: clamp(42px, 6.7vw, 78px); line-height: 1.02; letter-spacing: -.055em; }
 .home-intro h1 em { color: #f5d900; font-style: normal; }
 .home-lead { max-width: 540px; margin: 24px 0 0; color: #e4e2d7; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.6; }
 .home-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
