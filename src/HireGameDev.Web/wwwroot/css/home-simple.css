@@ -69,3 +69,14 @@
 }
 @media (max-width: 760px) { .home-how, .home-final { margin-top: 50px; } .home-steps { grid-template-columns: 1fr; } }
 @media (max-width: 500px) { .home-final .home-actions { width: 100%; } }
+
+/* Warm, restrained highlights give the marketplace a more distinctive finish. */
+.home-hero { background: radial-gradient(ellipse at 12% 0%, var(--accent-subtle), transparent 46%), var(--surface); box-shadow: var(--shadow-md); }
+.home-game-art { border: 1px solid #ffffff1c; box-shadow: 0 12px 28px #0003; }
+.home-category, .home-path, .home-step, .home-final { box-shadow: var(--shadow-sm); }
+.home-category:hover, .home-category:focus-visible, .home-path:hover, .home-path:focus-within { box-shadow: var(--shadow-md); }
+.home-category-icon { border: 1px solid var(--accent-border); }
+.home-final { background: linear-gradient(120deg, var(--accent-subtle), transparent 70%), var(--surface-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .home-category, .home-path { transition: transform .2s ease, border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+}

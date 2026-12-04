@@ -213,3 +213,7 @@
 @media (prefers-reduced-motion: reduce) {
   .jb-job, .jb-search-bar .c-input, .jb-quick-filters a { transition:none; }
 }
+
+/* A quiet brand accent keeps discovery connected to the rest of the site. */
+.jb-hero { border-bottom: 1px solid var(--border); }
+.jb-hero h1::after { content:""; display:block; width:52px; height:4px; margin-top:18px; border-radius:999px; background:var(--accent); }
