@@ -141,3 +141,39 @@
 .jb-search-status:empty { display:none; }
 .jb-search-status { max-width:1160px; margin:12px auto; padding:10px 14px; border-radius:8px; background:var(--surface-2); color:var(--text); font-size:.85rem; }
 .jb[aria-busy="true"] .jb-layout { opacity:.65; }
+
+/* A search bar and compact filters keep the results within reach. */
+.jb-layout { display:block; }
+.jb-filter-form { padding:0; gap:14px; grid-template-columns:1fr; }
+.jb-search-bar { display:flex; align-items:end; gap:12px; }
+.jb-search-bar .jb-field { flex:1; min-width:0; }
+.jb-search-bar .c-btn { min-height:44px; }
+.jb-filters { padding:18px; }
+.jb-filters > summary { display:none; }
+.jb-filter-heading { margin-bottom:16px; }
+.jb-filter-heading h2 { font-size:1rem; }
+.jb-filter-heading p { margin-top:4px; color:var(--text-muted); font-size:.8rem; }
+.jb-filter-primary, .jb-filter-extra { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; align-items:start; }
+.jb-filters summary span { float:none; }
+.jb-more-filters { margin-top:14px; border-top:1px solid var(--border); }
+.jb-more-filters > summary { padding:14px 0; }
+.jb-more-filters > summary span { float:right; }
+.jb-filter-extra { padding-bottom:14px; }
+.jb-filter-actions { display:flex; justify-content:flex-end; align-items:center; gap:16px; padding-top:14px; border-top:1px solid var(--border); }
+.jb-filter-actions .c-btn { min-height:44px; }
+.jb-filter-close { display:none; }
+@media(max-width:760px) {
+  .jb-search-bar { align-items:stretch; }
+  .jb-search-bar .c-btn { align-self:end; }
+  .jb-filters { padding:0; }
+  .jb-filters > summary { display:block; padding:13px 16px; }
+  .jb-filter-content { padding:16px; }
+  .jb-filter-primary, .jb-filter-extra { grid-template-columns:1fr; }
+  .jb-filters-enhanced[open] { position:fixed; z-index:1000; inset:0; overflow-y:auto; overscroll-behavior:contain; border:0; border-radius:0; background:var(--surface-elevated); }
+  .jb-filters-enhanced[open] > summary { position:sticky; top:0; z-index:2; background:var(--surface-elevated); border-bottom:1px solid var(--border); }
+  .jb-filters-enhanced[open] .jb-filter-open { display:none; }
+  .jb-filters-enhanced[open] .jb-filter-close { display:inline; }
+  .jb-filters-enhanced[open] .jb-filter-content { min-height:calc(100% - 50px); display:flex; flex-direction:column; }
+  .jb-filters-enhanced[open] .jb-filter-actions { position:sticky; bottom:0; margin-top:auto; padding:16px 0; background:var(--surface-elevated); }
+  .jb-filter-actions .c-btn { flex:1; }
+}
