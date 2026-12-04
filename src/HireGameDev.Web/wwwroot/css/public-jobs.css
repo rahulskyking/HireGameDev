@@ -128,3 +128,13 @@
 .jb-skill-empty { color:var(--text-muted); font-size:.8rem; }
 .jb-skill-picker :focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
 .jb-job-preview { color:var(--text-muted); font-size:.88rem; overflow-wrap:anywhere; }
+
+.jb-search-select details { border:1px solid var(--control-border); border-radius:8px; background:var(--control-bg); }
+.jb-search-select summary { padding:10px 12px; cursor:pointer; font-size:.85rem; }
+.jb-search-select-menu { display:grid; gap:8px; padding:0 10px 10px; }
+.jb-search-select-options { display:grid; max-height:200px; overflow-y:auto; }
+.jb-search-select-options button { text-align:left; padding:9px; border:0; border-radius:6px; background:transparent; color:var(--text); font:inherit; font-size:.85rem; cursor:pointer; }
+.jb-search-select-options button:hover, .jb-search-select-options button[aria-pressed="true"] { background:var(--accent-subtle); }
+.jb-search-select-options button[hidden], .jb-search-select-menu p[hidden] { display:none; }
+.jb-search-select-menu p { font-size:.8rem; color:var(--text-muted); }
+.jb-search-select :focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }

@@ -8,6 +8,7 @@ using HireGameDev.Application.Features.Applications;
 using HireGameDev.Application.Abstractions.ReferenceData;
 using HireGameDev.Application.Features.Jobs;
 using HireGameDev.Domain.Constants;
+using HireGameDev.Domain.Enums;
 using HireGameDev.Web.Models.Jobs;
 using HireGameDev.Web.Portals;
 using Microsoft.AspNetCore.Authorization;
@@ -26,6 +27,7 @@ public sealed class PublicJobsController(IPublicJobQueryService jobs, IReference
     {
         var redirect = CanonicalPortal("/jobs" + Request.QueryString);
         if (redirect is not null) return redirect;
+        if (search.WorkMode == JobWorkMode.Remote) search = search with { CityId = null };
         PublicJobSearchPage? results = null;
         if (ModelState.IsValid)
         {
@@ -95,7 +97,7 @@ public sealed class PublicJobsController(IPublicJobQueryService jobs, IReference
         // authorization metadata, so explicitly require a Candidate here as well.
         if (!User.IsInRole(HireGameDevRoleNames.Candidate) || User.FindFirstValue(HireGameDevClaimTypes.AccountType) != HireGameDevRoleNames.Candidate) return Forbid();
         if (!ModelState.IsValid) return BadRequest();
-        search = search with { Page = 1 };
+        search = search with { Page = 1, CityId = search.WorkMode == JobWorkMode.Remote ? null : search.CityId };
         var validation = await jobs.SearchAsync(search, cancellationToken, ViewerUserId());
         if (validation.IsFailure) return BadRequest(validation.Error.Message);
         if (!SearchQuotaUi.IsFiltered(search)) return Redirect(PublicJobUi.PageUrl(search, 1));

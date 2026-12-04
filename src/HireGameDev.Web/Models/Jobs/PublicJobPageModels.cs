@@ -28,6 +28,10 @@ public static class PublicJobUi
         search.ExperienceYears.HasValue || (search.SkillIds?.Count ?? 0) > 0 || search.FresherFriendlyOnly || search.Sort != PublicJobSort.Newest || search.PageSize != 20;
     public static string Type(JobType type) => type switch
     { JobType.FullTime => "Full-time", JobType.PartTime => "Part-time", JobType.Contract => "Contract", _ => "Internship" };
+    public static string Category(DisciplineCategory category) => category switch
+    { DisciplineCategory.Programming => "Programming", DisciplineCategory.Art => "Art & animation", DisciplineCategory.Design => "Game design", DisciplineCategory.Audio => "Audio", DisciplineCategory.Qa => "Quality assurance", DisciplineCategory.Production => "Production", _ => category.ToString() };
+    public static string WorkMode(JobWorkMode mode) => mode switch
+    { JobWorkMode.Onsite => "On-site", JobWorkMode.Hybrid => "Hybrid", JobWorkMode.Remote => "Remote", _ => mode.ToString() };
     public static string Salary(PublicJobCard job) => $"₹{Number(job.SalaryMin)}–{Number(job.SalaryMax)} " +
         (job.PayUnit == JobPayUnit.Lpa ? "LPA" : "/ month");
     public static string Experience(PublicJobCard job) => Number(job.MinYears) +
