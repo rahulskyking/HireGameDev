@@ -199,3 +199,17 @@
   .jb-filter-actions { grid-column:1 / -1; grid-row:auto; }
   .jb-more-filters { grid-row:3; }
 }
+
+/* Subtle depth highlights the search controls and makes job cards easier to scan. */
+.jb-filters, .jb-search-bar .c-input, .jb-job { box-shadow:var(--shadow-sm); }
+.jb-job:hover, .jb-job:focus-within { border-color:var(--accent-border); box-shadow:var(--shadow-md); }
+.jb-search-bar .c-input:focus, .jb-field .c-select:focus { border-color:var(--accent-ink); }
+.jb-quick-filters a:hover, .jb-quick-filters a:focus-visible { box-shadow:var(--shadow-sm); }
+@media (prefers-reduced-motion: no-preference) {
+  .jb-job { transition:box-shadow .2s ease, border-color .2s ease, transform .2s ease; }
+  .jb-job:hover { transform:translateY(-2px); }
+  .jb-search-bar .c-input, .jb-quick-filters a { transition:box-shadow .2s ease, border-color .2s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jb-job, .jb-search-bar .c-input, .jb-quick-filters a { transition:none; }
+}
