@@ -20,14 +20,16 @@
 else { <a class="jb-back" asp-action="Index">← Browse jobs</a> }
 <section class="jb-panel jb-detail-intro" aria-labelledby="job-title">
 <div class="jb-studio">@if (job.Studio.LogoUrl is not null) { <img src="@job.Studio.LogoUrl" alt="" width="56" height="56" /> } else { <span class="jb-monogram" aria-hidden="true">@job.Studio.Name.FirstOrDefault()</span> }<div><a asp-controller="PublicDirectory" asp-action="StudioProfile" asp-route-slug="@job.Studio.Slug">@job.Studio.Name</a><span class="jb-verified">✓ Verified Studio</span></div></div>
-<header class="jb-detail-heading"><span class="jb-eyebrow">@PublicJobUi.Category(detail.Category) / @PublicJobUi.Type(job.JobType)</span><h1 id="job-title">@job.Title</h1><div class="jb-tags"><span>@PublicJobUi.WorkMode(job.WorkMode)@(job.CityName is null ? "" : " · " + job.CityName + ", " + job.CityStateCode)</span>@if (job.FresherFriendly) { <span>Entry-level friendly</span> }@if (detail.RelocationAssistance) { <span>Relocation assistance</span> }</div></header>
-<div class="jb-facts"><div><small>Compensation</small><strong>@PublicJobUi.Salary(job)</strong></div><div><small>Experience</small><strong>@PublicJobUi.Experience(job)</strong></div><div><small>Seniority</small><strong>@detail.SeniorityMin – @detail.SeniorityMax</strong></div><div><small>Openings</small><strong>@detail.Openings</strong></div><div><small>Notice period</small><strong>@(detail.MaxNoticeDays.HasValue ? $"Up to {detail.MaxNoticeDays} days" : "Not specified")</strong></div></div>
+<div class="jb-intro-main"><header class="jb-detail-heading"><span class="jb-eyebrow">@PublicJobUi.Category(detail.Category) / @PublicJobUi.Type(job.JobType)</span><h1 id="job-title">@job.Title</h1><div class="jb-tags"><span>@PublicJobUi.WorkMode(job.WorkMode)@(job.CityName is null ? "" : " · " + job.CityName + ", " + job.CityStateCode)</span>@if (job.FresherFriendly) { <span>Entry-level friendly</span> }@if (detail.RelocationAssistance) { <span>Relocation assistance</span> }</div></header>
 @if (canApply && (candidate || User.Identity?.IsAuthenticated != true))
 { <a class="c-btn c-btn--primary jb-intro-action" href="#application-options">@(Model.Application is not null ? "View application" : candidate ? "Review application" : "Sign in to apply")</a> }
+</div>
+<div class="jb-facts"><div><small>Salary</small><strong>@PublicJobUi.Salary(job)</strong></div><div><small>Experience</small><strong>@PublicJobUi.Experience(job)</strong></div><div><small>Employment type</small><strong>@PublicJobUi.Type(job.JobType)</strong></div></div>
 </section>
 <div class="jb-detail-layout"><article class="jb-panel jb-detail">
 <section class="jb-stack"><h2>About the job</h2><p class="jb-description">@detail.Description</p></section>
 <section class="jb-stack"><h2>Skills</h2>
+@if (!detail.Skills.Any()) { <p class="jb-muted">No skills listed.</p> }
 @foreach (var required in new[] { true, false })
 {
     var skills = detail.Skills.Where(x => x.IsRequired == required).ToArray();
@@ -36,7 +38,7 @@ else { <a class="jb-back" asp-action="Index">← Browse jobs</a> }
 }
 </section>
 @if (!string.IsNullOrWhiteSpace(detail.ScreeningQuestion)) { <section class="jb-stack"><h2>Application question</h2><p class="jb-description">@detail.ScreeningQuestion</p></section> }
-<footer class="jb-detail-footer"><span>Published <time datetime="@job.PublishedAt.ToString("O")">@job.PublishedAt.ToString("dd MMM yyyy")</time></span><span>Expires <time datetime="@job.ExpiresAt.ToString("O")">@job.ExpiresAt.ToString("dd MMM yyyy, HH:mm") UTC</time></span></footer>
+
 </article>
 <aside class="jb-detail-application">
 <section class="jb-panel jb-summary" id="application-options" aria-label="Application options">@if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment) && User.IsInRole(HireGameDevRoleNames.Candidate) && User.FindFirst(HireGameDevClaimTypes.AccountType)?.Value == HireGameDevRoleNames.Candidate)
@@ -53,10 +55,14 @@ else if (Model.ShowFitUnavailable) { <section class="match-card"><h2>Profile mat
 
 <section class="jb-panel jb-stack jb-stack--small" aria-label="Save this job">
 @if (User.Identity?.IsAuthenticated != true)
-{ <h2>Save this job</h2><p>Sign in or create a developer account, then save this job when you return.</p><a class="c-btn c-btn--primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@($"/jobs/{job.Slug}")">Sign in to save</a><a href="@Model.RegistrationUrl">Create a developer account</a> }
+{ <h2>Save this job</h2><p>Sign in or create a developer account, then save this job when you return.</p><a class="c-btn c-btn--secondary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@($"/jobs/{job.Slug}")">Sign in to save</a><a href="@Model.RegistrationUrl">Create a developer account</a> }
 else if (Model.IsSaved.HasValue)
-{ <h2>@(Model.IsSaved.Value ? "Saved to your list" : "Save for later")</h2><p>Only you can see your saved jobs.</p><form asp-controller="SavedJobsPage" asp-action="@(Model.IsSaved.Value ? "Remove" : "Save")" asp-route-jobId="@job.Id" method="post"><input type="hidden" name="slug" value="@job.Slug" />@if (Model.BrowseReturnUrl is not null) { <input type="hidden" name="browseReturnUrl" value="@Model.BrowseReturnUrl" /> }<button class="c-btn c-btn--primary" type="submit">@(Model.IsSaved.Value ? "Remove from saved jobs" : "Save job")</button></form><a asp-controller="SavedJobsPage" asp-action="Index">View saved jobs</a> }
+{ <h2>@(Model.IsSaved.Value ? "Saved to your list" : "Save for later")</h2><p>Only you can see your saved jobs.</p><form asp-controller="SavedJobsPage" asp-action="@(Model.IsSaved.Value ? "Remove" : "Save")" asp-route-jobId="@job.Id" method="post"><input type="hidden" name="slug" value="@job.Slug" />@if (Model.BrowseReturnUrl is not null) { <input type="hidden" name="browseReturnUrl" value="@Model.BrowseReturnUrl" /> }<button class="c-btn c-btn--secondary" type="submit">@(Model.IsSaved.Value ? "Remove from saved jobs" : "Save job")</button></form><a asp-controller="SavedJobsPage" asp-action="Index">View saved jobs</a> }
 else { <h2>Save for later</h2><p>Saving jobs is available to active developer accounts.</p> }
+</section>
+<section class="jb-panel jb-job-details" aria-labelledby="job-details-heading">
+<h2 id="job-details-heading">Job details</h2>
+<dl><div><dt>Seniority</dt><dd>@detail.SeniorityMin – @detail.SeniorityMax</dd></div><div><dt>Openings</dt><dd>@detail.Openings</dd></div><div><dt>Notice period</dt><dd>@(detail.MaxNoticeDays.HasValue ? $"Up to {detail.MaxNoticeDays} days" : "Not specified")</dd></div><div><dt>Published</dt><dd><time datetime="@job.PublishedAt.ToString("O")">@job.PublishedAt.ToString("dd MMM yyyy")</time></dd></div><div><dt>Closes</dt><dd><time datetime="@job.ExpiresAt.ToString("O")">@job.ExpiresAt.ToString("dd MMM yyyy, HH:mm") UTC</time></dd></div></dl>
 </section>
 <section class="jb-panel jb-stack jb-stack--small" aria-label="Studio links"><a asp-action="Index" asp-route-StudioId="@job.Studio.Id">More jobs from this studio →</a><a asp-controller="PublicDirectory" asp-action="StudioProfile" asp-route-slug="@job.Studio.Slug">View studio profile →</a></section>
 <partial name="_ProfileCta" model="Model.RegistrationUrl" />
