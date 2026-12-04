@@ -27,7 +27,7 @@ public sealed record PublicJobStudio(Guid Id, string Name, string Slug, string? 
 public sealed record PublicJobCard(Guid Id, string Slug, string Title, PublicJobStudio Studio,
     JobType JobType, JobWorkMode WorkMode, string? CityName, string? CityStateCode,
     decimal SalaryMin, decimal SalaryMax, JobPayUnit PayUnit, decimal MinYears, decimal? MaxYears,
-    bool FresherFriendly, DateTimeOffset PublishedAt, DateTimeOffset ExpiresAt);
+    bool FresherFriendly, DateTimeOffset PublishedAt, DateTimeOffset ExpiresAt, string? DescriptionPreview = null);
 public sealed record PublicJobSearchPage(IReadOnlyList<PublicJobCard> Items, int TotalCount,
     int Page, int PageSize, int TotalPages);
 public sealed record PublicJobSkill(int Id, string Name, bool IsRequired, SkillProficiency MinProficiency);

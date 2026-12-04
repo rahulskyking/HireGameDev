@@ -115,3 +115,16 @@
 
 .jb-featured { border: 2px solid var(--accent); }
 .jb-featured-label { display: inline-block; padding: 4px 9px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .75rem; font-weight: 700; }
+
+/* Searchable skills filter progressively enhances the native multi-select. */
+.jb-skill-picker[hidden], .jb-skill-options label[hidden], .jb-skill-empty[hidden] { display:none; }
+.jb-skill-picker details { border:1px solid var(--control-border); border-radius:8px; background:var(--control-bg); }
+.jb-skill-picker summary { display:flex; justify-content:space-between; gap:8px; padding:10px 12px; cursor:pointer; font-size:.85rem; }
+.jb-skill-menu { display:grid; gap:8px; padding:0 10px 10px; }
+.jb-skill-menu > label { font-size:.78rem; }
+.jb-skill-options { display:grid; gap:2px; max-height:200px; overflow-y:auto; }
+.jb-skill-options label { display:flex; align-items:center; gap:9px; padding:8px 4px; font-size:.85rem; font-weight:400; cursor:pointer; }
+.jb-skill-options input { accent-color:var(--accent-ink); }
+.jb-skill-empty { color:var(--text-muted); font-size:.8rem; }
+.jb-skill-picker :focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+.jb-job-preview { color:var(--text-muted); font-size:.88rem; overflow-wrap:anywhere; }

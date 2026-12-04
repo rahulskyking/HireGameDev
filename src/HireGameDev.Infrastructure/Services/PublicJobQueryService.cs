@@ -120,7 +120,13 @@ internal sealed class PublicJobQueryService(AppDbContext db, IClock clock, IFile
             string.IsNullOrWhiteSpace(row.Studio.LogoPath) ? null : storage.ResolvePublicUrl(row.Studio.LogoPath));
         return new(j.Id, j.Slug, j.Title!, studio, j.JobType!.Value, j.WorkMode!.Value, city?.Name, city?.StateCode,
             j.SalaryMin!.Value, j.SalaryMax!.Value, j.PayUnit!.Value, j.MinYears!.Value, j.MaxYears, j.FresherFriendly,
-            j.PublishedAt!.Value, j.ExpiresAt!.Value);
+            j.PublishedAt!.Value, j.ExpiresAt!.Value, Preview(j.Description));
+    }
+    private static string? Preview(string? description)
+    {
+        if (string.IsNullOrWhiteSpace(description)) return null;
+        var text = string.Join(" ", description.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return text.Length <= 200 ? text : text[..200].TrimEnd() + "…";
     }
     private static Error Unavailable() => Error.NotFound("PublicJobs.Unavailable", "This listing is unavailable.");
     private sealed class Listing
