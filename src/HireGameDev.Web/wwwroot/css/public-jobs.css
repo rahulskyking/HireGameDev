@@ -138,3 +138,6 @@
 .jb-search-select-options button[hidden], .jb-search-select-menu p[hidden] { display:none; }
 .jb-search-select-menu p { font-size:.8rem; color:var(--text-muted); }
 .jb-search-select :focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+.jb-search-status:empty { display:none; }
+.jb-search-status { max-width:1160px; margin:12px auto; padding:10px 14px; border-radius:8px; background:var(--surface-2); color:var(--text); font-size:.85rem; }
+.jb[aria-busy="true"] .jb-layout { opacity:.65; }

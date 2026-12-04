@@ -1,4 +1,4 @@
-(() => {
+window.initJobFilterSelects = () => {
   const form = document.querySelector('.jb-filter-form');
   if (!form) return;
   form.querySelectorAll('select:not([multiple])').forEach(select => {
@@ -62,4 +62,5 @@
       city.dispatchEvent(new Event('change', { bubbles: true }));
     }
   });
-})();
+};
+window.initJobFilterSelects();

@@ -1,4 +1,4 @@
-(() => {
+window.initJobSkillsFilter = () => {
   const select = document.getElementById('SkillIds');
   const picker = document.querySelector('.jb-skill-picker');
   if (!select || !picker) return;
@@ -46,4 +46,5 @@
   select.previousElementSibling.htmlFor = 'skill-search';
   help.textContent = 'Jobs must include all selected skills. Choose up to 12.';
   picker.hidden = false;
-})();
+};
+window.initJobSkillsFilter();
