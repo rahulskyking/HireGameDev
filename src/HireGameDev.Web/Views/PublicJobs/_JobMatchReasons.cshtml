@@ -1,0 +1,30 @@
+@model HireGameDev.Application.Features.Applications.ApplicationFitScore
+@{
+    var skills = Model.Criteria.Where(x => x.Label.StartsWith("Required: ", StringComparison.Ordinal) || x.Label.StartsWith("Preferred: ", StringComparison.Ordinal)).ToArray();
+    var matched = skills.Where(x => x.Fraction == 1m).ToArray();
+    var below = skills.Where(x => x.Fraction.HasValue && x.Fraction.Value < 1m).ToArray();
+    var notListed = skills.Where(x => !x.Fraction.HasValue).ToArray();
+    var otherCriteria = Model.Criteria.Where(x => !x.Label.StartsWith("Required: ", StringComparison.Ordinal) && !x.Label.StartsWith("Preferred: ", StringComparison.Ordinal)).ToArray();
+}
+<section class="jb-match-reasons" aria-labelledby="job-match-heading">
+    <div class="jb-match-heading">
+        <div><h2 id="job-match-heading">Your profile match</h2><p>Based on your current profile and this job.</p></div>
+        <div class="jb-match-score">@if (Model.Percentage.HasValue) { <strong>@Model.Percentage%</strong><small>of assessed criteria</small> } else { <strong>Not enough information</strong> }</div>
+    </div>
+    <p class="jb-match-coverage">@Model.Coverage% of applicable criteria assessed. Missing information is excluded from the score, not treated as a mismatch.</p>
+    @if (Model.Coverage < 70 && Model.Percentage.HasValue) { <p class="jb-match-coverage">Coverage is limited; the score may change as more information is added.</p> }
+    @if (skills.Length > 0)
+    {
+        <div class="jb-match-groups">
+            @if (matched.Length > 0) { <div><h3>Skills that match</h3><ul>@foreach (var item in matched) { <li><strong>@item.Label</strong><span>@item.Explanation</span></li> }</ul></div> }
+            @if (below.Length > 0) { <div><h3>Below the requested level</h3><ul>@foreach (var item in below) { <li><strong>@item.Label</strong><span>@item.Explanation</span></li> }</ul></div> }
+            @if (notListed.Length > 0) { <div><h3>Not listed on your profile</h3><ul>@foreach (var item in notListed) { <li><strong>@item.Label</strong><span>@item.Explanation</span></li> }</ul></div> }
+        </div>
+    }
+    @if (otherCriteria.Length > 0)
+    {
+        <div class="jb-match-other"><h3>Other factors</h3><ul>@foreach (var item in otherCriteria) { <li><strong>@item.Label</strong><span>@item.Explanation</span></li> }</ul></div>
+    }
+    <details class="jb-match-method"><summary>How the score works</summary><p>Required skills count for 45%, preferred skills 15%, minimum experience 25%, and work preferences 15%. Unspecified job criteria are excluded. Unknown information reduces coverage but is excluded from the score. This comparison is not a prediction or an automatic hiring decision.</p></details>
+    <p class="jb-match-profile"><a asp-controller="Candidate" asp-action="Profile">Update your profile →</a> <span>Your submitted application uses a saved snapshot.</span></p>
+</section>

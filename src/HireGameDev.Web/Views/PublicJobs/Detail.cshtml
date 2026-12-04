@@ -27,6 +27,7 @@ else { <a class="jb-back" asp-action="Index">← Browse jobs</a> }
 <div class="jb-facts"><div><small>Salary</small><strong>@PublicJobUi.Salary(job)</strong></div><div><small>Experience</small><strong>@PublicJobUi.Experience(job)</strong></div><div><small>Employment type</small><strong>@PublicJobUi.Type(job.JobType)</strong></div></div>
 </section>
 <div class="jb-detail-layout"><article class="jb-panel jb-detail">
+@if (Model.Application is null && Model.FitScore is not null) { <partial name="_JobMatchReasons" model="Model.FitScore" /> }
 <section class="jb-stack"><h2>About the job</h2><p class="jb-description">@detail.Description</p></section>
 <section class="jb-stack"><h2>Skills</h2>
 @if (!detail.Skills.Any()) { <p class="jb-muted">No skills listed.</p> }
@@ -48,8 +49,7 @@ else if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environm
 else { <div class="jb-note"><strong>Applications are not available yet.</strong><p>You can explore this role and Studio now. Application submission and tracking will be available in a future release.</p></div> }</section></aside>
 <aside class="jb-stack jb-detail-secondary">
 @if (Model.Application is not null) { <partial name="_CandidateJobApplicationState" model="Model.Application" /> }
-else if (Model.FitScore is not null) { <partial name="_ApplicationFitScore" model="Model.FitScore" /> <p>Based on your current profile. Your submitted application uses a saved snapshot.</p> }
-else if (Model.ShowFitUnavailable) { <section class="match-card"><h2>Profile match unavailable</h2><p class="match-explainer">A preview is available when your profile and the job are eligible for a new application. If you have already applied, see the match on your application.</p><a asp-controller="CandidateApplications" asp-action="Index">My applications →</a></section> }
+else if (Model.FitScore is null && Model.ShowFitUnavailable) { <section class="match-card"><h2>Profile match unavailable</h2><p class="match-explainer">A preview is available when your profile and the job are eligible for a new application. If you have already applied, see the match on your application.</p><a asp-controller="CandidateApplications" asp-action="Index">My applications →</a></section> }
 @if (TempData["SavedJobMessage"] is string savedMessage) { <div class="jb-note" role="status">@savedMessage</div> }
 
 
