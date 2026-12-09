@@ -41,3 +41,30 @@
 .candidate-search-menu p { margin:0; color:var(--text-muted); font-size:.85rem; }
 .candidate-search-select :focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
 .candidate-onboarding #candidate-country-field[hidden], .candidate-onboarding #candidate-city-field[hidden] { display:none; }
+
+/* Profile overview: clear identity, progress and quick access to each section. */
+.candidate-profile-summary { padding:clamp(20px,3vw,32px); background:var(--surface-elevated); }
+.candidate-profile-summary h1 { margin:0; font-size:clamp(1.5rem,3vw,2rem); overflow-wrap:anywhere; }
+.candidate-profile-summary .c-entity-head { min-width:0; }
+.candidate-profile-preferences { border-top:1px solid var(--border); padding-top:16px; }
+.candidate-profile-preferences > summary, .candidate-completeness-details > summary { cursor:pointer; font-weight:600; }
+.candidate-profile-preferences > .p-sg-grid-3 { margin-top:16px; }
+.candidate-preferences-link { margin:16px 0 0; font-size:.85rem; }
+.candidate-completeness { background:var(--surface-elevated); }
+.candidate-completeness-top { display:flex; justify-content:space-between; align-items:start; gap:16px; }
+.candidate-completeness-top h2 { margin:0 0 4px; font-size:1.1rem; }
+.candidate-completeness-top p, .candidate-completeness > p { margin:0; }
+.candidate-completeness-score { font-size:1.35rem; }
+.candidate-completeness-track { height:8px; border-radius:999px; background:var(--surface-2); overflow:hidden; }
+.candidate-completeness-track > span { display:block; height:100%; background:var(--accent); }
+.candidate-next-step { align-self:start; }
+.candidate-completeness-details { border-top:1px solid var(--border); padding-top:14px; }
+.candidate-completeness-details ul { padding:0; margin:12px 0 0; list-style:none; }
+.candidate-completeness-details li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--border); font-size:.88rem; }
+.candidate-completeness-details li div { display:grid; gap:2px; }
+.candidate-completeness-details li span { color:var(--text-muted); font-size:.8rem; }
+.candidate-profile-jump { display:flex; flex-wrap:wrap; gap:8px; }
+.candidate-profile-jump a { display:inline-flex; align-items:center; min-height:40px; padding:8px 14px; border:1px solid var(--border); border-radius:var(--radius-pill); background:var(--surface-elevated); color:var(--text); text-decoration:none; font-size:.85rem; font-weight:600; }
+.candidate-profile-jump a:hover { background:var(--surface-2); }
+.candidate-profile [id$='-heading'] { scroll-margin-top:calc(var(--navbar-height) + 20px); }
+@media(max-width:600px) { .candidate-profile-jump { flex-wrap:nowrap; overflow-x:auto; padding:2px 2px 8px; } .candidate-profile-jump a { flex:none; } .candidate-profile-summary .c-badge-row { gap:6px; } }
