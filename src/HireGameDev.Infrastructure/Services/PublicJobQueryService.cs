@@ -83,7 +83,7 @@ internal sealed class PublicJobQueryService(AppDbContext db, IClock clock, IFile
                             select new PublicJobSkill(s.Id, s.Name, js.IsRequired, js.MinProficiency)).ToArrayAsync(cancellationToken);
         var j = row.Job;
         return Result.Success(new PublicJobDetail(Card(row, city), j.Category!.Value, j.SeniorityMin!.Value,
-            j.SeniorityMax!.Value, j.Description!, j.RelocationAssistance, j.Openings, j.MaxNoticeDays, j.ScreeningQuestion, skills));
+            j.SeniorityMax!.Value, j.Description!, j.RelocationAssistance, j.Openings, j.MaxNoticeDays, j.ScreeningQuestion, skills, Preview(row.Studio.Description)));
     }
 
     private async Task<IQueryable<Listing>> VisibleForViewerAsync(Guid? viewerUserId, CancellationToken ct)

@@ -64,7 +64,12 @@ else { <h2>Save for later</h2><p>Saving jobs is available to active developer ac
 <h2 id="job-details-heading">Job details</h2>
 <dl><div><dt>Seniority</dt><dd>@detail.SeniorityMin – @detail.SeniorityMax</dd></div><div><dt>Openings</dt><dd>@detail.Openings</dd></div><div><dt>Notice period</dt><dd>@(detail.MaxNoticeDays.HasValue ? $"Up to {detail.MaxNoticeDays} days" : "Not specified")</dd></div><div><dt>Published</dt><dd><time datetime="@job.PublishedAt.ToString("O")">@job.PublishedAt.ToString("dd MMM yyyy")</time></dd></div><div><dt>Closes</dt><dd><time datetime="@job.ExpiresAt.ToString("O")">@job.ExpiresAt.ToString("dd MMM yyyy, HH:mm") UTC</time></dd></div></dl>
 </section>
-<section class="jb-panel jb-stack jb-stack--small" aria-label="Studio links"><a asp-action="Index" asp-route-StudioId="@job.Studio.Id">More jobs from this studio →</a><a asp-controller="PublicDirectory" asp-action="StudioProfile" asp-route-slug="@job.Studio.Slug">View studio profile →</a></section>
+<section class="jb-panel jb-studio-context" aria-labelledby="studio-context-heading">
+    <div><h2 id="studio-context-heading">About @job.Studio.Name</h2><span class="jb-verified">✓ Verified studio</span></div>
+    @if (!string.IsNullOrWhiteSpace(detail.StudioDescriptionPreview)) { <p>@detail.StudioDescriptionPreview</p> }
+    else { <p class="jb-muted">No studio introduction available.</p> }
+    <div class="jb-studio-context-links"><a asp-controller="PublicDirectory" asp-action="StudioProfile" asp-route-slug="@job.Studio.Slug">View studio profile →</a><a asp-action="Index" asp-route-StudioId="@job.Studio.Id">More jobs from this studio →</a></div>
+</section>
 <partial name="_ProfileCta" model="Model.RegistrationUrl" />
 </aside></div>
 </div>

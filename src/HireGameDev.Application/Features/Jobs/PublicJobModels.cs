@@ -34,4 +34,4 @@ public sealed record PublicJobSkill(int Id, string Name, bool IsRequired, SkillP
 public sealed record PublicJobDetail(PublicJobCard Summary, DisciplineCategory Category,
     SeniorityLevel SeniorityMin, SeniorityLevel SeniorityMax, string Description,
     bool RelocationAssistance, short Openings, short? MaxNoticeDays, string? ScreeningQuestion,
-    IReadOnlyList<PublicJobSkill> Skills);
+    IReadOnlyList<PublicJobSkill> Skills, string? StudioDescriptionPreview = null);

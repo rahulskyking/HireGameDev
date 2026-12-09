@@ -266,3 +266,8 @@
 .jb-match-method p { margin-top:10px; }
 .jb-match-profile { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:.85rem; }
 .jb-match-profile a { font-weight:600; }
+
+.jb-studio-context { gap:14px; }
+.jb-studio-context h2 { overflow-wrap:anywhere; }
+.jb-studio-context p { color:var(--text-muted); font-size:.85rem; overflow-wrap:anywhere; }
+.jb-studio-context-links { display:grid; gap:10px; font-size:.85rem; font-weight:600; }
