@@ -127,3 +127,14 @@
 .ap-application-main > p, .ap-application-main small { color:var(--text-muted); font-size:.85rem; }
 .ap-application-item > a { flex:none; }
 @media(max-width:600px) { .ap-application-item { align-items:flex-start; flex-direction:column; padding:18px; } .ap-applications-filter select { flex:1; min-width:140px; } }
+
+/* Candidate application detail: status and recent updates come first. */
+.ap-application-detail-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; padding:0 0 24px; border-bottom:1px solid var(--border); margin-bottom:20px; }
+.ap-application-detail-header p { color:var(--text-muted); }
+.ap-current-status > div { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.ap-current-status p { color:var(--text-muted); }
+.ap-application-match { margin:0 0 16px; padding:0 20px; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-elevated); }
+.ap-application-match > summary { cursor:pointer; padding:16px 0; font-weight:600; }
+.ap-application-match > .match-card, .ap-application-match > .ap-card { margin:0 0 16px; }
+.ap-application-detail .ap-detail-aside { top:calc(var(--navbar-height) + 16px); }
+@media(max-width:760px) { .ap-application-detail .ap-detail-aside { grid-row:auto; } }
