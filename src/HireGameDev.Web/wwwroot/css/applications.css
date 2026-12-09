@@ -86,3 +86,24 @@
 .ap-card-fit .ap-match-ring strong { position:relative; padding:0; background:none; font-size:.72rem; }
 .ap-card-fit .ap-match-copy { display:grid; gap:3px; }
 .ap-card-fit .ap-match-copy strong { padding:0; background:none; }
+
+/* Application review: put the information being shared ahead of the final action. */
+.ap-review { max-width:900px; }
+.ap-review-back { display:inline-block; margin-bottom:20px; color:var(--text-muted); font-size:.88rem; }
+.ap-review-header { padding-bottom:22px; border-bottom:1px solid var(--border); }
+.ap-review-header h1 { margin:8px 0; }
+.ap-review-header p { margin:0; color:var(--text-muted); }
+.ap-review-header .ap-review-kicker { font-size:.7rem; font-weight:700; letter-spacing:.1em; }
+.ap-review-notice { margin-top:24px; padding:18px 20px; border-left:3px solid var(--border-strong); background:var(--surface); }
+.ap-review-notice h2 { margin:0 0 6px; font-size:1rem; }
+.ap-review-notice p { margin:0; color:var(--text-muted); font-size:.9rem; line-height:1.6; }
+.ap-review-snapshot .ap-card { margin:18px 0; }
+.ap-review-match { margin:18px 0; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-elevated); }
+.ap-review-match > summary { padding:16px 20px; cursor:pointer; font-weight:600; }
+.ap-review-match > .match-card, .ap-review-match > .ap-card { margin:0 20px 20px; }
+.ap-review-consent h2 { margin:0 0 10px; }
+.ap-review-consent p { margin:0 0 12px; }
+.ap-review-consent form { border-top:1px solid var(--border); padding-top:18px; }
+.ap-review-agree { display:flex; align-items:flex-start; gap:10px; font-weight:600; }
+.ap-review-agree input { margin-top:5px; accent-color:var(--accent-ink); }
+@media(max-width:600px) { .ap-review-consent .ap-actions { align-items:stretch; flex-direction:column; } .ap-review-consent .ap-actions a { text-align:center; padding:10px; } }
