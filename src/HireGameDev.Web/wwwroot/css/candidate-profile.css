@@ -68,3 +68,9 @@
 .candidate-profile-jump a:hover { background:var(--surface-2); }
 .candidate-profile [id$='-heading'] { scroll-margin-top:calc(var(--navbar-height) + 20px); }
 @media(max-width:600px) { .candidate-profile-jump { flex-wrap:nowrap; overflow-x:auto; padding:2px 2px 8px; } .candidate-profile-jump a { flex:none; } .candidate-profile-summary .c-badge-row { gap:6px; } }
+
+/* Country and city share a row where space allows. */
+.candidate-location-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+.candidate-location-row > .c-field { min-width:0; }
+.candidate-location-row .candidate-search-select:has(details[open]) { z-index:21; }
+@media(max-width:600px) { .candidate-location-row { grid-template-columns:1fr; } }

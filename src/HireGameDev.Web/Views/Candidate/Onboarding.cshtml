@@ -199,6 +199,7 @@
                     <span asp-validation-for="Step1.PrimaryCategory"></span>
                 </fieldset>
 
+                <div class="candidate-location-row">
                 <div class="c-field" id="candidate-country-field" hidden>
                     <label class="c-label" for="candidate-country">Country</label>
                     <select id="candidate-country" class="c-select" aria-describedby="country-help">
@@ -220,6 +221,7 @@
                     </select>
                     <p class="c-hint" id="city-help">Choose a city from the available locations.</p>
                     <span asp-validation-for="Step1.CityId"></span>
+                </div>
                 </div>
 
                 <div class="c-field">
