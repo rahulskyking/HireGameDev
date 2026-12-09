@@ -1671,6 +1671,8 @@
                     <div class="c-field">
                         <label asp-for="Step5.NoticePeriodDays" class="c-label"></label>
                         <select asp-for="Step5.NoticePeriodDays" class="c-select">
+                            <option value="">Not specified</option>
+                            @if (Model.Step5.NoticePeriodDays.HasValue && !new short[] { 0, 15, 30, 45, 60, 90 }.Contains(Model.Step5.NoticePeriodDays.Value)) { <option value="@Model.Step5.NoticePeriodDays">@Model.Step5.NoticePeriodDays days</option> }
                             <option value="0">Immediate / 0 days</option>
                             <option value="15">15 days</option>
                             <option value="30">30 days</option>
@@ -1714,4 +1716,4 @@
     }
 </div>
 
-@section Scripts { <script src="~/js/candidate-profile-editor.js" asp-append-version="true" defer></script> }
+@section Scripts { <script src="~/js/candidate-profile-editor.js" asp-append-version="true" defer></script><script src="~/js/candidate-search-select.js" asp-append-version="true" defer></script> }

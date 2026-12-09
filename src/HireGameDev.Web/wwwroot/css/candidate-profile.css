@@ -26,3 +26,17 @@
 .candidate-editor-status { margin:0; padding:10px 14px; border:1px solid var(--warning-border); border-radius:var(--radius-sm); background:var(--warning-subtle); color:var(--warning-ink); font-size:.85rem; font-weight:600; }
 .candidate-editor-status[hidden] { display:none; }
 @media(max-width:600px) { .candidate-onboarding .c-card__footer { align-items:stretch; flex-direction:column; } .candidate-onboarding .c-card__footer .c-btn-group { width:100%; flex-wrap:wrap; } .candidate-onboarding .c-card__footer > .c-btn, .candidate-onboarding .c-card__footer .c-btn-group .c-btn { width:100%; } }
+
+/* Searchable selects enhance longer lists; the original select remains the submitted control. */
+.candidate-onboarding select[data-search-enhanced][hidden] { display:none; }
+.candidate-search-select { position:relative; }
+.candidate-search-select details { border:1px solid var(--control-border); border-radius:var(--radius-sm); background:var(--control-bg); }
+.candidate-search-select summary { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:44px; padding:9px 12px; cursor:pointer; }
+.candidate-search-select summary::after { content:'⌄'; }
+.candidate-search-menu { position:absolute; z-index:20; top:calc(100% + 4px); left:0; right:0; min-width:200px; display:grid; gap:8px; padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-elevated); box-shadow:var(--shadow-md); }
+.candidate-search-options { display:grid; max-height:200px; overflow-y:auto; }
+.candidate-search-options button { text-align:left; padding:9px; border:0; border-radius:6px; background:transparent; color:var(--text); font:inherit; cursor:pointer; }
+.candidate-search-options button:hover, .candidate-search-options button[aria-pressed='true'] { background:var(--surface-2); }
+.candidate-search-options button[hidden], .candidate-search-menu p[hidden] { display:none; }
+.candidate-search-menu p { margin:0; color:var(--text-muted); font-size:.85rem; }
+.candidate-search-select :focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
