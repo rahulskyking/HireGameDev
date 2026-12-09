@@ -6,6 +6,7 @@ using HireGameDev.Infrastructure;
 using HireGameDev.Web.Authorization;
 using HireGameDev.Web.Portals;
 using HireGameDev.Web.RateLimiting;
+using HireGameDev.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
 
@@ -28,6 +29,12 @@ try
         .ReadFrom.Services(services)
         .Enrich.FromLogContext());
 
+    builder.Services.AddHttpClient("wikidata", client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(4);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("HireGameDev/1.0 (https://hiregamedev.com/)");
+    });
+    builder.Services.AddSingleton<CompanySuggestionService>();
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
     builder.Services.AddHireGameDevPortalsAndCookieSecurity(builder.Configuration, builder.Environment);

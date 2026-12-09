@@ -74,3 +74,9 @@
 .candidate-location-row > .c-field { min-width:0; }
 .candidate-location-row .candidate-search-select:has(details[open]) { z-index:21; }
 @media(max-width:600px) { .candidate-location-row { grid-template-columns:1fr; } }
+
+.experience-suggestion-field { position:relative; }
+.experience-suggestions { position:absolute; z-index:20; top:100%; left:0; right:0; max-height:220px; overflow:auto; margin:4px 0 0; padding:4px; list-style:none; background:#fff; border:1px solid #cbd5e1; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,.12); }
+.experience-suggestions[hidden] { display:none; }
+.experience-suggestions [role="option"] { padding:8px 10px; cursor:pointer; }
+.experience-suggestions [role="option"]:hover, .experience-suggestions [aria-selected="true"] { background:#f1f5f9; }

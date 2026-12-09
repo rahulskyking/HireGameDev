@@ -509,7 +509,8 @@
                         No work experience entries added yet. Click <strong>+ Add Work Experience</strong> to add a studio, internship, or software role.
                     </p>
 
-                    <div class="p-sg-stack" data-repeat-items>
+                    <p class="c-hint">Company suggestions include public studios and Wikidata. Search text is sent to Wikidata. You can enter any company or role; suggestions do not verify employment.</p>
+                    <div class="p-sg-stack" data-repeat-items data-company-suggestions-url="@Url.Action("Companies", "ExperienceSuggestions")">
                         @for (var i = 0; i < Model.Step2.Experiences.Count; i++)
                         {
                             var exp = Model.Step2.Experiences[i];
@@ -530,7 +531,7 @@
                                                value="@exp.CompanyName"
                                                maxlength="160"
                                                placeholder="e.g. Nodding Heads Games"
-                                               data-field="CompanyName" />
+                                               data-field="CompanyName" autocomplete="off" />
                                     </div>
 
                                     <div class="c-field">
@@ -541,7 +542,7 @@
                                                value="@exp.Title"
                                                maxlength="160"
                                                placeholder="e.g. Gameplay Programmer"
-                                               data-field="Title" />
+                                               data-field="Title" autocomplete="off" />
                                     </div>
                                 </div>
 
@@ -784,11 +785,11 @@
                     <div class="p-sg-grid-2">
                         <div class="c-field">
                             <label class="c-label">Studio or Company Name</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Nodding Heads Games" data-field="CompanyName" />
+                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Nodding Heads Games" data-field="CompanyName" autocomplete="off" />
                         </div>
                         <div class="c-field">
                             <label class="c-label">Role / Job Title</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Gameplay Programmer" data-field="Title" />
+                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Gameplay Programmer" data-field="Title" autocomplete="off" />
                         </div>
                     </div>
                     <div class="p-sg-grid-2" style="margin-top: 12px;">
@@ -1424,7 +1425,7 @@
                                                value="@link.Title"
                                                maxlength="160"
                                                placeholder="e.g. Playable UE5 Combat Prototype"
-                                               data-field="Title" />
+                                               data-field="Title" autocomplete="off" />
                                     </div>
                                 </div>
 
@@ -1589,7 +1590,7 @@
                         </div>
                         <div class="c-field">
                             <label class="c-label">Title / Context (optional)</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Playable UE5 Combat Prototype" data-field="Title" />
+                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Playable UE5 Combat Prototype" data-field="Title" autocomplete="off" />
                         </div>
                     </div>
                     <div class="c-field" style="margin-top: 12px;">
@@ -1711,4 +1712,4 @@
     }
 </div>
 
-@section Scripts { <script src="~/js/candidate-profile-editor.js" asp-append-version="true" defer></script><script src="~/js/candidate-search-select.js" asp-append-version="true" defer></script><script src="~/js/candidate-country-city.js" asp-append-version="true" defer></script> }
+@section Scripts { <script src="~/js/candidate-profile-editor.js" asp-append-version="true" defer></script><script src="~/js/candidate-search-select.js" asp-append-version="true" defer></script><script src="~/js/experience-suggestions.js" asp-append-version="true" defer></script><script src="~/js/candidate-country-city.js" asp-append-version="true" defer></script> }
