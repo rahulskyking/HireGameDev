@@ -8,7 +8,8 @@ internal sealed record CitySeedEntry(
     string? MetroGroup,
     string[]? Aliases,
     bool IsHub,
-    short SortOrder);
+    short SortOrder,
+    string? CountryCode = null);
 
 internal sealed record SkillSeedEntry(
     string Name,

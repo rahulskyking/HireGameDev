@@ -5,6 +5,7 @@
     var score = breakdown.TotalScore;
     var matchVariant = score >= 70 ? "c-match--strong" : score >= 60 ? "c-match--good" : "c-match--partial";
     var selectedCountry = Model.Cities.FirstOrDefault(city => city.Id == Model.Step1.CityId)?.CountryCode;
+    if (Model.Step1.CityId <= 0 && Model.Cities.Any(city => city.CountryCode == "IN")) selectedCountry = "IN";
     var countryCodes = Model.Cities.Select(city => city.CountryCode).Where(code => !string.IsNullOrWhiteSpace(code)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(code => code).ToArray();
     string CountryName(string code)
     {
@@ -151,7 +152,7 @@
                     </button>
                     <div>
                         <h2 id="step1-heading" style="font-size: 22px; margin-bottom: 4px;">Step 1 · About you</h2>
-                        <p class="c-hint" style="margin: 0;">Add your name, role, location and photo. City selection currently supports India.</p>
+                        <p class="c-hint" style="margin: 0;">Add your name, role, location and photo.</p>
                     </div>
                 </div>
                 @if (Model.HasExistingProfile)
@@ -1690,7 +1691,7 @@
                     <div class="c-form" style="gap: 10px;">
                         <label class="c-check">
                             <input asp-for="Step5.OpenToRemote" type="checkbox" />
-                            <span><strong>Open to remote roles</strong> across India</span>
+                            <span><strong>Open to remote roles</strong></span>
                         </label>
                         <label class="c-check">
                             <input asp-for="Step5.WillingToRelocate" type="checkbox" />

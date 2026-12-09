@@ -92,7 +92,7 @@ internal sealed class ReferenceDataSeeder : IReferenceDataSeeder
                     Slug = seed.Slug.Trim().ToLowerInvariant(),
                     State = seed.State.Trim(),
                     StateCode = seed.StateCode.Trim().ToUpperInvariant(),
-                    CountryCode = "IN",
+                    CountryCode = (seed.CountryCode ?? "IN").Trim().ToUpperInvariant(),
                     MetroGroup = NormalizeOptional(seed.MetroGroup),
                     Aliases = aliases,
                     IsHub = seed.IsHub,
@@ -106,6 +106,9 @@ internal sealed class ReferenceDataSeeder : IReferenceDataSeeder
             else
             {
                 var metroGroup = NormalizeOptional(seed.MetroGroup);
+                var countryCode = (seed.CountryCode ?? "IN").Trim().ToUpperInvariant();
+                if (!string.Equals(city.CountryCode.Trim(), countryCode, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException($"City slug '{seed.Slug}' already exists in a different country.");
                 if (!string.Equals(city.Name, seed.Name.Trim(), StringComparison.Ordinal) ||
                     !string.Equals(city.State, seed.State.Trim(), StringComparison.Ordinal) ||
                     !string.Equals(city.StateCode, seed.StateCode.Trim().ToUpperInvariant(), StringComparison.Ordinal) ||
@@ -290,6 +293,9 @@ internal sealed class ReferenceDataSeeder : IReferenceDataSeeder
         foreach (var city in cities)
         {
             var slug = city.Slug.Trim();
+            var countryCode = (city.CountryCode ?? "IN").Trim();
+            if (countryCode.Length != 2 || countryCode.Any(c => !char.IsAsciiLetter(c)))
+                throw new InvalidOperationException($"Invalid country code for city '{slug}'.");
             if (!IsValidSlug(slug))
             {
                 throw new InvalidOperationException($"Invalid city slug '{city.Slug}'.");
