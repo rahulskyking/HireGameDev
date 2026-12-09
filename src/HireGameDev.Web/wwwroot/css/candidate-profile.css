@@ -1,0 +1,9 @@
+/* Keep profile actions together while leaving editing links near each section. */
+.candidate-profile-actions { display:flex; align-items:flex-start; flex-wrap:wrap; gap:8px; }
+.candidate-edit-menu { position:relative; }
+.candidate-edit-menu > summary { display:flex; align-items:center; min-height:32px; padding:6px 10px; border:1px solid var(--control-border); border-radius:var(--radius-sm); background:var(--surface); color:var(--text); font-size:.85rem; font-weight:600; cursor:pointer; }
+.candidate-edit-menu > div { position:absolute; z-index:10; right:0; top:calc(100% + 5px); display:grid; min-width:220px; padding:6px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-elevated); box-shadow:var(--shadow-md); }
+.candidate-edit-menu a { padding:10px; border-radius:6px; color:var(--text); text-decoration:none; font-size:.85rem; }
+.candidate-edit-menu a:hover, .candidate-edit-menu a:focus-visible { background:var(--surface-2); }
+.candidate-edit-menu summary:focus-visible, .candidate-edit-menu a:focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+@media(max-width:600px) { .candidate-profile-actions { width:100%; } .candidate-edit-menu > div { left:0; right:auto; } }
