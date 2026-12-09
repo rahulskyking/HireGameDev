@@ -35,11 +35,13 @@
       summary.setAttribute('aria-label', `${name}: ${summary.textContent}`);
       entries.forEach(({ option, button }) => { button.setAttribute('aria-pressed', String(option.selected)); button.disabled = option.disabled; });
     }
-    search.addEventListener('input', () => {
+    function filterOptions() {
       const term = search.value.trim().toLocaleLowerCase(); let count = 0;
-      entries.forEach(({ option, button }) => { button.hidden = !(option.textContent + " " + (option.dataset.searchKeywords || "")).toLocaleLowerCase().includes(term); if (!button.hidden) count++; });
+      entries.forEach(({ option, button }) => { button.hidden = option.hidden || !(option.textContent + " " + (option.dataset.searchKeywords || "")).toLocaleLowerCase().includes(term); if (!button.hidden) count++; });
       empty.hidden = count !== 0;
-    });
+    }
+    search.addEventListener('input', filterOptions);
+    select.addEventListener('candidate-options-change', () => { filterOptions(); update(); });
     search.addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
     details.addEventListener('keydown', event => {
       if (event.key === 'Escape' && details.open) { event.stopPropagation(); details.open = false; summary.focus(); }

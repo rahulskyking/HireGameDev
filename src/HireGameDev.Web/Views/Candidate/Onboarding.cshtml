@@ -4,6 +4,13 @@
     var breakdown = Model.OnboardingState.CompletenessBreakdown;
     var score = breakdown.TotalScore;
     var matchVariant = score >= 70 ? "c-match--strong" : score >= 60 ? "c-match--good" : "c-match--partial";
+    var selectedCountry = Model.Cities.FirstOrDefault(city => city.Id == Model.Step1.CityId)?.CountryCode;
+    var countryCodes = Model.Cities.Select(city => city.CountryCode).Where(code => !string.IsNullOrWhiteSpace(code)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(code => code).ToArray();
+    string CountryName(string code)
+    {
+        try { return new System.Globalization.RegionInfo(code).EnglishName; }
+        catch (ArgumentException) { return code; }
+    }
 
     var allowedSeniorities = CandidateProfileRules.GetAllowedSeniorityLevels(Model.Step2.YearsExperience);
     var suggestedSeniority = CandidateProfileRules.SuggestSeniorityFromYears(Model.Step2.YearsExperience);
@@ -191,18 +198,26 @@
                     <span asp-validation-for="Step1.PrimaryCategory"></span>
                 </fieldset>
 
-                <div class="c-field">
-                    <label class="c-label" for="candidate-city">Primary city (India)</label>
+                <div class="c-field" id="candidate-country-field" hidden>
+                    <label class="c-label" for="candidate-country">Country</label>
+                    <select id="candidate-country" class="c-select" aria-describedby="country-help">
+                        <option value="">Choose a country</option>
+                        @foreach (var code in countryCodes) { <option value="@code" selected="@(string.Equals(selectedCountry, code, StringComparison.OrdinalIgnoreCase))">@CountryName(code)</option> }
+                    </select>
+                    <p class="c-hint" id="country-help">Only countries with supported cities are shown.</p>
+                </div>
+                <div class="c-field" id="candidate-city-field">
+                    <label class="c-label" for="candidate-city">Primary city</label>
                     <select id="candidate-city" class="c-select" name="Step1.CityId" aria-describedby="city-help">
                         <option value="">Choose a city</option>
                         @if (Model.Step1.CityId > 0 && !Model.Cities.Any(c => c.Id == Model.Step1.CityId))
                         { <option value="@Model.Step1.CityId" selected>Previously selected city unavailable</option> }
                         @foreach (var city in Model.Cities)
                         {
-                            <option value="@city.Id" selected="@(city.Id == Model.Step1.CityId)" data-search-keywords="@(string.Join(' ', city.Aliases) + " " + city.State)">@city.Name, @city.StateCode</option>
+                            <option value="@city.Id" selected="@(city.Id == Model.Step1.CityId)" data-country="@city.CountryCode" data-search-keywords="@(string.Join(' ', city.Aliases) + " " + city.State)">@city.Name, @city.StateCode</option>
                         }
                     </select>
-                    <p class="c-hint" id="city-help">Choose from the currently supported cities in India.</p>
+                    <p class="c-hint" id="city-help">Choose a city from the available locations.</p>
                     <span asp-validation-for="Step1.CityId"></span>
                 </div>
 
@@ -1693,4 +1708,4 @@
     }
 </div>
 
-@section Scripts { <script src="~/js/candidate-profile-editor.js" asp-append-version="true" defer></script><script src="~/js/candidate-search-select.js" asp-append-version="true" defer></script> }
+@section Scripts { <script src="~/js/candidate-profile-editor.js" asp-append-version="true" defer></script><script src="~/js/candidate-search-select.js" asp-append-version="true" defer></script><script src="~/js/candidate-country-city.js" asp-append-version="true" defer></script> }

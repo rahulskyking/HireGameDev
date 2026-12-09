@@ -40,3 +40,4 @@
 .candidate-search-options button[hidden], .candidate-search-menu p[hidden] { display:none; }
 .candidate-search-menu p { margin:0; color:var(--text-muted); font-size:.85rem; }
 .candidate-search-select :focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+.candidate-onboarding #candidate-country-field[hidden], .candidate-onboarding #candidate-city-field[hidden] { display:none; }
