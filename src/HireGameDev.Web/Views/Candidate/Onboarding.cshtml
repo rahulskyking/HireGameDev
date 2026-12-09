@@ -5,11 +5,6 @@
     var score = breakdown.TotalScore;
     var matchVariant = score >= 70 ? "c-match--strong" : score >= 60 ? "c-match--good" : "c-match--partial";
 
-    var selectedCity = Model.Cities.FirstOrDefault(c => c.Id == Model.Step1.CityId);
-    var selectedCityLabel = selectedCity is null
-        ? string.Empty
-        : $"{selectedCity.Name}, {selectedCity.StateCode}";
-
     var allowedSeniorities = CandidateProfileRules.GetAllowedSeniorityLevels(Model.Step2.YearsExperience);
     var suggestedSeniority = CandidateProfileRules.SuggestSeniorityFromYears(Model.Step2.YearsExperience);
 
@@ -196,36 +191,18 @@
                     <span asp-validation-for="Step1.PrimaryCategory"></span>
                 </fieldset>
 
-                <div class="c-field" data-combobox>
-                    <label class="c-label" for="candidate-city-search">Primary City (India)</label>
-                    <input id="candidate-city-search"
-                           class="c-input"
-                           type="text"
-                           value="@selectedCityLabel"
-                           placeholder="Search city (e.g. Bengaluru, Pune, Hyderabad, Mumbai, Chennai...)"
-                           autocomplete="off"
-                           data-combobox-input />
-                    <input type="hidden" name="Step1.CityId" value="@Model.Step1.CityId" data-combobox-value />
-                    <ul class="c-combobox__list" role="listbox" aria-label="Indian cities" style="max-height: 220px; overflow-y: auto;">
+                <div class="c-field">
+                    <label class="c-label" for="candidate-city">Primary city (India)</label>
+                    <select id="candidate-city" class="c-select" name="Step1.CityId" aria-describedby="city-help">
+                        <option value="">Choose a city</option>
+                        @if (Model.Step1.CityId > 0 && !Model.Cities.Any(c => c.Id == Model.Step1.CityId))
+                        { <option value="@Model.Step1.CityId" selected>Previously selected city unavailable</option> }
                         @foreach (var city in Model.Cities)
                         {
-                            var isSelected = city.Id == Model.Step1.CityId;
-                            var displayLabel = $"{city.Name}, {city.StateCode}";
-                            var aliasKeywords = string.Join(' ', city.Aliases) + " " + city.State + " " + (city.MetroGroup ?? string.Empty);
-                            <li class="c-combobox__option"
-                                role="option"
-                                aria-selected="@(isSelected ? "true" : "false")"
-                                data-combobox-option
-                                data-value="@city.Id"
-                                data-label="@displayLabel"
-                                data-search-keywords="@aliasKeywords">
-                                <span>@city.Name, @city.State</span>
-                                <span class="c-combobox__option-meta">@(city.IsHub ? $"Gaming Hub · {city.StateCode}" : city.StateCode)</span>
-                            </li>
+                            <option value="@city.Id" selected="@(city.Id == Model.Step1.CityId)" data-search-keywords="@(string.Join(' ', city.Aliases) + " " + city.State)">@city.Name, @city.StateCode</option>
                         }
-                    </ul>
-                    <p class="c-combobox__empty" data-combobox-empty hidden>No matching Indian city found.</p>
-                    <p class="c-hint">Gaming hubs are listed first; aliases like &ldquo;Bangalore&rdquo; resolve to canonical Bengaluru (+5 completeness points).</p>
+                    </select>
+                    <p class="c-hint" id="city-help">Choose from the currently supported cities in India.</p>
                     <span asp-validation-for="Step1.CityId"></span>
                 </div>
 

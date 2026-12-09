@@ -37,7 +37,7 @@
     }
     search.addEventListener('input', () => {
       const term = search.value.trim().toLocaleLowerCase(); let count = 0;
-      entries.forEach(({ option, button }) => { button.hidden = !option.textContent.toLocaleLowerCase().includes(term); if (!button.hidden) count++; });
+      entries.forEach(({ option, button }) => { button.hidden = !(option.textContent + " " + (option.dataset.searchKeywords || "")).toLocaleLowerCase().includes(term); if (!button.hidden) count++; });
       empty.hidden = count !== 0;
     });
     search.addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
