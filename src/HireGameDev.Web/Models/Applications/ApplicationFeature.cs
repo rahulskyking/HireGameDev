@@ -14,7 +14,7 @@ public static class ApplicationFeature
 public sealed record ApplicationReviewPage(Guid JobId, string? JobSlug, string? ScreeningAnswer, ApplicationReviewOffer Offer);
 public sealed record ApplicantListPage(Guid JobId, Guid? StudioId, int Page, ApplicationStatus? Status, StudioApplicantPage Results);
 
-public sealed record ApplicationRetryPage(Guid JobId, string? JobSlug, string? ScreeningAnswer, string Message);
+public sealed record ApplicationRetryPage(Guid JobId, string? JobSlug, string? ScreeningAnswer, string Message, bool ProfileIncomplete = false);
 
 // The return context only controls navigation; access is always rechecked by the service.
 public sealed record StudioApplicantDetailPage(StudioApplicantDetail Application, Guid? StudioId, int Page, ApplicationStatus? Status);

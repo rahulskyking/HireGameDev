@@ -54,7 +54,7 @@ public sealed class CandidateApplicationsController(IApplicationSubmissionServic
         Private(); if (!Enabled) return NotFound();
         if (!ModelState.IsValid || screeningAnswer?.Length > 2000) return BadRequest();
         var result = await submission.PrepareAsync(Actor, jobId, screeningAnswer, cancellationToken);
-        if (result.IsFailure) return View("Retry", new ApplicationRetryPage(jobId, SafeSlug(jobSlug), screeningAnswer, result.Error.Message));
+        if (result.IsFailure) return View("Retry", new ApplicationRetryPage(jobId, SafeSlug(jobSlug), screeningAnswer, result.Error.Message, result.Error.Code == "Applications.ProfileIncomplete"));
         if (applicationUsage is not null)
         {
             var usage = await applicationUsage.GetAsync(Actor, cancellationToken);
@@ -75,7 +75,7 @@ public sealed class CandidateApplicationsController(IApplicationSubmissionServic
         }
         if (screeningAnswer?.Length > 2000) return BadRequest();
         var result = await submission.SubmitAsync(new SubmitApplicationCommand(Actor, jobId, screeningAnswer, reviewToken ?? "", consent), cancellationToken);
-        if (result.IsFailure) return View("Retry", new ApplicationRetryPage(jobId, SafeSlug(jobSlug), screeningAnswer, result.Error.Message));
+        if (result.IsFailure) return View("Retry", new ApplicationRetryPage(jobId, SafeSlug(jobSlug), screeningAnswer, result.Error.Message, result.Error.Code == "Applications.ProfileIncomplete"));
         TempData["ApplicationMessage"] = "Application submitted.";
         return RedirectToAction(nameof(Detail), new { applicationId = result.Value.ApplicationId });
     }
