@@ -148,18 +148,18 @@
                         </span>
                     </button>
                     <div>
-                        <h2 id="step1-heading" style="font-size: 22px; margin-bottom: 4px;">Step 1 &middot; Core Basics</h2>
+                        <h2 id="step1-heading" style="font-size: 22px; margin-bottom: 4px;">Step 1 · About you</h2>
                         <p class="c-hint" style="margin: 0;">Add your name, role, location and photo. City selection currently supports India.</p>
                     </div>
                 </div>
                 @if (Model.HasExistingProfile)
                 {
-                    <a asp-controller="Candidate" asp-action="Profile" class="c-btn c-btn--ghost c-btn--sm">View Profile Hub</a>
+                    <a asp-controller="Candidate" asp-action="Profile" class="c-btn c-btn--ghost c-btn--sm">View profile</a>
                 }
             </div>
 
-            <form asp-controller="Candidate" asp-action="SaveStep1" method="post" enctype="multipart/form-data" class="c-form" novalidate>
-                <div asp-validation-summary="ModelOnly" class="c-alert c-alert--danger" role="alert"></div>
+            <form asp-controller="Candidate" asp-action="SaveStep1" method="post" enctype="multipart/form-data" class="c-form" data-profile-step-form novalidate>
+                <div asp-validation-summary="All" class="c-alert c-alert--danger" role="alert"></div>
 
                 <div class="p-sg-grid-2">
                     <div class="c-field">
@@ -241,8 +241,8 @@
 
                 <div class="c-alert c-alert--info" role="note">
                     <div class="c-alert__content">
-                        <span class="c-alert__title">Media &amp; Phone OTP Privacy</span>
-                        <p>Your profile photo (+5 pts) is stored privately outside public static directories and served strictly to you, admins, and authorized studios once your profile is discoverable (&ge; 70%). E.164 phone OTP verification (+10 pts, <code>M1.7</code>) remains hidden until shortlist.</p>
+                        <span class="c-alert__title">Photo &amp; contact privacy</span>
+                        <p>Your profile photo is private and can be viewed by you, admins and authorized studios when your profile is discoverable. Your phone number is available to a studio only after shortlist or hire.</p>
                     </div>
                 </div>
 
@@ -425,7 +425,7 @@
                 <div>
                     <h2 id="step2-heading" style="font-size: 22px; margin-bottom: 4px;">Step 2 &middot; Experience &amp; Education</h2>
                     <p class="c-hint">
-                        Seniority is suggested from your years of experience (&plusmn;1 level allowed). Add studio/software work history (+15% completeness) and education (+5% completeness).
+                        Add your experience and education. Seniority options depend on your years of experience.
                     </p>
                 </div>
                 <span class="c-badge c-badge--accent" data-seniority-hint>
@@ -433,8 +433,8 @@
                 </span>
             </div>
 
-            <form asp-controller="Candidate" asp-action="SaveStep2" method="post" class="c-form" novalidate>
-                <div asp-validation-summary="ModelOnly" class="c-alert c-alert--danger" role="alert"></div>
+            <form asp-controller="Candidate" asp-action="SaveStep2" method="post" class="c-form" data-profile-step-form novalidate>
+                <div asp-validation-summary="All" class="c-alert c-alert--danger" role="alert"></div>
 
                 <div class="p-sg-grid-2">
                     <div class="c-field">
@@ -773,7 +773,7 @@
                 <div class="c-card__footer">
                     <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="1" class="c-btn c-btn--ghost">&larr; Back to Basics</a>
                     <div class="c-btn-group">
-                        <button type="submit" name="nextStep" value="5" class="c-btn c-btn--secondary">Save &amp; Jump to Preferences</button>
+                        <button type="submit" name="nextStep" value="5" class="c-btn c-btn--secondary">Save &amp; go to preferences</button>
                         <button type="submit" name="nextStep" value="3" class="c-btn c-btn--primary c-btn--lg">Save &amp; Continue &rarr;</button>
                     </div>
                 </div>
@@ -874,9 +874,9 @@
         <section class="c-card" aria-labelledby="step3-heading" data-skill-picker>
             <div class="c-card__header" style="align-items: flex-start; gap: 12px; flex-wrap: wrap;">
                 <div>
-                    <h2 id="step3-heading" style="font-size: 22px; margin-bottom: 4px;">Step 3 &middot; Skills &amp; Proficiency</h2>
+                    <h2 id="step3-heading" style="font-size: 22px; margin-bottom: 4px;">Step 3 · Skills</h2>
                     <p class="c-hint">
-                        Pick <strong>3 to 25</strong> canonical game-dev skills, rate your proficiency (1–4), and mark up to <strong>5 primary skills</strong>. Adding at least 5 skills unlocks <strong>+15% completeness</strong>.
+                        Choose 3 to 25 skills, add your proficiency and mark up to 5 as primary.
                     </p>
                 </div>
                 <div class="c-badge-row">
@@ -892,13 +892,13 @@
                 </div>
             </div>
 
-            <form asp-controller="Candidate" asp-action="SaveStep3" method="post" class="c-form" data-skills-form novalidate>
-                <div asp-validation-summary="ModelOnly" class="c-alert c-alert--danger" role="alert"></div>
+            <form asp-controller="Candidate" asp-action="SaveStep3" method="post" class="c-form" data-skills-form data-profile-step-form novalidate>
+                <div asp-validation-summary="All" class="c-alert c-alert--danger" role="alert"></div>
 
                 <!-- 1. Taxonomy Search & Category Filter -->
                 <div class="c-card" style="background: var(--surface-2); padding: 16px;">
                     <div class="c-field">
-                        <label class="c-label" for="candidate-skill-search">Search Game-Dev Skill Taxonomy</label>
+                        <label class="c-label" for="candidate-skill-search">Search skills</label>
                         <input id="candidate-skill-search"
                                class="c-input"
                                type="search"
@@ -1053,8 +1053,8 @@
                 <div class="c-card__footer">
                     <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="2" class="c-btn c-btn--ghost">&larr; Back to Experience</a>
                     <div class="c-btn-group">
-                        <button type="submit" name="nextStep" value="5" class="c-btn c-btn--secondary">Save &amp; Jump to Preferences</button>
-                        <button type="submit" name="nextStep" value="4" class="c-btn c-btn--primary c-btn--lg">Save Skills &amp; Continue &rarr;</button>
+                        <button type="submit" name="nextStep" value="5" class="c-btn c-btn--secondary">Save &amp; go to preferences</button>
+                        <button type="submit" name="nextStep" value="4" class="c-btn c-btn--primary c-btn--lg">Save &amp; continue &rarr;</button>
                     </div>
                 </div>
             </form>
@@ -1132,8 +1132,8 @@
                 </span>
             </div>
 
-            <form asp-controller="Candidate" asp-action="SaveStep4" method="post" class="c-form" novalidate>
-                <div asp-validation-summary="ModelOnly" class="c-alert c-alert--danger" role="alert"></div>
+            <form asp-controller="Candidate" asp-action="SaveStep4" method="post" class="c-form" data-profile-step-form novalidate>
+                <div asp-validation-summary="All" class="c-alert c-alert--danger" role="alert"></div>
 
                 <div class="c-alert c-alert--info" role="note">
                     <div class="c-alert__content">
@@ -1493,7 +1493,7 @@
 
                 <div class="c-card__footer">
                     <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="3" class="c-btn c-btn--ghost">&larr; Back to Skills</a>
-                    <button type="submit" class="c-btn c-btn--primary c-btn--lg">Save Proof &amp; Continue to Preferences &rarr;</button>
+                    <button type="submit" class="c-btn c-btn--primary c-btn--lg">Save &amp; continue to preferences &rarr;</button>
                 </div>
             </form>
 
@@ -1633,8 +1633,8 @@
                 <span class="c-comp-pill">&#8377; LPA &middot; INR Lakhs Per Annum</span>
             </div>
 
-            <form asp-controller="Candidate" asp-action="SaveStep5" method="post" class="c-form" novalidate>
-                <div asp-validation-summary="ModelOnly" class="c-alert c-alert--danger" role="alert"></div>
+            <form asp-controller="Candidate" asp-action="SaveStep5" method="post" class="c-form" data-profile-step-form novalidate>
+                <div asp-validation-summary="All" class="c-alert c-alert--danger" role="alert"></div>
 
                 <div class="p-sg-grid-2">
                     <div class="c-field">
@@ -1706,10 +1706,12 @@
                 </div>
 
                 <div class="c-card__footer">
-                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="4" class="c-btn c-btn--ghost">&larr; Back to Proof</a>
-                    <button type="submit" class="c-btn c-btn--primary c-btn--lg">Save Preferences &amp; View Profile &rarr;</button>
+                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="4" class="c-btn c-btn--ghost">&larr; Back to portfolio</a>
+                    <button type="submit" class="c-btn c-btn--primary c-btn--lg">Save &amp; view profile &rarr;</button>
                 </div>
             </form>
         </section>
     }
 </div>
+
+@section Scripts { <script src="~/js/candidate-profile-editor.js" asp-append-version="true" defer></script> }

@@ -16,3 +16,13 @@
 .candidate-onboarding .c-stepper { grid-template-columns:repeat(5,minmax(0,1fr)); }
 .candidate-onboarding .c-stepper__item { min-width:0; }
 @media(max-width:760px) { .candidate-onboarding .c-stepper { display:flex; overflow-x:auto; padding-bottom:4px; } .candidate-onboarding .c-stepper__item { flex:0 0 auto; } }
+
+/* Clear form rhythm and a visible, non-blocking unsaved-changes cue. */
+.candidate-onboarding > .c-card { padding:clamp(20px, 3vw, 32px); }
+.candidate-onboarding .c-form { gap:24px; }
+.candidate-onboarding .c-field { min-width:0; }
+.candidate-onboarding .c-card__footer { gap:12px; padding-top:20px; border-top:1px solid var(--border); flex-wrap:wrap; }
+.candidate-onboarding .c-stepper a:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
+.candidate-editor-status { margin:0; padding:10px 14px; border:1px solid var(--warning-border); border-radius:var(--radius-sm); background:var(--warning-subtle); color:var(--warning-ink); font-size:.85rem; font-weight:600; }
+.candidate-editor-status[hidden] { display:none; }
+@media(max-width:600px) { .candidate-onboarding .c-card__footer { align-items:stretch; flex-direction:column; } .candidate-onboarding .c-card__footer .c-btn-group { width:100%; flex-wrap:wrap; } .candidate-onboarding .c-card__footer > .c-btn, .candidate-onboarding .c-card__footer .c-btn-group .c-btn { width:100%; } }
