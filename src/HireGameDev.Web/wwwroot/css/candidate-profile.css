@@ -7,3 +7,12 @@
 .candidate-edit-menu a:hover, .candidate-edit-menu a:focus-visible { background:var(--surface-2); }
 .candidate-edit-menu summary:focus-visible, .candidate-edit-menu a:focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
 @media(max-width:600px) { .candidate-profile-actions { width:100%; } .candidate-edit-menu > div { left:0; right:auto; } }
+
+/* Keep the editor's orientation compact without changing its forms or validation. */
+.candidate-onboarding-header { display:grid; gap:18px; }
+.candidate-onboarding-header h1 { margin:4px 0 8px; }
+.candidate-onboarding-header .u-muted { margin:0; max-width:640px; }
+.candidate-onboarding-kicker { margin:0; color:var(--text-muted); font-size:.72rem; font-weight:700; letter-spacing:.08em; }
+.candidate-onboarding .c-stepper { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.candidate-onboarding .c-stepper__item { min-width:0; }
+@media(max-width:760px) { .candidate-onboarding .c-stepper { display:flex; overflow-x:auto; padding-bottom:4px; } .candidate-onboarding .c-stepper__item { flex:0 0 auto; } }

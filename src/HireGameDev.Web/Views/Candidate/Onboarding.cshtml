@@ -1,10 +1,9 @@
 @model CandidateOnboardingWizardViewModel
 @{
-    ViewData["Title"] = $"Developer Onboarding · Step {Model.ActiveStep} of 5";
+    ViewData["Title"] = $"Edit profile · Step {Model.ActiveStep} of 5";
     var breakdown = Model.OnboardingState.CompletenessBreakdown;
     var score = breakdown.TotalScore;
     var matchVariant = score >= 70 ? "c-match--strong" : score >= 60 ? "c-match--good" : "c-match--partial";
-    var highestStep = Model.HighestReachedStep.Value;
 
     var selectedCity = Model.Cities.FirstOrDefault(c => c.Id == Model.Step1.CityId);
     var selectedCityLabel = selectedCity is null
@@ -25,20 +24,16 @@
     ];
 }
 
-<div class="p-sg-stack">
-    <header class="p-sg-section">
+@section Styles { <link rel="stylesheet" href="~/css/candidate-profile.css" asp-append-version="true" /> }
+
+<div class="p-sg-stack candidate-onboarding">
+    <header class="p-sg-section candidate-onboarding-header">
         <div class="c-card__header" style="align-items: flex-start; gap: 16px; flex-wrap: wrap;">
             <div>
-                <div class="p-hero__eyebrow">
-                    <span class="p-hero__dot" aria-hidden="true"></span>
-                    <span>Candidate Onboarding &middot; Draft Saved Every Step</span>
-                </div>
-                <h1 style="margin-bottom: 6px;">Build your game developer profile</h1>
-                <p class="u-muted" style="margin: 0;">
-                    Structured signals power hard-filter matching. Reach <strong>60%</strong> to apply to roles and <strong>70%</strong> to appear in studio searches.
-                </p>
+                <p class="candidate-onboarding-kicker">STEP @Model.ActiveStep OF 5</p>
+                <h1>Edit your developer profile</h1>
+                <p class="u-muted">Save each section before moving to another. A more complete profile helps studios understand your work.</p>
             </div>
-
             <div class="c-card" style="min-width: 260px; padding: 14px 16px;">
                 <div class="c-match @matchVariant" style="width: 100%;">
                     <div class="c-match__top">
@@ -48,14 +43,6 @@
                     <div class="c-match__track">
                         <div class="c-match__fill" style="width: @(score)%;"></div>
                     </div>
-                </div>
-                <div class="c-badge-row" style="margin-top: 10px;">
-                    <span class="c-badge @(breakdown.MeetsApplyThreshold ? "c-badge--success" : "c-badge--neutral")">
-                        60% Apply @(breakdown.MeetsApplyThreshold ? "✓" : "gate")
-                    </span>
-                    <span class="c-badge @(breakdown.MeetsDiscoverabilityThreshold ? "c-badge--success" : "c-badge--neutral")">
-                        70% Search @(breakdown.MeetsDiscoverabilityThreshold ? "✓" : "gate")
-                    </span>
                 </div>
             </div>
         </div>
@@ -77,11 +64,11 @@
 
         <div class="c-resume-import-callout">
             <div class="c-resume-import-callout__copy">
-                <span class="c-badge c-badge--accent">Fast Track</span>
-                <span>Have a resume or LinkedIn &ldquo;Save to PDF&rdquo; export? Pre-fill skills, work history, education, and shipped titles in one step — nothing saves until you review.</span>
+                <strong>Import a resume</strong>
+                <span>Use a resume or LinkedIn PDF to pre-fill parts of your profile. Review the details before saving.</span>
             </div>
             <a asp-controller="Candidate" asp-action="ResumeImport" class="c-btn c-btn--secondary c-btn--sm">
-                Import Resume / LinkedIn PDF
+                Import PDF
             </a>
         </div>
 
@@ -92,19 +79,18 @@
                     (1, "Basics"),
                     (2, "Experience"),
                     (3, "Skills"),
-                    (4, "Proof"),
+                    (4, "Portfolio"),
                     (5, "Preferences")
                 ];
             }
             @foreach (var item in steps)
             {
                 var isCurrent = Model.ActiveStep == item.Step;
-                var isComplete = Model.HasExistingProfile && highestStep > item.Step && !isCurrent;
                 var canNavigate = Model.HasExistingProfile || item.Step == 1;
-                var stateClass = isCurrent ? "is-current" : isComplete ? "is-complete" : string.Empty;
+                var stateClass = isCurrent ? "is-current" : string.Empty;
 
-                <li class="c-stepper__item @stateClass">
-                    <span class="c-stepper__index">@(isComplete ? "✓" : item.Step.ToString())</span>
+                <li class="c-stepper__item @stateClass" aria-current="@(isCurrent ? "step" : null)">
+                    <span class="c-stepper__index">@item.Step</span>
                     @if (canNavigate && !isCurrent)
                     {
                         <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="@item.Step" style="text-decoration: none; color: inherit;">
@@ -163,7 +149,7 @@
                     </button>
                     <div>
                         <h2 id="step1-heading" style="font-size: 22px; margin-bottom: 4px;">Step 1 &middot; Core Basics</h2>
-                        <p class="c-hint" style="margin: 0;">Your discipline, role headline, and primary Indian city hub. Click the avatar icon to add or edit your photo (+5 pts).</p>
+                        <p class="c-hint" style="margin: 0;">Add your name, role, location and photo. City selection currently supports India.</p>
                     </div>
                 </div>
                 @if (Model.HasExistingProfile)
