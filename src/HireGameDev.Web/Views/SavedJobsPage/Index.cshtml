@@ -13,21 +13,23 @@
 <link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" />
 }
 <div class="jb">
-    <partial name="_CandidateJobsNav" /><header class="jb-hero"><div><span class="jb-eyebrow">Your private list</span><h1>Saved jobs</h1><p>Keep track of roles you want to revisit. Only you can see this list.</p></div></header>
+    <partial name="_CandidateJobsNav" />
+<header class="jb-saved-header"><div><h1>Saved jobs</h1><p>Jobs you want to revisit. Only you can see this list.</p></div><a class="c-btn c-btn--secondary" asp-controller="PublicJobs" asp-action="Index">Browse jobs</a></header>
 @if (TempData["SavedJobMessage"] is string message) { <div class="jb-note" role="status">@message</div> }
 <section class="jb-stack" aria-label="Saved jobs">
 @if (Model.HasPlanLimit) { <p class="jb-muted">@Model.TotalCount / @(Model.SavedLimit?.ToString() ?? "unlimited") saved jobs used. Removing a saved job frees space. Saved jobs from blocked Studios are excluded.</p> }
-<div class="jb-results-head"><h2>@Model.TotalCount saved @(Model.TotalCount == 1 ? "job" : "jobs")</h2><a asp-controller="PublicJobs" asp-action="Index">Explore more jobs →</a></div>
+<div class="jb-results-head"><h2>@Model.TotalCount saved @(Model.TotalCount == 1 ? "job" : "jobs")</h2></div>
 @if (showMatches && Model.Items.Count > 0) { <p class="jb-muted">Matches use your current profile and assessed criteria. They are not hiring decisions.</p> }
 @if (Model.Items.Count == 0) { <div class="jb-panel jb-empty"><h2>No saved jobs here yet.</h2><p>Explore open roles and save the ones you want to revisit.</p><a class="c-btn c-btn--secondary" asp-controller="PublicJobs" asp-action="Index">Explore jobs</a></div> }
 @foreach (var entry in Model.Items)
 {
-    <article class="jb-job">
+    <article class="jb-job jb-saved-card">
     @if (entry.Job is { } job)
     {
         <div class="jb-job-top"><div class="jb-studio"><a asp-controller="PublicDirectory" asp-action="StudioProfile" asp-route-slug="@job.Studio.Slug">@job.Studio.Name</a><span class="jb-verified">✓ Verified Studio</span></div><time datetime="@entry.SavedAt.ToString("O")">Saved @entry.SavedAt.ToString("dd MMM yyyy")</time></div>
         <h2><a asp-controller="PublicJobs" asp-action="Detail" asp-route-slug="@job.Slug">@job.Title</a></h2>
-        <div class="jb-tags"><span>@PublicJobUi.Type(job.JobType)</span><span>@job.WorkMode@(job.CityName is null ? "" : " · " + job.CityName)</span><span>@PublicJobUi.Experience(job)</span>@if (job.FresherFriendly) { <span>Fresher-friendly</span> }</div>
+        @if (!string.IsNullOrWhiteSpace(job.DescriptionPreview)) { <p class="jb-job-preview">@job.DescriptionPreview</p> }
+        <div class="jb-tags"><span>@PublicJobUi.Type(job.JobType)</span><span>@PublicJobUi.WorkMode(job.WorkMode)@(job.CityName is null ? "" : " · " + job.CityName)</span><span>@PublicJobUi.Experience(job)</span>@if (job.FresherFriendly) { <span>Entry-level friendly</span> }</div>
         var application = applications is not null && applications.TryGetValue(job.Id, out var foundApplication) ? foundApplication : null;
         if (application is not null) { <partial name="_CandidateJobApplicationState" model="application" /> }
         else if (showMatches)
@@ -36,10 +38,12 @@
             if (fit is not null) { <partial name="_JobCardMatch" model="fit" /> }
             else { <div class="jb-card-fit"><div class="jb-match-copy"><strong>Match unavailable</strong><small>See job for details</small></div></div> }
         }
-        <footer><strong>@PublicJobUi.Salary(job)</strong><a asp-controller="PublicJobs" asp-action="Detail" asp-route-slug="@job.Slug" aria-label="View @job.Title">View role →</a></footer>
+        <div class="jb-saved-salary"><span>Salary</span><strong>@PublicJobUi.Salary(job)</strong></div>
     }
     else { <h2>Listing unavailable</h2><p>This saved listing is no longer available.</p> }
-    <form asp-action="Remove" asp-route-jobId="@entry.JobId" method="post"><input type="hidden" name="page" value="@Model.Page" /><button type="submit" class="c-btn c-btn--secondary" aria-label="@(entry.Job is null ? "Remove unavailable listing" : $"Remove {entry.Job.Title} from saved jobs")">Remove from saved jobs</button></form>
+    <div class="jb-saved-actions">
+    @if (entry.Job is { } availableJob) { <a class="c-btn c-btn--primary" asp-controller="PublicJobs" asp-action="Detail" asp-route-slug="@availableJob.Slug" aria-label="View @availableJob.Title">View job</a> }
+    <form asp-action="Remove" asp-route-jobId="@entry.JobId" method="post"><input type="hidden" name="page" value="@Model.Page" /><button type="submit" class="c-btn c-btn--secondary" aria-label="@(entry.Job is null ? "Remove unavailable listing" : $"Remove {entry.Job.Title} from saved jobs")">Remove</button></form></div>
     </article>
 }
 @if (Model.TotalPages > 1) { <nav class="jb-pagination" aria-label="Saved jobs pages"><span>Page @Model.Page of @Model.TotalPages</span><div>@if (Model.Page > 1) { <a asp-action="Index" asp-route-page="@(Model.Page - 1)">← Previous</a> } @if (Model.Page < Model.TotalPages) { <a asp-action="Index" asp-route-page="@(Model.Page + 1)">Next →</a> }</div></nav> }

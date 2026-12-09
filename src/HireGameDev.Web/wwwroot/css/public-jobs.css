@@ -271,3 +271,14 @@
 .jb-studio-context h2 { overflow-wrap:anywhere; }
 .jb-studio-context p { color:var(--text-muted); font-size:.85rem; overflow-wrap:anywhere; }
 .jb-studio-context-links { display:grid; gap:10px; font-size:.85rem; font-weight:600; }
+
+/* Saved jobs: keep comparison details together and actions distinct. */
+.jb-saved-header { display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:16px; padding:16px 0 24px; border-bottom:1px solid var(--border); }
+.jb-saved-header h1 { margin:0 0 8px; font-size:clamp(2rem,4vw,2.8rem); line-height:1.12; letter-spacing:-.04em; }
+.jb-saved-header p { color:var(--text-muted); }
+.jb-saved-card { gap:14px; }
+.jb-saved-salary { display:grid; gap:4px; padding-top:14px; border-top:1px solid var(--border); }
+.jb-saved-salary span { color:var(--text-muted); font-size:.75rem; }
+.jb-saved-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.jb-saved-actions form { margin:0; }
+@media(max-width:500px) { .jb-saved-actions > a, .jb-saved-actions form, .jb-saved-actions form button { width:100%; } }
