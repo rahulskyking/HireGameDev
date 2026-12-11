@@ -1380,88 +1380,74 @@
     }
     else
     {
-        <section class="c-card" aria-labelledby="step5-heading">
+        <section class="c-card candidate-preferences" aria-labelledby="step5-heading">
             <div class="c-card__header">
                 <div>
-                    <h2 id="step5-heading" style="font-size: 22px; margin-bottom: 4px;">Work preferences</h2>
-                    <p class="c-hint">Set your salary expectations, availability and work preferences.</p>
+                    <h2 id="step5-heading">Work preferences</h2>
+                    <p class="c-hint">Tell studios what you’re looking for.</p>
                 </div>
-                <span class="c-comp-pill">&#8377; LPA &middot; INR Lakhs Per Annum</span>
             </div>
 
             <form asp-controller="Candidate" asp-action="SaveStep5" method="post" class="c-form" data-profile-step-form novalidate>
                 <div asp-validation-summary="All" class="c-alert c-alert--danger" role="alert"></div>
 
-                <div class="p-sg-grid-2">
-                    <div class="c-field">
-                        <label asp-for="Step5.ExpectedCtcLpa" class="c-label"></label>
-                        <input asp-for="Step5.ExpectedCtcLpa"
-                               class="c-input"
-                               type="number"
-                               min="0.5"
-                               max="500"
-                               step="0.5"
-                               placeholder="e.g. 18.0" />
-                        <p class="c-hint">Required. Enter an annual amount in ₹ LPA.</p>
-                        <span asp-validation-for="Step5.ExpectedCtcLpa"></span>
+                <fieldset class="preference-section">
+                    <legend>Work setup</legend>
+                    <div class="preference-choices">
+                        <label class="c-check"><input asp-for="Step5.OpenToRemote" type="checkbox" /><span>Open to remote roles</span></label>
+                        <label class="c-check"><input asp-for="Step5.WillingToRelocate" type="checkbox" /><span>Willing to relocate</span></label>
                     </div>
+                </fieldset>
 
-                    <div class="c-field">
-                        <label asp-for="Step5.CurrentCtcLpa" class="c-label"></label>
-                        <input asp-for="Step5.CurrentCtcLpa"
-                               class="c-input"
-                               type="number"
-                               min="0"
-                               max="500"
-                               step="0.5"
-                               placeholder="Optional — hidden by default" />
-                        <label class="c-check" style="margin-top: 8px;">
-                            <input asp-for="Step5.ShowCurrentCtc" type="checkbox" />
-                            <span>Allow verified studios to see my current CTC (off by default)</span>
-                        </label>
-                        <span asp-validation-for="Step5.CurrentCtcLpa"></span>
+                <fieldset class="preference-section">
+                    <legend>Availability</legend>
+                    <div class="preference-grid">
+                        <div class="c-field">
+                            <label asp-for="Step5.Availability" class="c-label">Job search status</label>
+                            <select asp-for="Step5.Availability" class="c-select">
+                                <option value="@CandidateAvailability.ActivelyLooking">Actively looking</option>
+                                <option value="@CandidateAvailability.OpenToOffers">Open to offers</option>
+                                <option value="@CandidateAvailability.NotLooking">Not looking right now</option>
+                            </select>
+                            <span asp-validation-for="Step5.Availability"></span>
+                        </div>
+                        <div class="c-field">
+                            <label asp-for="Step5.NoticePeriodDays" class="c-label">Notice period</label>
+                            <select asp-for="Step5.NoticePeriodDays" class="c-select">
+                                <option value="">Select notice period</option>
+                                @if (Model.Step5.NoticePeriodDays.HasValue && !new short[] { 0, 15, 30, 45, 60, 90 }.Contains(Model.Step5.NoticePeriodDays.Value)) { <option value="@Model.Step5.NoticePeriodDays">@Model.Step5.NoticePeriodDays days</option> }
+                                <option value="0">Available immediately</option>
+                                <option value="15">15 days</option>
+                                <option value="30">30 days</option>
+                                <option value="45">45 days</option>
+                                <option value="60">60 days</option>
+                                <option value="90">90 days</option>
+                            </select>
+                            <span asp-validation-for="Step5.NoticePeriodDays"></span>
+                        </div>
                     </div>
-                </div>
+                </fieldset>
 
-                <div class="p-sg-grid-2">
-                    <div class="c-field">
-                        <label asp-for="Step5.NoticePeriodDays" class="c-label"></label>
-                        <select asp-for="Step5.NoticePeriodDays" class="c-select">
-                            <option value="">Select notice period</option>
-                            @if (Model.Step5.NoticePeriodDays.HasValue && !new short[] { 0, 15, 30, 45, 60, 90 }.Contains(Model.Step5.NoticePeriodDays.Value)) { <option value="@Model.Step5.NoticePeriodDays">@Model.Step5.NoticePeriodDays days</option> }
-                            <option value="0">Immediate / 0 days</option>
-                            <option value="15">15 days</option>
-                            <option value="30">30 days</option>
-                            <option value="45">45 days</option>
-                            <option value="60">60 days</option>
-                            <option value="90">90 days</option>
-                        </select>
-                        <span asp-validation-for="Step5.NoticePeriodDays"></span>
+                <fieldset class="preference-section">
+                    <legend>Compensation</legend>
+                    <p class="c-hint preference-section-note" id="compensation-help">Amounts are currently in Indian rupees per year, in lakhs (1 lakh = ₹100,000). Other currencies aren’t supported yet.</p>
+                    <div class="preference-grid">
+                        <div class="c-field">
+                            <label asp-for="Step5.ExpectedCtcLpa" class="c-label">Expected annual compensation (₹ lakh)</label>
+                            <input asp-for="Step5.ExpectedCtcLpa" class="c-input" type="number" min="0.5" max="500" step="0.5" placeholder="e.g. 18" aria-describedby="compensation-help" />
+                            <span asp-validation-for="Step5.ExpectedCtcLpa"></span>
+                        </div>
+                        <div class="c-field">
+                            <label asp-for="Step5.CurrentCtcLpa" class="c-label">Current annual compensation (₹ lakh, optional)</label>
+                            <input asp-for="Step5.CurrentCtcLpa" class="c-input" type="number" min="0" max="500" step="0.5" placeholder="Optional" aria-describedby="compensation-help current-compensation-privacy" />
+                            <span asp-validation-for="Step5.CurrentCtcLpa"></span>
+                        </div>
                     </div>
-
-                    <div class="c-field">
-                        <label asp-for="Step5.Availability" class="c-label"></label>
-                        <select asp-for="Step5.Availability" class="c-select">
-                            <option value="@CandidateAvailability.ActivelyLooking">Actively looking</option>
-                            <option value="@CandidateAvailability.OpenToOffers">Open to offers</option>
-                            <option value="@CandidateAvailability.NotLooking">Not looking right now</option>
-                        </select>
-                        <span asp-validation-for="Step5.Availability"></span>
-                    </div>
-                </div>
-
-                <div class="c-card" style="background: var(--surface-2); padding: 14px 16px;">
-                    <div class="c-form" style="gap: 10px;">
-                        <label class="c-check">
-                            <input asp-for="Step5.OpenToRemote" type="checkbox" />
-                            <span><strong>Open to remote roles</strong></span>
-                        </label>
-                        <label class="c-check">
-                            <input asp-for="Step5.WillingToRelocate" type="checkbox" />
-                            <span><strong>Willing to relocate</strong> for hybrid or on-site studio roles in another city</span>
-                        </label>
-                    </div>
-                </div>
+                    <label class="c-check preference-privacy" id="current-compensation-privacy">
+                        <input asp-for="Step5.ShowCurrentCtc" type="checkbox" />
+                        <span>Allow verified studios to see my current compensation</span>
+                    </label>
+                </fieldset>
 
                 <div class="c-card__footer">
                     <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="4" class="c-btn c-btn--ghost">&larr; Back to portfolio</a>

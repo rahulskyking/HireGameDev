@@ -156,3 +156,16 @@
 .skill-editor-empty { margin:0; }
 @media(max-width:850px) { .skill-row-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:520px) { .skill-row { padding:14px; } .skill-row-grid { grid-template-columns:1fr; } .skill-editor-actions .c-btn { width:100%; } }
+
+/* Work preferences */
+.candidate-preferences #step5-heading { margin:0 0 4px; font-size:1.35rem; }
+.candidate-preferences .c-card__header p { margin:0; }
+.preference-section { min-width:0; margin:0; padding:0; border:0; }
+.preference-section + .preference-section { border-top:1px solid var(--border); padding-top:24px; }
+.preference-section legend { padding:0; margin:0 0 14px; font-size:1rem; font-weight:600; }
+.preference-section + .preference-section legend { padding-top:0; }
+.preference-section-note { margin:0 0 16px; max-width:65ch; }
+.preference-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.preference-choices { display:flex; gap:14px 32px; flex-wrap:wrap; }
+.preference-privacy { margin-top:16px; }
+@media(max-width:600px) { .preference-grid { grid-template-columns:1fr; } .preference-choices { flex-direction:column; gap:14px; } }
