@@ -72,14 +72,7 @@
 
             <div class="candidate-profile-actions">
                 <a asp-controller="Candidate" asp-action="Preview" class="c-btn c-btn--secondary c-btn--sm">Preview profile</a>
-                <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="1" class="c-btn c-btn--primary c-btn--sm">Edit profile</a>
-                <details class="candidate-edit-menu"><summary>More options</summary><div>
-                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="2">Experience &amp; education</a>
-                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="3">Skills</a>
-                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="4">Portfolio &amp; games</a>
-                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="5">Work preferences</a>
-                    <a asp-controller="Candidate" asp-action="Settings">Privacy &amp; blocked studios</a>
-                </div></details>
+                <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="1" class="c-btn c-btn--primary c-btn--sm">Edit basics</a>
             </div>
         </div>
 
@@ -101,19 +94,21 @@
             {
                 <span class="c-badge c-badge--warning">Hidden from @Model.BlockedStudiosCount @(Model.BlockedStudiosCount == 1 ? "studio" : "studios")</span>
             }
-            <span class="c-badge c-badge--accent">@p.PrimaryCategory.ToString().ToLowerInvariant()</span>
-            <span class="c-badge c-badge--neutral">@p.Seniority.ToString().ToLowerInvariant() &middot; @p.YearsExperience.ToString("0.#") yrs</span>
+        </div>
+        <div class="candidate-profile-facts">
+            <span>@p.PrimaryCategory.ToString()</span>
+            <span>@p.Seniority &middot; @p.YearsExperience.ToString("0.#") years</span>
             @if (!string.IsNullOrWhiteSpace(p.CityName))
             {
-                <span class="c-badge c-badge--neutral">@p.CityName, @p.CityStateCode</span>
+                <span>@p.CityName@(string.IsNullOrWhiteSpace(p.CityStateCode) ? "" : $", {p.CityStateCode}")</span>
             }
             @if (p.OpenToRemote)
             {
-                <span class="c-badge c-badge--info">Open to remote</span>
+                <span>Open to remote</span>
             }
             @if (p.WillingToRelocate)
             {
-                <span class="c-badge c-badge--info">Willing to relocate</span>
+                <span>Willing to relocate</span>
             }
         </div>
 
@@ -122,55 +117,35 @@
             <p style="margin: 8px 0 0 0; white-space: pre-line;">@p.Bio</p>
         }
 
-        <details class="candidate-profile-preferences">
-        <summary>Work preferences &amp; privacy</summary>
-        <div class="p-sg-grid-3">
-            <div>
-                <span class="c-label">Expected compensation</span>
-                <div style="margin-top: 4px;">
-                    @if (p.ExpectedCtcLpa.HasValue)
-                    {
-                        <span class="c-comp-pill">&#8377; @p.ExpectedCtcLpa.Value.ToString("0.##") LPA</span>
-                    }
-                    else
-                    {
-                        <span class="c-hint">Not set yet (<a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="5">add in Step 5</a>)</span>
-                    }
-                </div>
-            </div>
+    </section>
 
-            <div>
-                <span class="c-label">Current compensation visibility</span>
-                <div style="margin-top: 4px;">
-                    @if (p.CurrentCtcLpa.HasValue && p.ShowCurrentCtc)
-                    {
-                        <span class="c-badge c-badge--info">&#8377; @p.CurrentCtcLpa.Value.ToString("0.##") LPA (Visible to studios)</span>
-                    }
-                    else
-                    {
-                        <span class="c-badge c-badge--neutral">Locked &middot; Hidden from studios</span>
-                    }
-                </div>
-            </div>
-
-            <div>
-                <span class="c-label">Notice &amp; contact</span>
-                <div style="margin-top: 4px;">
-                    <span class="c-badge c-badge--neutral">
-                        @(p.NoticePeriodDays.HasValue ? (p.NoticePeriodDays.Value == 0 ? "Immediate joiner" : $"{p.NoticePeriodDays.Value}d notice") : "Notice not set")
-                    </span>
-                    <span class="c-badge c-badge--neutral">Phone visible after shortlist or hire</span>
-                </div>
+    <section class="c-card candidate-profile-preferences" aria-labelledby="candidate-preferences-heading">
+        <div class="c-card__header candidate-section-header">
+            <div><h2 id="candidate-preferences-heading">Work preferences &amp; privacy</h2></div>
+            <div class="candidate-section-actions">
+                <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="5" class="c-btn c-btn--secondary c-btn--sm">Edit preferences</a>
+                <a asp-controller="Candidate" asp-action="Settings" class="c-btn c-btn--secondary c-btn--sm">Privacy settings</a>
             </div>
         </div>
-        <p class="candidate-preferences-link"><a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="5">Edit work preferences →</a></p>
-        </details>
+        <div class="candidate-preferences-grid">
+            <div><span class="c-label">Expected compensation</span><p>
+                @if (p.ExpectedCtcLpa.HasValue) { <span>₹ @p.ExpectedCtcLpa.Value.ToString("0.##") lakh per year</span> }
+                else { <span class="c-hint">Not set</span> }
+            </p></div>
+            <div><span class="c-label">Current compensation</span><p>
+                @if (p.CurrentCtcLpa.HasValue && p.ShowCurrentCtc) { <span>₹ @p.CurrentCtcLpa.Value.ToString("0.##") lakh per year · visible to verified studios</span> }
+                else if (p.CurrentCtcLpa.HasValue) { <span>₹ @p.CurrentCtcLpa.Value.ToString("0.##") lakh per year · hidden from studios</span> }
+                else { <span>Not set · @(p.ShowCurrentCtc ? "visibility enabled for verified studios" : "hidden from studios")</span> }
+            </p></div>
+            <div><span class="c-label">Notice period</span><p>@(p.NoticePeriodDays.HasValue ? (p.NoticePeriodDays.Value == 0 ? "Available immediately" : $"{p.NoticePeriodDays.Value} days") : "Not set")</p></div>
+            <div><span class="c-label">Contact</span><p>Phone visible after shortlist or hire</p></div>
+        </div>
     </section>
 
     <partial name="_CompletenessChecklistCard" model="checklistVm" />
 
     <nav class="candidate-profile-jump" aria-label="Profile sections">
-        <a href="#candidate-skills-heading">Skills</a><a href="#candidate-experience-heading">Experience</a><a href="#candidate-education-heading">Education</a><a href="#candidate-portfolio-heading">Portfolio</a><a href="#candidate-shipped-heading">Games</a>
+        <a href="#candidate-skills-heading">Skills</a><a href="#candidate-experience-heading">Experience</a><a href="#candidate-education-heading">Education</a><a href="#candidate-shipped-heading">Games</a><a href="#candidate-portfolio-heading">Portfolio</a><a href="#candidate-preferences-heading">Preferences</a>
     </nav>
 
     <!-- Skills & Proficiency Matrix (M1.2 + M1.5) -->
@@ -178,7 +153,7 @@
         <div class="c-card__header" style="align-items: flex-start; gap: 12px; flex-wrap: wrap;">
             <div>
                 <h2 id="candidate-skills-heading" style="font-size: 20px; margin-bottom: 4px;">Skills (@Model.Skills.Count)</h2>
-                <p class="c-hint">See which skills are self-reported, supported by your work, or independently verified.</p>
+                <p class="c-hint">Self-reported, supported or verified skills.</p>
             </div>
             <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="3" class="c-btn c-btn--secondary c-btn--sm">
                 @(Model.Skills.Count == 0 ? "Add Skills" : "Manage Skills")
@@ -191,25 +166,6 @@
         }
         else
         {
-            var verifiedSkillCount = Model.Skills.Count(s => s.EvidenceLevel == SkillEvidenceLevel.Verified);
-            var backedSkillCount = Model.Skills.Count(s => s.EvidenceLevel == SkillEvidenceLevel.Backed);
-            var claimedSkillCount = Model.Skills.Count(s => s.EvidenceLevel == SkillEvidenceLevel.Claimed);
-
-            <div class="c-badge-row" style="margin-bottom: 12px;">
-                @if (verifiedSkillCount > 0)
-                {
-                    <span class="c-badge c-badge--success">@verifiedSkillCount @SkillEvidenceLevel.Verified.ToDisplayLabel()</span>
-                }
-                @if (backedSkillCount > 0)
-                {
-                    <span class="c-badge c-badge--info">@backedSkillCount @SkillEvidenceLevel.Backed.ToDisplayLabel()</span>
-                }
-                @if (claimedSkillCount > 0)
-                {
-                    <span class="c-badge c-badge--neutral">@claimedSkillCount @SkillEvidenceLevel.Claimed.ToDisplayLabel()</span>
-                }
-            </div>
-
             <div class="p-sg-grid-2" style="gap: 10px;">
                 @foreach (var skill in Model.Skills)
                 {
@@ -246,10 +202,9 @@
             <div class="c-card__header">
                 <div>
                     <h2 id="candidate-experience-heading" style="font-size: 20px; margin-bottom: 4px;">Work Experience (@Model.Experiences.Count)</h2>
-                    <p class="c-hint">Your roles and work history.</p>
                 </div>
                 <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="2" class="c-btn c-btn--secondary c-btn--sm">
-                    @(Model.Experiences.Count == 0 ? "Add" : "Edit")
+                    @(Model.Experiences.Count == 0 ? "Add experience" : "Edit experience")
                 </a>
             </div>
 
@@ -289,10 +244,9 @@
             <div class="c-card__header">
                 <div>
                     <h2 id="candidate-education-heading" style="font-size: 20px; margin-bottom: 4px;">Education (@Model.Education.Count)</h2>
-                    <p class="c-hint">Your education and qualifications.</p>
                 </div>
                 <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="2" class="c-btn c-btn--secondary c-btn--sm">
-                    @(Model.Education.Count == 0 ? "Add" : "Edit")
+                    @(Model.Education.Count == 0 ? "Add education" : "Edit education")
                 </a>
             </div>
 
@@ -337,7 +291,7 @@
                     <p class="c-hint">Credits are shown with your selected privacy settings.</p>
                 </div>
                 <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="4" class="c-btn c-btn--secondary c-btn--sm">
-                    @(Model.PublicProof.ShippedTitles.Count == 0 ? "Add" : "Manage")
+                    @(Model.PublicProof.ShippedTitles.Count == 0 ? "Add games" : "Edit games")
                 </a>
             </div>
 
@@ -416,10 +370,9 @@
             <div class="c-card__header">
                 <div>
                     <h2 id="candidate-portfolio-heading" style="font-size: 20px; margin-bottom: 4px;">Portfolio &amp; Playable Links (@Model.PublicProof.PortfolioLinks.Count)</h2>
-                    <p class="c-hint">Links to your work and the skills they show.</p>
                 </div>
                 <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="4" class="c-btn c-btn--secondary c-btn--sm">
-                    @(Model.PublicProof.PortfolioLinks.Count == 0 ? "Add" : "Manage")
+                    @(Model.PublicProof.PortfolioLinks.Count == 0 ? "Add portfolio" : "Edit portfolio")
                 </a>
             </div>
 
@@ -489,14 +442,6 @@
         <div class="c-modal__header">
             <div style="display: flex; align-items: center; gap: 8px;">
                 <h2 id="profile-photo-modal-title" class="c-modal__title">Profile photo</h2>
-                @if (!string.IsNullOrWhiteSpace(p.PhotoPath))
-                {
-                    <span class="c-badge c-badge--success">+5% active</span>
-                }
-                else
-                {
-                    <span class="c-badge c-badge--neutral">+5% pts</span>
-                }
             </div>
             <button type="button" class="c-modal__close" data-modal-close aria-label="Close">&times;</button>
         </div>
@@ -527,7 +472,7 @@
 
             <p class="c-avatar-modal__filename" data-avatar-filename hidden></p>
             <p class="c-hint" style="margin: 0; text-align: center;">
-                JPG, PNG, or WebP &middot; Up to 1 MB &middot; Cropped to 400&times;400 WebP &middot; EXIF metadata stripped
+                JPG, PNG or WebP &middot; Up to 1 MB. Photos are cropped and metadata is removed.
             </p>
             <p class="c-avatar-modal__error" data-avatar-error role="alert" hidden></p>
 
