@@ -31,7 +31,7 @@ try
 
     builder.Services.AddHttpClient("wikidata", client =>
     {
-        client.Timeout = TimeSpan.FromSeconds(4);
+        client.Timeout = TimeSpan.FromSeconds(12);
         client.DefaultRequestHeaders.UserAgent.ParseAdd("HireGameDev/1.0 (https://hiregamedev.com/)");
     });
     builder.Services.AddSingleton<CompanySuggestionService>();
