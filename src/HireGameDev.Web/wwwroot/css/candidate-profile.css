@@ -121,3 +121,17 @@
   .candidate-skills-table td:nth-child(4)::before { content:'Last used year (optional)'; }
   .candidate-skills-table td .c-input, .candidate-skills-table td .c-select { width:100% !important; min-width:0 !important; }
 }
+
+/* Add skills one at a time without showing the entire catalog. */
+.skill-add { position:relative; max-width:620px; }
+.skill-add > .c-label { display:block; margin-bottom:6px; }
+.skill-add > .c-hint { margin:6px 0 0; }
+.skill-suggestions { position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:30; max-height:260px; overflow-y:auto; padding:4px; background:var(--surface-elevated); border:1px solid var(--control-border); border-radius:var(--radius-sm); box-shadow:var(--shadow-md); }
+.skill-suggestions[hidden], .skill-suggestion[hidden], .skill-suggestions-empty[hidden] { display:none; }
+.skill-suggestion { display:flex; width:100%; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:0; border-radius:var(--radius-sm); text-align:left; color:var(--text); background:transparent; font:inherit; cursor:pointer; }
+.skill-suggestion:hover, .skill-suggestion:focus-visible { background:var(--surface-2); }
+.skill-suggestion:focus-visible { outline:2px solid var(--focus-ring); outline-offset:-2px; }
+.skill-suggestion-category { color:var(--text-muted); font-size:.8rem; }
+.skill-suggestions-empty { margin:0; padding:10px 12px; color:var(--text-muted); font-size:.875rem; }
+.candidate-selected-skills-heading { margin:0 0 -12px; font-size:1rem; }
+.candidate-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
