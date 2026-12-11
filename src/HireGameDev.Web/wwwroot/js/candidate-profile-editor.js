@@ -27,7 +27,7 @@
   form.addEventListener('input', update);
   form.addEventListener('change', update);
   form.addEventListener('click', event => {
-    if (event.target.closest('[data-repeat-add], [data-repeat-remove], [data-skill-remove-btn], [data-skill-add-btn]')) {
+    if (event.target.closest('[data-repeat-add], [data-repeat-remove], [data-skill-remove], [data-skill-add-row]')) {
       setTimeout(update, 0);
     }
   });

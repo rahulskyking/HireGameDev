@@ -180,90 +180,6 @@
     }
   }
 
-  function filterSkillCatalog(picker) {
-    if (!picker) return;
-    var input = picker.querySelector('[data-skill-search-input]');
-    var panel = picker.querySelector('[data-skill-results]');
-    var query = input ? input.value.trim().toLocaleLowerCase() : '';
-    var buttons = picker.querySelectorAll('[data-skill-add-btn]');
-    var count = 0;
-    for (var i = 0; i < buttons.length; i++) {
-      var keywords = (buttons[i].getAttribute('data-search-keywords') || '').toLocaleLowerCase();
-      var show = query.length > 0 && !buttons[i].disabled && keywords.indexOf(query) !== -1 && count < 8;
-      buttons[i].hidden = !show;
-      if (show) count++;
-    }
-    if (panel) panel.hidden = query.length === 0;
-    var empty = picker.querySelector('[data-skill-catalog-empty]');
-    if (empty) {
-      var atLimit = picker.querySelectorAll('[data-skill-row]').length >= 25;
-      empty.textContent = atLimit ? 'You can add up to 25 skills.' : 'No available skills found. Try another search.';
-      empty.hidden = !query || count > 0;
-    }
-  }
-
-  function syncSkillPickerState(picker) {
-    if (!picker) return;
-    var tbody = picker.querySelector('[data-selected-skills-body]');
-    if (!tbody) return;
-
-    var rows = tbody.querySelectorAll('[data-skill-row]');
-    var selectedIds = {};
-    var primaryCount = 0;
-
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      var sid = row.getAttribute('data-skill-id') || '';
-      if (sid) selectedIds[sid] = true;
-
-      var fields = row.querySelectorAll('[data-field]');
-      for (var f = 0; f < fields.length; f++) {
-        var fieldName = fields[f].getAttribute('data-field');
-        fields[f].name = 'Step3.Skills[' + i + '].' + fieldName;
-      }
-
-      var primaryBox = row.querySelector('[data-skill-primary]');
-      if (primaryBox && primaryBox.checked) {
-        primaryCount++;
-      }
-    }
-
-    var allPrimaryBoxes = tbody.querySelectorAll('[data-skill-primary]');
-    for (var p = 0; p < allPrimaryBoxes.length; p++) {
-      allPrimaryBoxes[p].disabled = !allPrimaryBoxes[p].checked && primaryCount >= 5;
-    }
-
-    var emptyState = picker.querySelector('[data-selected-skills-empty]');
-    var tableWrap = picker.querySelector('[data-selected-skills-wrap]');
-    if (emptyState) emptyState.hidden = rows.length > 0;
-    if (tableWrap) tableWrap.hidden = rows.length === 0;
-
-    var countBadge = picker.querySelector('[data-skill-count-badge]');
-    if (countBadge) {
-      countBadge.textContent = rows.length + ' / 25 selected (min 3)';
-      countBadge.classList.toggle('c-badge--success', rows.length >= 3);
-      countBadge.classList.toggle('c-badge--neutral', rows.length < 3);
-    }
-
-    var primaryBadge = picker.querySelector('[data-primary-count-badge]');
-    if (primaryBadge) {
-      primaryBadge.textContent = primaryCount + ' / 5 primary';
-    }
-
-    var catalogBtns = picker.querySelectorAll('[data-skill-add-btn]');
-    for (var b = 0; b < catalogBtns.length; b++) {
-      var btn = catalogBtns[b];
-      var btnSkillId = btn.getAttribute('data-skill-id') || '';
-      var skillName = btn.getAttribute('data-skill-name') || '';
-      var isAdded = !!selectedIds[btnSkillId];
-      btn.disabled = isAdded || rows.length >= 25;
-      var labelSpan = btn.querySelector('[data-skill-btn-label]');
-      if (labelSpan) {
-        labelSpan.textContent = skillName;
-      }
-    }
-  }
-
   function activateTab(tab) {
     var container = tab.closest('[data-tabs]');
     if (!container) {
@@ -363,76 +279,6 @@
     if (toggleChip && !toggleChip.disabled) {
       var pressed = toggleChip.getAttribute('aria-pressed') === 'true';
       toggleChip.setAttribute('aria-pressed', pressed ? 'false' : 'true');
-      return;
-    }
-
-    var addSkillBtn = event.target.closest('[data-skill-add-btn]');
-    if (addSkillBtn && !addSkillBtn.disabled) {
-      var pickerForAdd = addSkillBtn.closest('[data-skill-picker]');
-      var tbody = pickerForAdd ? pickerForAdd.querySelector('[data-selected-skills-body]') : null;
-      var tpl = document.getElementById('hgd-skill-row-template');
-      if (pickerForAdd && tbody && tpl && 'content' in tpl) {
-        var existingRows = tbody.querySelectorAll('[data-skill-row]');
-        if (existingRows.length >= 25) {
-          return;
-        }
-        var skillId = addSkillBtn.getAttribute('data-skill-id') || '';
-        if (tbody.querySelector('[data-skill-row][data-skill-id="' + skillId + '"]')) {
-          return;
-        }
-
-        var skillName = addSkillBtn.getAttribute('data-skill-name') || '';
-        var skillCatLabel = addSkillBtn.getAttribute('data-skill-category-label') || '';
-        var clone = tpl.content.cloneNode(true);
-        var tr = clone.querySelector('[data-skill-row]');
-        tr.setAttribute('data-skill-id', skillId);
-
-        var hiddenId = tr.querySelector('[data-field="SkillId"]');
-        if (hiddenId) hiddenId.value = skillId;
-
-        var nameEl = tr.querySelector('[data-tpl-skill-name]');
-        if (nameEl) nameEl.textContent = skillName;
-
-        var catEl = tr.querySelector('[data-tpl-skill-cat]');
-        if (catEl) catEl.textContent = skillCatLabel;
-
-        var profSelect = tr.querySelector('[data-field="Proficiency"]');
-        if (profSelect) profSelect.setAttribute('aria-label', 'Proficiency for ' + skillName);
-
-        var yearsField = tr.querySelector('[data-field="YearsUsed"]');
-        if (yearsField) yearsField.setAttribute('aria-label', 'Years used for ' + skillName);
-
-        var yearUsedField = tr.querySelector('[data-field="LastUsedYear"]');
-        if (yearUsedField) yearUsedField.setAttribute('aria-label', 'Last used year for ' + skillName);
-
-        var rmBtn = tr.querySelector('[data-skill-remove-btn]');
-        if (rmBtn) rmBtn.setAttribute('aria-label', 'Remove ' + skillName);
-
-        tbody.appendChild(clone);
-        syncSkillPickerState(pickerForAdd);
-        var skillSearch = pickerForAdd.querySelector('[data-skill-search-input]');
-        if (skillSearch) { skillSearch.value = ''; filterSkillCatalog(pickerForAdd); skillSearch.focus(); }
-        var skillAnnouncement = pickerForAdd.querySelector('[data-skill-announcement]');
-        if (skillAnnouncement) skillAnnouncement.textContent = skillName + ' added. Choose its proficiency in your skills below.';
-      }
-      return;
-    }
-
-    var removeSkillBtn = event.target.closest('[data-skill-remove-btn]');
-    if (removeSkillBtn) {
-      var pickerForRm = removeSkillBtn.closest('[data-skill-picker]');
-      var rowToRemove = removeSkillBtn.closest('[data-skill-row]');
-      if (rowToRemove && rowToRemove.parentNode) {
-        var removedName = rowToRemove.querySelector('strong');
-        var removedText = removedName ? removedName.textContent : 'Skill';
-        rowToRemove.parentNode.removeChild(rowToRemove);
-        syncSkillPickerState(pickerForRm);
-        filterSkillCatalog(pickerForRm);
-        var searchAfterRemoval = pickerForRm.querySelector('[data-skill-search-input]');
-        if (searchAfterRemoval) searchAfterRemoval.focus();
-        var removalAnnouncement = pickerForRm.querySelector('[data-skill-announcement]');
-        if (removalAnnouncement) removalAnnouncement.textContent = removedText + ' removed.';
-      }
       return;
     }
 
@@ -559,9 +405,6 @@
     if (event.target.matches('[data-seniority-select]')) {
       syncFresherBanner();
     }
-    if (event.target.matches('[data-skill-primary]')) {
-      syncSkillPickerState(event.target.closest('[data-skill-picker]'));
-    }
     if (event.target.matches('[data-exp-current]')) {
       var expCard = event.target.closest('[data-repeat-card]');
       if (expCard) {
@@ -592,20 +435,9 @@
     }
   });
 
-  document.addEventListener('focusin', function (event) {
-    if (event.target.matches('[data-skill-search-input]') && event.target.value.trim()) filterSkillCatalog(event.target.closest('[data-skill-picker]'));
-    var openPanel = document.querySelector('[data-skill-results]:not([hidden])');
-    if (openPanel && !event.target.closest('.skill-add')) openPanel.hidden = true;
-  });
-
   document.addEventListener('input', function (event) {
     if (event.target.matches('[data-years-exp-input]')) {
       syncSeniorityBand();
-      return;
-    }
-
-    if (event.target.matches('[data-skill-search-input]')) {
-      filterSkillCatalog(event.target.closest('[data-skill-picker]'));
       return;
     }
 
@@ -647,32 +479,6 @@
   });
 
   document.addEventListener('keydown', function (event) {
-    var skillPicker = event.target.closest('[data-skill-picker]');
-    if (skillPicker) {
-      var skillInput = skillPicker.querySelector('[data-skill-search-input]');
-      var skillPanel = skillPicker.querySelector('[data-skill-results]');
-      var visibleSkills = skillPanel ? Array.from(skillPanel.querySelectorAll('[data-skill-add-btn]:not([hidden]):not(:disabled)')) : [];
-      if (event.target === skillInput && event.key === 'Enter') {
-        event.preventDefault();
-        if (skillPanel && skillPanel.hidden && skillInput.value.trim()) filterSkillCatalog(skillPicker);
-        else if (visibleSkills.length) visibleSkills[0].click();
-        return;
-      }
-      if (event.target === skillInput && event.key === 'ArrowDown' && skillPanel && !skillPanel.hidden && visibleSkills.length) {
-        event.preventDefault(); visibleSkills[0].focus(); return;
-      }
-      if (event.target.matches('[data-skill-add-btn]') && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
-        event.preventDefault();
-        var index = visibleSkills.indexOf(event.target);
-        if (event.key === 'ArrowUp' && index <= 0) skillInput.focus();
-        else if (visibleSkills.length) visibleSkills[Math.max(0, Math.min(visibleSkills.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)))].focus();
-        return;
-      }
-      if (event.key === 'Escape' && skillPanel && !skillPanel.hidden) {
-        event.preventDefault(); skillInput.focus(); skillPanel.hidden = true; return;
-      }
-    }
-
     if (event.key === 'Escape') {
       var toggle = document.querySelector('[data-mobile-menu-toggle][aria-expanded="true"]');
       if (toggle) {

@@ -135,3 +135,24 @@
 .skill-suggestions-empty { margin:0; padding:10px 12px; color:var(--text-muted); font-size:.875rem; }
 .candidate-selected-skills-heading { margin:0 0 -12px; font-size:1rem; }
 .candidate-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+/* Individual skill cards keep the fields and their controls together. */
+.skill-editor-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.skill-editor-header h2 { margin:0 0 4px; font-size:1.35rem; }
+.skill-editor-header p { margin:0; }
+.skill-rows { display:grid; gap:12px; }
+.skill-row { min-width:0; padding:18px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); }
+.skill-row-head { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+.skill-row-head [data-skill-remove] { margin-left:auto; }
+.skill-row-grid { display:grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, .8fr); gap:12px; align-items:start; }
+.skill-row-grid .c-field { min-width:0; }
+.skill-row-search { position:relative; }
+.skill-row-suggestions { position:absolute; top:100%; left:0; right:0; z-index:30; max-height:250px; overflow:auto; padding:4px; background:var(--surface-elevated); border:1px solid var(--control-border); border-radius:var(--radius-sm); box-shadow:var(--shadow-md); }
+.skill-row-suggestions[hidden], .skill-row-error[hidden], .skill-editor-empty[hidden] { display:none; }
+.skill-row-suggestions [data-skill-no-results] { margin:0; padding:10px; }
+.skill-row-error { color:var(--danger-ink, #b42318); font-size:.85rem; }
+.skill-primary { margin-top:14px; }
+.skill-editor-actions { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.skill-editor-empty { margin:0; }
+@media(max-width:850px) { .skill-row-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:520px) { .skill-row { padding:14px; } .skill-row-grid { grid-template-columns:1fr; } .skill-editor-actions .c-btn { width:100%; } }
