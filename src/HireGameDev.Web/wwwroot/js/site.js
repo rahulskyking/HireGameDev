@@ -255,16 +255,6 @@
       primaryBadge.textContent = primaryCount + ' / 5 primary';
     }
 
-    var compBadge = picker.querySelector('[data-skill-completeness-badge]');
-    if (compBadge) {
-      var reachedFive = rows.length >= 5;
-      compBadge.textContent = reachedFive
-        ? '+15% completeness unlocked \u2713'
-        : 'Add ' + Math.max(0, 5 - rows.length) + ' more for +15% completeness';
-      compBadge.classList.toggle('c-badge--success', reachedFive);
-      compBadge.classList.toggle('c-badge--info', !reachedFive);
-    }
-
     var catalogBtns = picker.querySelectorAll('[data-skill-add-btn]');
     for (var b = 0; b < catalogBtns.length; b++) {
       var btn = catalogBtns[b];

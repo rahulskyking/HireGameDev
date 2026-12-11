@@ -95,3 +95,29 @@
 .experience-editor [data-repeat-empty][hidden], .experience-editor [data-fresher-banner][hidden] { display:none; }
 @media(max-width:600px) { .experience-entry { padding:14px; } .experience-section-header > .c-btn { width:100%; } }
 .experience-editor .experience-section { padding-top:20px; border-top:1px solid var(--border); }
+
+/* Profile editor: focused navigation and readable fields on smaller screens. */
+.candidate-onboarding { max-width:1100px; margin-inline:auto; }
+.candidate-onboarding-header { gap:16px; }
+.candidate-editor-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.candidate-editor-heading h1 { margin:4px 0; font-size:clamp(1.65rem, 3vw, 2.1rem); }
+.candidate-editor-heading .u-muted, .candidate-import-link { margin:0; }
+.candidate-import-link { font-size:.875rem; color:var(--text-muted); }
+.candidate-onboarding .c-stepper__item { padding:10px; }
+.candidate-onboarding .c-stepper__item a { text-decoration:none; color:inherit; }
+.candidate-onboarding .c-card__header h2 { line-height:1.25; }
+.candidate-onboarding .c-alert.validation-summary-valid { display:none; }
+@media (max-width:760px) {
+  .candidate-onboarding .c-stepper { scroll-snap-type:x proximity; }
+  .candidate-onboarding .c-stepper__item { scroll-snap-align:nearest; }
+  .candidate-skills-table { border:0; background:transparent; overflow:visible; }
+  .candidate-skills-table .c-table, .candidate-skills-table tbody, .candidate-skills-table tr, .candidate-skills-table td { display:block; width:100%; }
+  .candidate-skills-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+  .candidate-skills-table tr { padding:14px; margin-bottom:12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); }
+  .candidate-skills-table td { padding:7px 0; border:0; }
+  .candidate-skills-table td:nth-child(2)::before, .candidate-skills-table td:nth-child(3)::before, .candidate-skills-table td:nth-child(4)::before { display:block; margin-bottom:4px; color:var(--text-muted); font-size:.8rem; font-weight:600; }
+  .candidate-skills-table td:nth-child(2)::before { content:'Proficiency'; }
+  .candidate-skills-table td:nth-child(3)::before { content:'Years used (optional)'; }
+  .candidate-skills-table td:nth-child(4)::before { content:'Last used year (optional)'; }
+  .candidate-skills-table td .c-input, .candidate-skills-table td .c-select { width:100% !important; min-width:0 !important; }
+}

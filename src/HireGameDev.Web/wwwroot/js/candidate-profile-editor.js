@@ -1,6 +1,14 @@
 (() => {
   const form = document.querySelector('[data-profile-step-form]');
   if (!form) return;
+  // Keep the active step visible without scrolling the page on narrow screens.
+  const stepper = document.querySelector('.candidate-onboarding .c-stepper');
+  const currentStep = stepper?.querySelector('[aria-current="step"]');
+  if (stepper && currentStep && stepper.scrollWidth > stepper.clientWidth) {
+    stepper.scrollLeft = currentStep.offsetLeft - stepper.offsetLeft;
+  }
+  const errors = form.querySelector('.validation-summary-errors');
+  if (errors) { errors.tabIndex = -1; errors.focus(); }
   let navigating = false;
   // Compare submitted values, including repeated rows, rather than search fields used only for filtering.
   const snapshot = () => Array.from(new FormData(form).entries()).map(([key, value]) => {

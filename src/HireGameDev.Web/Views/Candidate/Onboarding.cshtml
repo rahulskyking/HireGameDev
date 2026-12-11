@@ -2,9 +2,6 @@
 @model CandidateOnboardingWizardViewModel
 @{
     ViewData["Title"] = $"Edit profile · Step {Model.ActiveStep} of 5";
-    var breakdown = Model.OnboardingState.CompletenessBreakdown;
-    var score = breakdown.TotalScore;
-    var matchVariant = score >= 70 ? "c-match--strong" : score >= 60 ? "c-match--good" : "c-match--partial";
     var selectedCountry = Model.Cities.FirstOrDefault(city => city.Id == Model.Step1.CityId)?.CountryCode;
     if (Model.Step1.CityId <= 0 && Model.Cities.Any(city => city.CountryCode == "IN")) selectedCountry = "IN";
     var countryCodes = Model.Cities.Select(city => city.CountryCode).Where(code => !string.IsNullOrWhiteSpace(code)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(code => code).ToArray();
@@ -32,25 +29,15 @@
 
 <div class="p-sg-stack candidate-onboarding">
     <header class="p-sg-section candidate-onboarding-header">
-        <div class="c-card__header" style="align-items: flex-start; gap: 16px; flex-wrap: wrap;">
+        <div class="candidate-editor-heading">
             <div>
-                <p class="candidate-onboarding-kicker">STEP @Model.ActiveStep OF 5</p>
-                <h1>Edit your developer profile</h1>
-                <p class="u-muted">@(Model.ActiveStep == 2 ? "Save this section before moving on." : "Save each section before moving to another. A more complete profile helps studios understand your work.")</p>
+                <p class="candidate-onboarding-kicker">PROFILE / STEP @Model.ActiveStep OF 5</p>
+                <h1>Edit your profile</h1>
+                <p class="u-muted">Save each section before moving on.</p>
             </div>
-            @if (Model.ActiveStep != 2)
+            @if (Model.HasExistingProfile)
             {
-            <div class="c-card" style="min-width: 260px; padding: 14px 16px;">
-                <div class="c-match @matchVariant" style="width: 100%;">
-                    <div class="c-match__top">
-                        <span>Profile completeness</span>
-                        <span class="c-match__score">@score%</span>
-                    </div>
-                    <div class="c-match__track">
-                        <div class="c-match__fill" style="width: @(score)%;"></div>
-                    </div>
-                </div>
-            </div>
+                <a asp-controller="Candidate" asp-action="Profile" class="c-btn c-btn--ghost c-btn--sm">View profile</a>
             }
         </div>
 
@@ -69,15 +56,6 @@
             </div>
         }
 
-        <div class="c-resume-import-callout">
-            <div class="c-resume-import-callout__copy">
-                <strong>Import a resume</strong>
-                <span>Use a resume or LinkedIn PDF to pre-fill parts of your profile. Review the details before saving.</span>
-            </div>
-            <a asp-controller="Candidate" asp-action="ResumeImport" class="c-btn c-btn--secondary c-btn--sm">
-                Import PDF
-            </a>
-        </div>
 
         <ol class="c-stepper" aria-label="Candidate onboarding steps">
             @{
@@ -111,6 +89,7 @@
                 </li>
             }
         </ol>
+        <p class="candidate-import-link">Have a resume or LinkedIn PDF? <a asp-controller="Candidate" asp-action="ResumeImport">Import it</a></p>
     </header>
 
     @if (Model.ActiveStep == 1)
@@ -129,7 +108,7 @@
                             class="c-avatar-edit"
                             data-modal-open="step1-photo-modal"
                             aria-label="Edit profile photo"
-                            title="Edit profile photo (+5 completeness points)">
+                            title="Edit profile photo">
                         @if (hasSavedPhoto)
                         {
                             <img src="@Url.Action("CandidateAvatar", "Media", new { candidateId = existingProfile!.Id, v = existingProfile.UpdatedAt.UtcTicks })"
@@ -155,14 +134,10 @@
                         </span>
                     </button>
                     <div>
-                        <h2 id="step1-heading" style="font-size: 22px; margin-bottom: 4px;">Step 1 · About you</h2>
+                        <h2 id="step1-heading" style="font-size: 22px; margin-bottom: 4px;">About you</h2>
                         <p class="c-hint" style="margin: 0;">Add your name, role, location and photo.</p>
                     </div>
                 </div>
-                @if (Model.HasExistingProfile)
-                {
-                    <a asp-controller="Candidate" asp-action="Profile" class="c-btn c-btn--ghost c-btn--sm">View profile</a>
-                }
             </div>
 
             <form asp-controller="Candidate" asp-action="SaveStep1" method="post" enctype="multipart/form-data" class="c-form" data-profile-step-form novalidate>
@@ -171,14 +146,14 @@
                 <div class="p-sg-grid-2">
                     <div class="c-field">
                         <label asp-for="Step1.FullName" class="c-label"></label>
-                        <input asp-for="Step1.FullName" class="c-input" autocomplete="name" placeholder="Aarav Sharma" />
+                        <input asp-for="Step1.FullName" class="c-input" autocomplete="name" placeholder="Your full name" />
                         <span asp-validation-for="Step1.FullName"></span>
                     </div>
 
                     <div class="c-field">
                         <label asp-for="Step1.Headline" class="c-label"></label>
                         <input asp-for="Step1.Headline" class="c-input" placeholder="e.g. Unity Gameplay Programmer · C# & Netcode" />
-                        <p class="c-hint">3–80 characters (+5 completeness points).</p>
+                        <p class="c-hint">3–80 characters.</p>
                         <span asp-validation-for="Step1.Headline"></span>
                     </div>
                 </div>
@@ -233,8 +208,8 @@
                     <textarea asp-for="Step1.Bio"
                               class="c-textarea"
                               rows="4"
-                              placeholder="Summarize the genres, engines, platforms, or systems you love building (up to 1500 characters)..."></textarea>
-                    <p class="c-hint">Optional, up to 1500 characters (+10 completeness points when filled).</p>
+                              placeholder="Describe the games, tools or systems you build."></textarea>
+                    <p class="c-hint">Optional. Up to 1,500 characters.</p>
                     <span asp-validation-for="Step1.Bio"></span>
                 </div>
 
@@ -246,8 +221,7 @@
                 </div>
 
                 <div class="c-card__footer">
-                    <span class="c-hint">Step 1 of 5</span>
-                    <button type="submit" class="c-btn c-btn--primary c-btn--lg">Save &amp; Continue to Experience &rarr;</button>
+                    <button type="submit" class="c-btn c-btn--primary c-btn--lg">Save &amp; continue to experience &rarr;</button>
                 </div>
 
                 @if (!Model.HasExistingProfile)
@@ -260,7 +234,6 @@
                         <div class="c-modal__header">
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <h2 id="step1-photo-modal-title" class="c-modal__title">Profile photo</h2>
-                                <span class="c-badge c-badge--neutral">+5% pts</span>
                             </div>
                             <button type="button" class="c-modal__close" data-modal-close aria-label="Close">&times;</button>
                         </div>
@@ -279,7 +252,7 @@
 
                             <p class="c-avatar-modal__filename" data-avatar-filename hidden></p>
                             <p class="c-hint" style="margin: 0; text-align: center;">
-                                JPG, PNG, or WebP &middot; Up to 1 MB &middot; Cropped to 400&times;400 WebP &middot; EXIF metadata stripped
+                                JPG, PNG or WebP, up to 1 MB.
                             </p>
                             <p class="c-avatar-modal__error" data-avatar-error role="alert" hidden></p>
 
@@ -323,14 +296,6 @@
                     <div class="c-modal__header">
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <h2 id="step1-photo-modal-title" class="c-modal__title">Profile photo</h2>
-                            @if (hasSavedPhoto)
-                            {
-                                <span class="c-badge c-badge--success">+5% active</span>
-                            }
-                            else
-                            {
-                                <span class="c-badge c-badge--neutral">+5% pts</span>
-                            }
                         </div>
                         <button type="button" class="c-modal__close" data-modal-close aria-label="Close">&times;</button>
                     </div>
@@ -361,7 +326,7 @@
 
                         <p class="c-avatar-modal__filename" data-avatar-filename hidden></p>
                         <p class="c-hint" style="margin: 0; text-align: center;">
-                            JPG, PNG, or WebP &middot; Up to 1 MB &middot; Cropped to 400&times;400 WebP &middot; EXIF metadata stripped
+                            JPG, PNG or WebP, up to 1 MB.
                         </p>
                         <p class="c-avatar-modal__error" data-avatar-error role="alert" hidden></p>
 
@@ -856,20 +821,17 @@
         <section class="c-card" aria-labelledby="step3-heading" data-skill-picker>
             <div class="c-card__header" style="align-items: flex-start; gap: 12px; flex-wrap: wrap;">
                 <div>
-                    <h2 id="step3-heading" style="font-size: 22px; margin-bottom: 4px;">Step 3 · Skills</h2>
+                    <h2 id="step3-heading" style="font-size: 22px; margin-bottom: 4px;">Skills</h2>
                     <p class="c-hint">
                         Choose 3 to 25 skills, add your proficiency and mark up to 5 as primary.
                     </p>
                 </div>
-                <div class="c-badge-row">
+                <div class="c-badge-row" aria-live="polite">
                     <span class="c-badge @(selectedRows.Count >= 3 ? "c-badge--success" : "c-badge--neutral")" data-skill-count-badge>
                         @selectedRows.Count / 25 selected (min 3)
                     </span>
                     <span class="c-badge c-badge--accent" data-primary-count-badge>
                         @primaryCount / 5 primary
-                    </span>
-                    <span class="c-badge @(selectedRows.Count >= 5 ? "c-badge--success" : "c-badge--info")" data-skill-completeness-badge>
-                        @(selectedRows.Count >= 5 ? "+15% completeness unlocked ✓" : $"Add {Math.Max(0, 5 - selectedRows.Count)} more for +15% completeness")
                     </span>
                 </div>
             </div>
@@ -884,7 +846,7 @@
                         <input id="candidate-skill-search"
                                class="c-input"
                                type="search"
-                               placeholder="Search e.g. Unreal Engine, Unity, C++, Godot, HLSL, Blender, Wwise, Netcode..."
+                               placeholder="Search skills, e.g. Unity or C++"
                                autocomplete="off"
                                data-skill-search-input />
                     </div>
@@ -926,16 +888,18 @@
                             </button>
                         }
                     </div>
-                    <p class="c-hint" data-skill-catalog-empty hidden style="margin-top: 8px;">No matching taxonomy skills found for that filter.</p>
+                    <p class="c-hint" data-skill-catalog-empty hidden style="margin-top: 8px;">No skills found. Try another search or category.</p>
                 </div>
+
+                <noscript><p class="c-hint">JavaScript is needed to add or remove skills.</p></noscript>
 
                 <!-- 2. Selected Skills Matrix -->
                 <div class="c-empty" data-selected-skills-empty hidden="@(selectedRows.Count > 0 ? "hidden" : null)" style="padding: 24px;">
                     <p class="c-empty__title" style="font-size: 16px;">No skills added yet</p>
-                    <p class="c-empty__desc">Click at least 3 skills from the taxonomy above to rate your proficiency.</p>
+                    <p class="c-empty__desc">Choose at least 3 skills above.</p>
                 </div>
 
-                <div class="c-table-wrap" data-selected-skills-wrap hidden="@(selectedRows.Count == 0 ? "hidden" : null)">
+                <div class="c-table-wrap candidate-skills-table" data-selected-skills-wrap hidden="@(selectedRows.Count == 0 ? "hidden" : null)">
                     <table class="c-table">
                         <thead>
                             <tr>
@@ -1033,7 +997,7 @@
                 </div>
 
                 <div class="c-card__footer">
-                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="2" class="c-btn c-btn--ghost">&larr; Back to Experience</a>
+                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="2" class="c-btn c-btn--ghost">&larr; Back to experience</a>
                     <div class="c-btn-group">
                         <button type="submit" name="nextStep" value="5" class="c-btn c-btn--secondary">Save &amp; go to preferences</button>
                         <button type="submit" name="nextStep" value="4" class="c-btn c-btn--primary c-btn--lg">Save &amp; continue &rarr;</button>
@@ -1104,14 +1068,9 @@
         <section class="c-card" aria-labelledby="step4-heading">
             <div class="c-card__header" style="align-items: flex-start; gap: 12px; flex-wrap: wrap;">
                 <div>
-                    <h2 id="step4-heading" style="font-size: 22px; margin-bottom: 4px;">Step 4 &middot; Shipped Titles &amp; Portfolio Proof</h2>
-                    <p class="c-hint">
-                        Adding at least <strong>1 shipped title</strong> or <strong>1 portfolio link</strong> unlocks <strong>+20% completeness</strong>&mdash;the single largest profile signal.
-                    </p>
+                    <h2 id="step4-heading" style="font-size: 22px; margin-bottom: 4px;">Games &amp; portfolio</h2>
+                    <p class="c-hint">Share games you’ve worked on and links to your work.</p>
                 </div>
-                <span class="c-badge @(Model.Step4.ShippedTitles.Count > 0 || Model.Step4.PortfolioLinks.Count > 0 ? "c-badge--success" : "c-badge--accent")">
-                    @(Model.Step4.ShippedTitles.Count > 0 || Model.Step4.PortfolioLinks.Count > 0 ? "+20% Proof Unlocked ✓" : "+20% Completeness Available")
-                </span>
             </div>
 
             <form asp-controller="Candidate" asp-action="SaveStep4" method="post" class="c-form" data-profile-step-form novalidate>
@@ -1119,12 +1078,8 @@
 
                 <div class="c-alert c-alert--info" role="note">
                     <div class="c-alert__content">
-                        <span class="c-alert__title">Submitted Proof vs. Verified Proof &amp; NDA Protection</span>
-                        <p>
-                            Portfolio links and newly submitted game credits are recorded as <strong>submitted proof</strong> (powering <code>Backed</code> 0.90&times; skill evidence in <code>M1.5</code>).
-                            <strong>Verified</strong> badges (<code>title_verified</code> / <code>credit_verified</code>, 1.00&times;) are strictly backend-controlled and cannot be self-assigned.
-                            Enabling <strong>Under NDA</strong> masks confidential project names, store links, and optionally studio names on public/studio profiles while retaining your private internal record.
-                        </p>
+                        <span class="c-alert__title">Credits and confidentiality</span>
+                        <p>New credits are unverified. For confidential work, use the NDA option to hide the project name and links, and optionally the studio name.</p>
                     </div>
                 </div>
 
@@ -1137,7 +1092,7 @@
                     <div class="c-card__header" style="padding: 0; border: 0; align-items: center; gap: 12px; flex-wrap: wrap;">
                         <div>
                             <h3 style="font-size: 18px; margin: 0 0 2px 0;">
-                                Shipped Game Credits
+                                Game credits
                                 <span class="c-badge c-badge--neutral" data-repeat-count>@Model.Step4.ShippedTitles.Count / @CandidateProfileRules.MaxShippedTitles</span>
                             </h3>
                             <p class="c-hint" style="margin: 0;">Commercial releases, live-ops titles, indie launches, or NDA studio projects.</p>
@@ -1347,7 +1302,7 @@
                     <div class="c-card__header" style="padding: 0; border: 0; align-items: center; gap: 12px; flex-wrap: wrap;">
                         <div>
                             <h3 style="font-size: 18px; margin: 0 0 2px 0;">
-                                Portfolio &amp; Playable Proof Links
+                                Portfolio links
                                 <span class="c-badge c-badge--neutral" data-repeat-count>@Model.Step4.PortfolioLinks.Count / @CandidateProfileRules.MaxPortfolioLinks</span>
                             </h3>
                             <p class="c-hint" style="margin: 0;">GitHub repos, itch.io builds, ArtStation portfolios, demo reels, or technical write-ups (strictly <code>https://</code>).</p>
@@ -1361,7 +1316,7 @@
                     </div>
 
                     <p class="c-hint" data-repeat-empty hidden="@(Model.Step4.PortfolioLinks.Count > 0 ? "hidden" : null)">
-                        No portfolio links added yet. Click <strong>+ Add Portfolio Link</strong> to attach GitHub, itch.io, ArtStation, or demo reel proof.
+                        No portfolio links added yet.
                     </p>
 
                     <div class="p-sg-stack" data-repeat-items>
@@ -1474,7 +1429,7 @@
                 </div>
 
                 <div class="c-card__footer">
-                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="3" class="c-btn c-btn--ghost">&larr; Back to Skills</a>
+                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="3" class="c-btn c-btn--ghost">&larr; Back to skills</a>
                     <button type="submit" class="c-btn c-btn--primary c-btn--lg">Save &amp; continue to preferences &rarr;</button>
                 </div>
             </form>
@@ -1609,8 +1564,8 @@
         <section class="c-card" aria-labelledby="step5-heading">
             <div class="c-card__header">
                 <div>
-                    <h2 id="step5-heading" style="font-size: 22px; margin-bottom: 4px;">Step 5 &middot; Compensation, Notice &amp; Work Preferences</h2>
-                    <p class="c-hint">Used by upfront hard filters so you only spend time on roles that match your expectations (+10 completeness points).</p>
+                    <h2 id="step5-heading" style="font-size: 22px; margin-bottom: 4px;">Work preferences</h2>
+                    <p class="c-hint">Set your salary expectations, availability and work preferences.</p>
                 </div>
                 <span class="c-comp-pill">&#8377; LPA &middot; INR Lakhs Per Annum</span>
             </div>
@@ -1628,7 +1583,7 @@
                                max="500"
                                step="0.5"
                                placeholder="e.g. 18.0" />
-                        <p class="c-hint">Required (&gt; 0 &#8377; LPA). Used by the salary hard filter against studio budget ceilings.</p>
+                        <p class="c-hint">Required. Enter an annual amount in ₹ LPA.</p>
                         <span asp-validation-for="Step5.ExpectedCtcLpa"></span>
                     </div>
 
@@ -1653,7 +1608,7 @@
                     <div class="c-field">
                         <label asp-for="Step5.NoticePeriodDays" class="c-label"></label>
                         <select asp-for="Step5.NoticePeriodDays" class="c-select">
-                            <option value="">Not specified</option>
+                            <option value="">Select notice period</option>
                             @if (Model.Step5.NoticePeriodDays.HasValue && !new short[] { 0, 15, 30, 45, 60, 90 }.Contains(Model.Step5.NoticePeriodDays.Value)) { <option value="@Model.Step5.NoticePeriodDays">@Model.Step5.NoticePeriodDays days</option> }
                             <option value="0">Immediate / 0 days</option>
                             <option value="15">15 days</option>
