@@ -150,6 +150,16 @@
         var fieldName = fields[f].getAttribute('data-field');
         if (fieldName) {
           fields[f].setAttribute('name', prefix + '[' + i + '].' + fieldName);
+          // Give repeated experience and education controls unique, clickable labels.
+          if ((prefix === 'Step2.Experiences' || prefix === 'Step2.Education') && fields[f].type !== 'hidden' && fields[f].type !== 'checkbox') {
+            var fieldContainer = fields[f].closest('.c-field');
+            var fieldLabel = fieldContainer && fieldContainer.querySelector('label.c-label');
+            if (fieldLabel) {
+              var fieldId = 'step2-' + (prefix === 'Step2.Experiences' ? 'experiences' : 'education') + '-' + i + '-' + fieldName;
+              fields[f].id = fieldId;
+              fieldLabel.htmlFor = fieldId;
+            }
+          }
         }
       }
     }

@@ -416,12 +416,12 @@
     {
         var isFresherSelected = Model.Step2.YearsExperience < 1.0m || Model.Step2.Seniority == SeniorityLevel.Fresher;
 
-        <section class="c-card" aria-labelledby="step2-heading">
+        <section class="c-card experience-editor" aria-labelledby="step2-heading">
             <div class="c-card__header" style="align-items: flex-start; gap: 12px; flex-wrap: wrap;">
                 <div>
-                    <h2 id="step2-heading" style="font-size: 22px; margin-bottom: 4px;">Step 2 &middot; Experience &amp; Education</h2>
+                    <h2 id="step2-heading" style="font-size: 22px; margin-bottom: 4px;">Experience &amp; education</h2>
                     <p class="c-hint">
-                        Add your experience and education. Seniority options depend on your years of experience.
+                        Tell studios about your background. Add the experience and education you want to share.
                     </p>
                 </div>
                 <span class="c-badge c-badge--accent" data-seniority-hint>
@@ -442,7 +442,7 @@
                                max="50"
                                step="0.5"
                                data-years-exp-input />
-                        <p class="c-hint">Use 0.5-year increments (0 for students/freshers, up to 50).</p>
+                        <p class="c-hint">Enter 0 if you’re just starting out. Use half-year increments.</p>
                         <span asp-validation-for="Step2.YearsExperience"></span>
                     </div>
 
@@ -468,76 +468,74 @@
                                 </option>
                             }
                         </select>
-                        <p class="c-hint">Allowed within &plusmn;1 level of your years-derived tier.</p>
+                        <p class="c-hint">Available levels depend on your years of experience.</p>
                         <span asp-validation-for="Step2.Seniority"></span>
                     </div>
                 </div>
 
                 <div class="c-alert c-alert--info" role="note" data-fresher-banner hidden="@(!isFresherSelected ? "hidden" : null)">
                     <div class="c-alert__content">
-                        <span class="c-alert__title">Fresher-Friendly Completeness Rule (&lt; 1 Year Experience)</span>
-                        <p>
-                            Starting your career in game development? You can skip Work Experience completely&mdash;adding at least <strong>1 Education entry</strong> below unlocks <strong>both</strong> the +15% experience credit and +5% education credit (+20% total) so freshers can still reach 100% completeness!
-                        </p>
+                        <span class="c-alert__title">Just starting out?</span>
+                        <p>You can leave work experience empty. Add education if you’d like to share it.</p>
                     </div>
                 </div>
 
                 <hr />
 
                 <!-- Work Experience Repeating Cards -->
-                <div class="p-sg-stack"
+                <div class="p-sg-stack experience-section"
                      data-repeat-section
                      data-repeat-prefix="Step2.Experiences"
                      data-repeat-max="@CandidateProfileRules.MaxCandidateExperiences"
                      data-repeat-template="hgd-exp-card-template">
-                    <div class="c-card__header" style="padding: 0; border: 0; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <div class="experience-section-header">
                         <div>
-                            <h3 style="font-size: 18px; margin: 0 0 2px 0;">
-                                Work Experience
+                            <h3>
+                                Work experience
                                 <span class="c-badge c-badge--neutral" data-repeat-count>@Model.Step2.Experiences.Count / @CandidateProfileRules.MaxCandidateExperiences</span>
                             </h3>
-                            <p class="c-hint" style="margin: 0;">Game studios, freelance contracts, internships, or software engineering roles (+15% completeness).</p>
+                            <p class="c-hint" style="margin: 0;">Include studio roles, freelance work or internships. Each entry needs a company, job title and start date.</p>
                         </div>
                         <button type="button"
                                 class="c-btn c-btn--secondary c-btn--sm"
                                 data-repeat-add
                                 disabled="@(Model.Step2.Experiences.Count >= CandidateProfileRules.MaxCandidateExperiences ? "disabled" : null)">
-                            + Add Work Experience
+                            + Add experience
                         </button>
                     </div>
 
                     <p class="c-hint" data-repeat-empty hidden="@(Model.Step2.Experiences.Count > 0 ? "hidden" : null)">
-                        No work experience entries added yet. Click <strong>+ Add Work Experience</strong> to add a studio, internship, or software role.
+                        No work experience added yet.
                     </p>
 
-                    <p class="c-hint">Type at least 4 characters for company suggestions from public studios and Wikidata@if (string.Equals(AppConfiguration["Igdb:Enabled"], "true", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(AppConfiguration["Igdb:ClientId"]) && !string.IsNullOrWhiteSpace(AppConfiguration["Igdb:ClientSecret"])) {<text> and <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer">IGDB</a></text>}. Search text is sent to these external sources. You can enter any company or role; suggestions do not verify employment.</p>
+                    <p class="c-hint experience-source-note">Type at least 4 characters for company suggestions from public studios and Wikidata@if (string.Equals(AppConfiguration["Igdb:Enabled"], "true", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(AppConfiguration["Igdb:ClientId"]) && !string.IsNullOrWhiteSpace(AppConfiguration["Igdb:ClientSecret"])) {<text> and <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer">IGDB</a></text>}. Search text is sent to these external sources. You can enter any company or role; suggestions do not verify employment.</p>
                     <div class="p-sg-stack" data-repeat-items data-company-suggestions-url="@Url.Action("Companies", "ExperienceSuggestions")">
                         @for (var i = 0; i < Model.Step2.Experiences.Count; i++)
                         {
                             var exp = Model.Step2.Experiences[i];
-                            <article class="c-card" style="padding: 16px;" data-repeat-card>
+                            <article class="experience-entry" data-repeat-card>
                                 <input type="hidden" name="Step2.Experiences[@i].Id" value="@exp.Id" data-field="Id" />
 
-                                <div class="c-card__header" style="padding-bottom: 12px; margin-bottom: 12px; align-items: center;">
-                                    <strong style="font-size: 14px;">Role <span data-card-index>#@(i + 1)</span></strong>
+                                <div class="experience-entry-header">
+                                    <strong>Experience <span data-card-index>#@(i + 1)</span></strong>
                                     <button type="button" class="c-btn c-btn--ghost c-btn--sm" data-repeat-remove>Remove</button>
                                 </div>
 
                                 <div class="p-sg-grid-2">
                                     <div class="c-field">
-                                        <label class="c-label">Studio or Company Name</label>
-                                        <input type="text"
+                                        <label class="c-label" for="step2-experiences-@(i)-CompanyName">Company or studio</label>
+                                        <input id="step2-experiences-@(i)-CompanyName" type="text"
                                                class="c-input"
                                                name="Step2.Experiences[@i].CompanyName"
                                                value="@exp.CompanyName"
                                                maxlength="160"
-                                               placeholder="e.g. Nodding Heads Games"
+                                               placeholder="e.g. Studio name"
                                                data-field="CompanyName" autocomplete="off" />
                                     </div>
 
                                     <div class="c-field">
-                                        <label class="c-label">Role / Job Title</label>
-                                        <input type="text"
+                                        <label class="c-label" for="step2-experiences-@(i)-Title">Job title</label>
+                                        <input id="step2-experiences-@(i)-Title" type="text"
                                                class="c-input"
                                                name="Step2.Experiences[@i].Title"
                                                value="@exp.Title"
@@ -549,8 +547,8 @@
 
                                 <div class="p-sg-grid-2" style="margin-top: 12px;">
                                     <div class="c-field">
-                                        <label class="c-label">Start Date</label>
-                                        <input type="date"
+                                        <label class="c-label" for="step2-experiences-@(i)-StartDate">Start date</label>
+                                        <input id="step2-experiences-@(i)-StartDate" type="date"
                                                class="c-input"
                                                name="Step2.Experiences[@i].StartDate"
                                                value="@(exp.StartDate?.ToString("yyyy-MM-dd"))"
@@ -558,8 +556,8 @@
                                     </div>
 
                                     <div class="c-field">
-                                        <label class="c-label">End Date</label>
-                                        <input type="date"
+                                        <label class="c-label" for="step2-experiences-@(i)-EndDate">End date (optional)</label>
+                                        <input id="step2-experiences-@(i)-EndDate" type="date"
                                                class="c-input"
                                                name="Step2.Experiences[@i].EndDate"
                                                value="@(exp.IsCurrent ? string.Empty : exp.EndDate?.ToString("yyyy-MM-dd"))"
@@ -579,12 +577,12 @@
                                 </label>
 
                                 <div class="c-field" style="margin-top: 12px;">
-                                    <label class="c-label">Highlights &amp; Responsibilities (optional)</label>
-                                    <textarea class="c-textarea"
+                                    <label class="c-label" for="step2-experiences-@(i)-Description">Highlights and responsibilities (optional)</label>
+                                    <textarea id="step2-experiences-@(i)-Description" class="c-textarea"
                                               rows="3"
                                               maxlength="1500"
                                               name="Step2.Experiences[@i].Description"
-                                              placeholder="Systems owned, target platforms, frame-budget optimizations, or team collaboration (up to 1500 characters)..."
+                                              placeholder="What did you work on?"
                                               data-field="Description">@exp.Description</textarea>
                                 </div>
                             </article>
@@ -598,22 +596,22 @@
                                 <strong style="font-size: 14px; display: block; margin-bottom: 12px;">Optional Work Experience Entry</strong>
                                 <div class="p-sg-grid-2">
                                     <div class="c-field">
-                                        <label class="c-label">Studio or Company Name</label>
-                                        <input type="text" class="c-input" name="Step2.Experiences[0].CompanyName" maxlength="160" />
+                                        <label class="c-label" for="step2-experiences-0-CompanyName">Company or studio</label>
+                                        <input id="step2-experiences-0-CompanyName" type="text" class="c-input" name="Step2.Experiences[0].CompanyName" maxlength="160" />
                                     </div>
                                     <div class="c-field">
-                                        <label class="c-label">Role / Job Title</label>
-                                        <input type="text" class="c-input" name="Step2.Experiences[0].Title" maxlength="160" />
+                                        <label class="c-label" for="step2-experiences-0-Title">Job title</label>
+                                        <input id="step2-experiences-0-Title" type="text" class="c-input" name="Step2.Experiences[0].Title" maxlength="160" />
                                     </div>
                                 </div>
                                 <div class="p-sg-grid-2" style="margin-top: 12px;">
                                     <div class="c-field">
-                                        <label class="c-label">Start Date</label>
-                                        <input type="date" class="c-input" name="Step2.Experiences[0].StartDate" />
+                                        <label class="c-label" for="step2-experiences-0-StartDate">Start date</label>
+                                        <input id="step2-experiences-0-StartDate" type="date" class="c-input" name="Step2.Experiences[0].StartDate" />
                                     </div>
                                     <div class="c-field">
-                                        <label class="c-label">End Date</label>
-                                        <input type="date" class="c-input" name="Step2.Experiences[0].EndDate" />
+                                        <label class="c-label" for="step2-experiences-0-EndDate">End date (optional)</label>
+                                        <input id="step2-experiences-0-EndDate" type="date" class="c-input" name="Step2.Experiences[0].EndDate" />
                                     </div>
                                 </div>
                                 <label class="c-check" style="margin-top: 10px;">
@@ -621,8 +619,8 @@
                                     <span>I currently work here</span>
                                 </label>
                                 <div class="c-field" style="margin-top: 12px;">
-                                    <label class="c-label">Highlights &amp; Responsibilities (optional)</label>
-                                    <textarea class="c-textarea" rows="3" maxlength="1500" name="Step2.Experiences[0].Description"></textarea>
+                                    <label class="c-label" for="step2-experiences-0-Description">Highlights and responsibilities (optional)</label>
+                                    <textarea id="step2-experiences-0-Description" class="c-textarea" rows="3" maxlength="1500" name="Step2.Experiences[0].Description"></textarea>
                                 </div>
                             </article>
                         </noscript>
@@ -632,71 +630,71 @@
                 <hr />
 
                 <!-- Education Repeating Cards -->
-                <div class="p-sg-stack"
+                <div class="p-sg-stack experience-section"
                      data-repeat-section
                      data-repeat-prefix="Step2.Education"
                      data-repeat-max="@CandidateProfileRules.MaxCandidateEducationEntries"
                      data-repeat-template="hgd-edu-card-template">
-                    <div class="c-card__header" style="padding: 0; border: 0; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <div class="experience-section-header">
                         <div>
-                            <h3 style="font-size: 18px; margin: 0 0 2px 0;">
+                            <h3>
                                 Education
                                 <span class="c-badge c-badge--neutral" data-repeat-count>@Model.Step2.Education.Count / @CandidateProfileRules.MaxCandidateEducationEntries</span>
                             </h3>
-                            <p class="c-hint" style="margin: 0;">Degrees, game-design/art diplomas, or university programs (+5% completeness; +20% total for freshers).</p>
+                            <p class="c-hint" style="margin: 0;">Add a degree, diploma or other relevant education. Each entry needs an institution and qualification.</p>
                         </div>
                         <button type="button"
                                 class="c-btn c-btn--secondary c-btn--sm"
                                 data-repeat-add
                                 disabled="@(Model.Step2.Education.Count >= CandidateProfileRules.MaxCandidateEducationEntries ? "disabled" : null)">
-                            + Add Education
+                            + Add education
                         </button>
                     </div>
 
                     <p class="c-hint" data-repeat-empty hidden="@(Model.Step2.Education.Count > 0 ? "hidden" : null)">
-                        No education entries added yet. Click <strong>+ Add Education</strong> to add your university, college, or game-dev institute.
+                        No education added yet.
                     </p>
 
                     <div class="p-sg-stack" data-repeat-items>
                         @for (var i = 0; i < Model.Step2.Education.Count; i++)
                         {
                             var edu = Model.Step2.Education[i];
-                            <article class="c-card" style="padding: 16px;" data-repeat-card>
+                            <article class="experience-entry" data-repeat-card>
                                 <input type="hidden" name="Step2.Education[@i].Id" value="@edu.Id" data-field="Id" />
 
-                                <div class="c-card__header" style="padding-bottom: 12px; margin-bottom: 12px; align-items: center;">
-                                    <strong style="font-size: 14px;">Education <span data-card-index>#@(i + 1)</span></strong>
+                                <div class="experience-entry-header">
+                                    <strong>Education <span data-card-index>#@(i + 1)</span></strong>
                                     <button type="button" class="c-btn c-btn--ghost c-btn--sm" data-repeat-remove>Remove</button>
                                 </div>
 
                                 <div class="p-sg-grid-2">
                                     <div class="c-field">
-                                        <label class="c-label">Institution / University</label>
-                                        <input type="text"
+                                        <label class="c-label" for="step2-education-@(i)-Institution">Institution</label>
+                                        <input id="step2-education-@(i)-Institution" type="text"
                                                class="c-input"
                                                name="Step2.Education[@i].Institution"
                                                value="@edu.Institution"
                                                maxlength="200"
-                                               placeholder="e.g. DSK Supinfogame / IIT Bombay / VIT"
+                                               placeholder="e.g. University or college"
                                                data-field="Institution" />
                                     </div>
 
                                     <div class="c-field">
-                                        <label class="c-label">Degree / Diploma</label>
-                                        <input type="text"
+                                        <label class="c-label" for="step2-education-@(i)-Degree">Degree or qualification</label>
+                                        <input id="step2-education-@(i)-Degree" type="text"
                                                class="c-input"
                                                name="Step2.Education[@i].Degree"
                                                value="@edu.Degree"
                                                maxlength="160"
-                                               placeholder="e.g. B.Tech, B.Des, BCA, PG Diploma"
+                                               placeholder="e.g. Bachelor’s degree in game design"
                                                data-field="Degree" />
                                     </div>
                                 </div>
 
                                 <div class="p-sg-grid-3" style="margin-top: 12px;">
                                     <div class="c-field">
-                                        <label class="c-label">Field of Study (optional)</label>
-                                        <input type="text"
+                                        <label class="c-label" for="step2-education-@(i)-Field">Field of study (optional)</label>
+                                        <input id="step2-education-@(i)-Field" type="text"
                                                class="c-input"
                                                name="Step2.Education[@i].Field"
                                                value="@edu.Field"
@@ -706,8 +704,8 @@
                                     </div>
 
                                     <div class="c-field">
-                                        <label class="c-label">Start Year (optional)</label>
-                                        <input type="number"
+                                        <label class="c-label" for="step2-education-@(i)-StartYear">Start year (optional)</label>
+                                        <input id="step2-education-@(i)-StartYear" type="number"
                                                class="c-input"
                                                name="Step2.Education[@i].StartYear"
                                                value="@edu.StartYear"
@@ -718,8 +716,8 @@
                                     </div>
 
                                     <div class="c-field">
-                                        <label class="c-label">Completion / Expected Year</label>
-                                        <input type="number"
+                                        <label class="c-label" for="step2-education-@(i)-EndYear">Completion or expected year (optional)</label>
+                                        <input id="step2-education-@(i)-EndYear" type="number"
                                                class="c-input"
                                                name="Step2.Education[@i].EndYear"
                                                value="@edu.EndYear"
@@ -740,26 +738,26 @@
                                 <strong style="font-size: 14px; display: block; margin-bottom: 12px;">Optional Education Entry</strong>
                                 <div class="p-sg-grid-2">
                                     <div class="c-field">
-                                        <label class="c-label">Institution / University</label>
-                                        <input type="text" class="c-input" name="Step2.Education[0].Institution" maxlength="200" />
+                                        <label class="c-label" for="step2-education-0-Institution">Institution</label>
+                                        <input id="step2-education-0-Institution" type="text" class="c-input" name="Step2.Education[0].Institution" maxlength="200" />
                                     </div>
                                     <div class="c-field">
-                                        <label class="c-label">Degree / Diploma</label>
-                                        <input type="text" class="c-input" name="Step2.Education[0].Degree" maxlength="160" />
+                                        <label class="c-label" for="step2-education-0-Degree">Degree or qualification</label>
+                                        <input id="step2-education-0-Degree" type="text" class="c-input" name="Step2.Education[0].Degree" maxlength="160" />
                                     </div>
                                 </div>
                                 <div class="p-sg-grid-3" style="margin-top: 12px;">
                                     <div class="c-field">
-                                        <label class="c-label">Field of Study (optional)</label>
-                                        <input type="text" class="c-input" name="Step2.Education[0].Field" maxlength="160" />
+                                        <label class="c-label" for="step2-education-0-Field">Field of study (optional)</label>
+                                        <input id="step2-education-0-Field" type="text" class="c-input" name="Step2.Education[0].Field" maxlength="160" />
                                     </div>
                                     <div class="c-field">
-                                        <label class="c-label">Start Year (optional)</label>
-                                        <input type="number" class="c-input" name="Step2.Education[0].StartYear" min="1950" max="2100" />
+                                        <label class="c-label" for="step2-education-0-StartYear">Start year (optional)</label>
+                                        <input id="step2-education-0-StartYear" type="number" class="c-input" name="Step2.Education[0].StartYear" min="1950" max="2100" />
                                     </div>
                                     <div class="c-field">
-                                        <label class="c-label">Completion / Expected Year</label>
-                                        <input type="number" class="c-input" name="Step2.Education[0].EndYear" min="1950" max="2100" />
+                                        <label class="c-label" for="step2-education-0-EndYear">Completion or expected year (optional)</label>
+                                        <input id="step2-education-0-EndYear" type="number" class="c-input" name="Step2.Education[0].EndYear" min="1950" max="2100" />
                                     </div>
                                 </div>
                             </article>
@@ -768,38 +766,38 @@
                 </div>
 
                 <div class="c-card__footer">
-                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="1" class="c-btn c-btn--ghost">&larr; Back to Basics</a>
+                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="1" class="c-btn c-btn--ghost">&larr; Back to basics</a>
                     <div class="c-btn-group">
                         <button type="submit" name="nextStep" value="5" class="c-btn c-btn--secondary">Save &amp; go to preferences</button>
-                        <button type="submit" name="nextStep" value="3" class="c-btn c-btn--primary c-btn--lg">Save &amp; Continue &rarr;</button>
+                        <button type="submit" name="nextStep" value="3" class="c-btn c-btn--primary c-btn--lg">Save &amp; continue &rarr;</button>
                     </div>
                 </div>
             </form>
 
             <template id="hgd-exp-card-template">
-                <article class="c-card" style="padding: 16px;" data-repeat-card>
+                <article class="experience-entry" data-repeat-card>
                     <input type="hidden" value="" data-field="Id" />
-                    <div class="c-card__header" style="padding-bottom: 12px; margin-bottom: 12px; align-items: center;">
-                        <strong style="font-size: 14px;">Role <span data-card-index>#1</span></strong>
+                    <div class="experience-entry-header">
+                        <strong>Experience <span data-card-index>#1</span></strong>
                         <button type="button" class="c-btn c-btn--ghost c-btn--sm" data-repeat-remove>Remove</button>
                     </div>
                     <div class="p-sg-grid-2">
                         <div class="c-field">
-                            <label class="c-label">Studio or Company Name</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Nodding Heads Games" data-field="CompanyName" autocomplete="off" />
+                            <label class="c-label">Company or studio</label>
+                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Studio name" data-field="CompanyName" autocomplete="off" />
                         </div>
                         <div class="c-field">
-                            <label class="c-label">Role / Job Title</label>
+                            <label class="c-label">Job title</label>
                             <input type="text" class="c-input" maxlength="160" placeholder="e.g. Gameplay Programmer" data-field="Title" autocomplete="off" />
                         </div>
                     </div>
                     <div class="p-sg-grid-2" style="margin-top: 12px;">
                         <div class="c-field">
-                            <label class="c-label">Start Date</label>
+                            <label class="c-label">Start date</label>
                             <input type="date" class="c-input" data-field="StartDate" />
                         </div>
                         <div class="c-field">
-                            <label class="c-label">End Date</label>
+                            <label class="c-label">End date (optional)</label>
                             <input type="date" class="c-input" data-field="EndDate" />
                         </div>
                     </div>
@@ -808,40 +806,40 @@
                         <span>I currently work here</span>
                     </label>
                     <div class="c-field" style="margin-top: 12px;">
-                        <label class="c-label">Highlights &amp; Responsibilities (optional)</label>
-                        <textarea class="c-textarea" rows="3" maxlength="1500" placeholder="Systems owned, target platforms, frame-budget optimizations, or team collaboration (up to 1500 characters)..." data-field="Description"></textarea>
+                        <label class="c-label">Highlights and responsibilities (optional)</label>
+                        <textarea class="c-textarea" rows="3" maxlength="1500" placeholder="What did you work on?" data-field="Description"></textarea>
                     </div>
                 </article>
             </template>
 
             <template id="hgd-edu-card-template">
-                <article class="c-card" style="padding: 16px;" data-repeat-card>
+                <article class="experience-entry" data-repeat-card>
                     <input type="hidden" value="" data-field="Id" />
-                    <div class="c-card__header" style="padding-bottom: 12px; margin-bottom: 12px; align-items: center;">
-                        <strong style="font-size: 14px;">Education <span data-card-index>#1</span></strong>
+                    <div class="experience-entry-header">
+                        <strong>Education <span data-card-index>#1</span></strong>
                         <button type="button" class="c-btn c-btn--ghost c-btn--sm" data-repeat-remove>Remove</button>
                     </div>
                     <div class="p-sg-grid-2">
                         <div class="c-field">
-                            <label class="c-label">Institution / University</label>
-                            <input type="text" class="c-input" maxlength="200" placeholder="e.g. DSK Supinfogame / IIT Bombay / VIT" data-field="Institution" />
+                            <label class="c-label">Institution</label>
+                            <input type="text" class="c-input" maxlength="200" placeholder="e.g. University or college" data-field="Institution" />
                         </div>
                         <div class="c-field">
-                            <label class="c-label">Degree / Diploma</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. B.Tech, B.Des, BCA, PG Diploma" data-field="Degree" />
+                            <label class="c-label">Degree or qualification</label>
+                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Bachelor’s degree in game design" data-field="Degree" />
                         </div>
                     </div>
                     <div class="p-sg-grid-3" style="margin-top: 12px;">
                         <div class="c-field">
-                            <label class="c-label">Field of Study (optional)</label>
+                            <label class="c-label">Field of study (optional)</label>
                             <input type="text" class="c-input" maxlength="160" placeholder="e.g. Computer Science / Game Design" data-field="Field" />
                         </div>
                         <div class="c-field">
-                            <label class="c-label">Start Year (optional)</label>
+                            <label class="c-label">Start year (optional)</label>
                             <input type="number" class="c-input" min="1950" max="2100" placeholder="2020" data-field="StartYear" />
                         </div>
                         <div class="c-field">
-                            <label class="c-label">Completion / Expected Year</label>
+                            <label class="c-label">Completion or expected year (optional)</label>
                             <input type="number" class="c-input" min="1950" max="2100" placeholder="2024" data-field="EndYear" />
                         </div>
                     </div>
