@@ -36,8 +36,10 @@
             <div>
                 <p class="candidate-onboarding-kicker">STEP @Model.ActiveStep OF 5</p>
                 <h1>Edit your developer profile</h1>
-                <p class="u-muted">Save each section before moving to another. A more complete profile helps studios understand your work.</p>
+                <p class="u-muted">@(Model.ActiveStep == 2 ? "Save this section before moving on." : "Save each section before moving to another. A more complete profile helps studios understand your work.")</p>
             </div>
+            @if (Model.ActiveStep != 2)
+            {
             <div class="c-card" style="min-width: 260px; padding: 14px 16px;">
                 <div class="c-match @matchVariant" style="width: 100%;">
                     <div class="c-match__top">
@@ -49,6 +51,7 @@
                     </div>
                 </div>
             </div>
+            }
         </div>
 
         @if (TempData["StatusMessage"] is string statusMessage && !string.IsNullOrWhiteSpace(statusMessage))
@@ -414,15 +417,10 @@
     }
     else if (Model.ActiveStep == 2)
     {
-        var isFresherSelected = Model.Step2.YearsExperience < 1.0m || Model.Step2.Seniority == SeniorityLevel.Fresher;
-
         <section class="c-card experience-editor" aria-labelledby="step2-heading">
             <div class="c-card__header" style="align-items: flex-start; gap: 12px; flex-wrap: wrap;">
                 <div>
                     <h2 id="step2-heading" style="font-size: 22px; margin-bottom: 4px;">Experience &amp; education</h2>
-                    <p class="c-hint">
-                        Tell studios about your background. Add the experience and education you want to share.
-                    </p>
                 </div>
                 <span class="c-badge c-badge--accent" data-seniority-hint>
                     Suggested: @suggestedSeniority.ToString().ToLowerInvariant()
@@ -473,15 +471,6 @@
                     </div>
                 </div>
 
-                <div class="c-alert c-alert--info" role="note" data-fresher-banner hidden="@(!isFresherSelected ? "hidden" : null)">
-                    <div class="c-alert__content">
-                        <span class="c-alert__title">Just starting out?</span>
-                        <p>You can leave work experience empty. Add education if you’d like to share it.</p>
-                    </div>
-                </div>
-
-                <hr />
-
                 <!-- Work Experience Repeating Cards -->
                 <div class="p-sg-stack experience-section"
                      data-repeat-section
@@ -494,7 +483,7 @@
                                 Work experience
                                 <span class="c-badge c-badge--neutral" data-repeat-count>@Model.Step2.Experiences.Count / @CandidateProfileRules.MaxCandidateExperiences</span>
                             </h3>
-                            <p class="c-hint" style="margin: 0;">Include studio roles, freelance work or internships. Each entry needs a company, job title and start date.</p>
+                            <p class="c-hint" style="margin: 0;">Include game development roles, freelance work or internships. Company, title and start date are required.</p>
                         </div>
                         <button type="button"
                                 class="c-btn c-btn--secondary c-btn--sm"
@@ -508,7 +497,7 @@
                         No work experience added yet.
                     </p>
 
-                    <p class="c-hint experience-source-note">Type at least 4 characters for company suggestions from public studios and Wikidata@if (string.Equals(AppConfiguration["Igdb:Enabled"], "true", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(AppConfiguration["Igdb:ClientId"]) && !string.IsNullOrWhiteSpace(AppConfiguration["Igdb:ClientSecret"])) {<text> and <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer">IGDB</a></text>}. Search text is sent to these external sources. You can enter any company or role; suggestions do not verify employment.</p>
+                    <p class="c-hint experience-source-note">Type 4 characters for company suggestions. Company searches are sent to Wikidata@if (string.Equals(AppConfiguration["Igdb:Enabled"], "true", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(AppConfiguration["Igdb:ClientId"]) && !string.IsNullOrWhiteSpace(AppConfiguration["Igdb:ClientSecret"])) {<text> and <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer">IGDB</a></text>}. You can enter any company or role; suggestions don’t verify employment.</p>
                     <div class="p-sg-stack" data-repeat-items data-company-suggestions-url="@Url.Action("Companies", "ExperienceSuggestions")">
                         @for (var i = 0; i < Model.Step2.Experiences.Count; i++)
                         {
@@ -627,8 +616,6 @@
                     }
                 </div>
 
-                <hr />
-
                 <!-- Education Repeating Cards -->
                 <div class="p-sg-stack experience-section"
                      data-repeat-section
@@ -641,7 +628,7 @@
                                 Education
                                 <span class="c-badge c-badge--neutral" data-repeat-count>@Model.Step2.Education.Count / @CandidateProfileRules.MaxCandidateEducationEntries</span>
                             </h3>
-                            <p class="c-hint" style="margin: 0;">Add a degree, diploma or other relevant education. Each entry needs an institution and qualification.</p>
+                            <p class="c-hint" style="margin: 0;">Institution and qualification are required for each entry.</p>
                         </div>
                         <button type="button"
                                 class="c-btn c-btn--secondary c-btn--sm"

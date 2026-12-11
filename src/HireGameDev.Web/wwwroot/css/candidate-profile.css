@@ -94,3 +94,4 @@
 .experience-entry .c-field { min-width:0; }
 .experience-editor [data-repeat-empty][hidden], .experience-editor [data-fresher-banner][hidden] { display:none; }
 @media(max-width:600px) { .experience-entry { padding:14px; } .experience-section-header > .c-btn { width:100%; } }
+.experience-editor .experience-section { padding-top:20px; border-top:1px solid var(--border); }
