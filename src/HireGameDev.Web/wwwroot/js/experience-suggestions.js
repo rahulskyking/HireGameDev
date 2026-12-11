@@ -72,7 +72,7 @@
       show(input, state, roles.filter(role => role.toLowerCase().includes(query.toLowerCase())).slice(0, 10));
       return;
     }
-    if (!token || query.length > 80) return;
+    if (!token || query.length < 4 || query.length > 80) return;
     state.timer = setTimeout(async () => {
       state.controller = new AbortController();
       const body = new URLSearchParams({ query, __RequestVerificationToken: token });
@@ -82,7 +82,7 @@
         const values = await response.json();
         if (version === state.version && Array.isArray(values)) show(input, state, values.filter(v => typeof v === 'string'));
       } catch (_) { /* Manual entry remains available. */ }
-    }, 400);
+    }, 600);
   });
   host.addEventListener('keydown', event => {
     const input = event.target;

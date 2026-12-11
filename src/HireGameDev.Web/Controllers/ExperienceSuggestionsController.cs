@@ -19,7 +19,7 @@ public sealed class ExperienceSuggestionsController(AppDbContext db, CompanySugg
     public async Task<IActionResult> Companies([FromForm] string? query, CancellationToken cancellationToken)
     {
         query = query?.Trim();
-        if (query is null || query.Length < 2 || query.Length > 80) return Json(Array.Empty<string>());
+        if (query is null || query.Length < 4 || query.Length > 80) return Json(Array.Empty<string>());
         var normalized = query.ToLowerInvariant();
         var local = await db.StudioProfiles.AsNoTracking()
             .Where(s => s.VerificationStatus == StudioVerificationStatus.Verified && s.DeletedAt == null && s.SuspendedAt == null && s.Name.ToLower().Contains(normalized))
