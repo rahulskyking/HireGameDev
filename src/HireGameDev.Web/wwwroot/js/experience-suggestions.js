@@ -51,12 +51,14 @@
     state.version++;
     state.controller?.abort();
     close(input, state);
+    state.list.replaceChildren();
     input.dispatchEvent(new Event('input', { bubbles: true }));
     // The synthetic input updates form state but should not immediately reopen suggestions.
     clearTimeout(state.timer);
     state.version++;
     state.controller?.abort();
     close(input, state);
+    state.list.replaceChildren();
   }
   host.addEventListener('input', event => {
     const input = event.target;
@@ -67,6 +69,7 @@
     const version = ++state.version;
     const query = input.value.trim();
     close(input, state);
+    state.list.replaceChildren();
     if (query.length < 2) return;
     if (input.dataset.field === 'Title') {
       show(input, state, roles.filter(role => role.toLowerCase().includes(query.toLowerCase())).slice(0, 10));
@@ -97,7 +100,7 @@
       items[state.active].scrollIntoView({ block: 'nearest' });
     } else if (event.key === 'Enter' && state.active >= 0) {
       event.preventDefault(); choose(input, state, items[state.active]);
-    } else if (event.key === 'Escape') { event.preventDefault(); close(input, state); }
+    } else if (event.key === 'Escape') { event.preventDefault(); close(input, state); state.list.replaceChildren(); }
   });
   host.addEventListener('pointerdown', event => {
     const item = event.target.closest('[role="option"]');
@@ -106,8 +109,17 @@
     if (!input) return;
     event.preventDefault(); choose(input, states.get(input), item); input.focus();
   });
+  // Losing focus (including when opening developer tools) should not cancel an
+  // in-flight request. Keep the results for when the user returns to the field.
   host.addEventListener('focusout', event => {
     const state = states.get(event.target);
-    if (state) { state.version++; state.controller?.abort(); clearTimeout(state.timer); close(event.target, state); }
+    if (state) close(event.target, state);
+  });
+  host.addEventListener('focusin', event => {
+    const state = states.get(event.target);
+    if (state && state.list.children.length) {
+      state.list.hidden = false;
+      event.target.setAttribute('aria-expanded', 'true');
+    }
   });
 })();

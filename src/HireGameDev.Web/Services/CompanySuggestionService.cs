@@ -4,7 +4,7 @@ using Microsoft.Extensions.Caching.Memory;
 namespace HireGameDev.Web.Services;
 
 // Best-effort suggestions, never a source of employment verification.
-public sealed class CompanySuggestionService(IHttpClientFactory clients)
+public sealed class CompanySuggestionService(IHttpClientFactory clients, ILogger<CompanySuggestionService> logger)
 {
     private readonly MemoryCache _cache = new(new MemoryCacheOptions { SizeLimit = 300 });
     private readonly SemaphoreSlim _requests = new(2, 2);
@@ -19,7 +19,11 @@ public sealed class CompanySuggestionService(IHttpClientFactory clients)
             if (_cache.TryGetValue(key, out cached) && cached is not null) return cached;
             var url = "https://www.wikidata.org/w/api.php?action=wbsearchentities&type=item&language=en&format=json&limit=20&search=" + Uri.EscapeDataString(query);
             using var response = await clients.CreateClient("wikidata").GetAsync(url, cancellationToken);
-            if (!response.IsSuccessStatusCode) return [];
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogWarning("Wikidata company search returned HTTP {StatusCode}", (int)response.StatusCode);
+                return [];
+            }
             using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
             using var json = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
             if (!json.RootElement.TryGetProperty("search", out var search) || search.ValueKind != JsonValueKind.Array) return [];
@@ -39,9 +43,13 @@ public sealed class CompanySuggestionService(IHttpClientFactory clients)
             _cache.Set(key, value, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1), Size = 1 });
             return value;
         }
-        catch (HttpRequestException) { return []; }
-        catch (JsonException) { return []; }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return []; }
+        catch (HttpRequestException ex) { logger.LogWarning(ex, "Wikidata company search connection failed"); return []; }
+        catch (JsonException ex) { logger.LogWarning(ex, "Wikidata company search returned invalid JSON"); return []; }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning("Wikidata company search timed out");
+            return [];
+        }
         finally { _requests.Release(); }
     }
 }
