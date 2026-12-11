@@ -33,11 +33,18 @@ public sealed class CompanySuggestionService(IHttpClientFactory clients, ILogger
                 if (!item.TryGetProperty("label", out var label) || !item.TryGetProperty("description", out var description)) continue;
                 var name = label.GetString();
                 var text = description.GetString() ?? "";
-                // Search is general-purpose; descriptions are a conservative heuristic, not a guarantee.
-                if (string.IsNullOrWhiteSpace(name) || name.Length > 160 ||
-                    !(text.Contains("video game", StringComparison.OrdinalIgnoreCase) || text.Contains("game development", StringComparison.OrdinalIgnoreCase)) ||
-                    !(text.Contains("company", StringComparison.OrdinalIgnoreCase) || text.Contains("developer", StringComparison.OrdinalIgnoreCase) || text.Contains("publisher", StringComparison.OrdinalIgnoreCase) || text.Contains("studio", StringComparison.OrdinalIgnoreCase))) continue;
-                results.Add(name);
+                if (string.IsNullOrWhiteSpace(name) || name.Length > 160) continue;
+                var gameCompany =
+                    (text.Contains("video game", StringComparison.OrdinalIgnoreCase) || text.Contains("game development", StringComparison.OrdinalIgnoreCase)) &&
+                    (text.Contains("company", StringComparison.OrdinalIgnoreCase) || text.Contains("developer", StringComparison.OrdinalIgnoreCase) || text.Contains("publisher", StringComparison.OrdinalIgnoreCase) || text.Contains("studio", StringComparison.OrdinalIgnoreCase));
+                // Wikidata descriptions can be stale or describe a company's website rather than its business.
+                // Only accept such a result when the full name is an exact match and looks like an organization.
+                // These are suggestions, not verified company records or proof of employment.
+                var exactOrganizationWebsite = string.Equals(name.Trim(), query.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                    text.Contains("website", StringComparison.OrdinalIgnoreCase) &&
+                    new[] { " technologies", " technology", " games", " studio", " studios", " software", " limited", " ltd" }
+                        .Any(suffix => name.TrimEnd().EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+                if (gameCompany || exactOrganizationWebsite) results.Add(name);
             }
             var value = results.Distinct(StringComparer.OrdinalIgnoreCase).Take(10).ToArray();
             _cache.Set(key, value, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1), Size = 1 });

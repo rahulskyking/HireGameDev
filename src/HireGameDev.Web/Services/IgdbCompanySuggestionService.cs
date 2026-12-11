@@ -20,7 +20,16 @@ public sealed class IgdbCompanySuggestionService(IHttpClientFactory clients, ICo
     {
         var id = configuration["Igdb:ClientId"];
         var secret = configuration["Igdb:ClientSecret"];
-        if (!configuration.GetValue<bool>("Igdb:Enabled") || string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(secret)) return [];
+        if (!configuration.GetValue<bool>("Igdb:Enabled"))
+        {
+            logger.LogDebug("IGDB company suggestions are disabled");
+            return [];
+        }
+        if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(secret))
+        {
+            logger.LogWarning("IGDB company suggestions are enabled but credentials are not configured");
+            return [];
+        }
         var key = query.ToLowerInvariant();
         if (_cache.TryGetValue(key, out string[]? cached) && cached is not null) return cached;
         // Bound the queue and rate per instance. Results remain optional under load.
@@ -65,7 +74,10 @@ public sealed class IgdbCompanySuggestionService(IHttpClientFactory clients, ICo
             foreach (var item in json.RootElement.EnumerateArray())
                 if (item.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String && name.GetString() is { Length: > 0 and <= 160 } value && !string.IsNullOrWhiteSpace(value)) names.Add(value);
             var result = names.Distinct(StringComparer.OrdinalIgnoreCase).Take(15).ToArray();
-            _cache.Set(key, result, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30), Size = 1 });
+            // Avoid holding an empty upstream result for half an hour while the catalogue changes.
+            if (result.Length > 0)
+                _cache.Set(key, result, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30), Size = 1 });
+            else logger.LogDebug("IGDB company search returned no matches");
             return result;
         }
         catch (HttpRequestException ex) { logger.LogWarning(ex, "IGDB company search connection failed"); return []; }
