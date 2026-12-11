@@ -1,3 +1,4 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration AppConfiguration
 @model CandidateOnboardingWizardViewModel
 @{
     ViewData["Title"] = $"Edit profile · Step {Model.ActiveStep} of 5";
@@ -509,7 +510,7 @@
                         No work experience entries added yet. Click <strong>+ Add Work Experience</strong> to add a studio, internship, or software role.
                     </p>
 
-                    <p class="c-hint">Type at least 4 characters for company suggestions from public studios and Wikidata. Search text is sent to Wikidata. You can enter any company or role; suggestions do not verify employment.</p>
+                    <p class="c-hint">Type at least 4 characters for company suggestions from public studios and Wikidata@if (string.Equals(AppConfiguration["Igdb:Enabled"], "true", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(AppConfiguration["Igdb:ClientId"]) && !string.IsNullOrWhiteSpace(AppConfiguration["Igdb:ClientSecret"])) {<text> and <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer">IGDB</a></text>}. Search text is sent to these external sources. You can enter any company or role; suggestions do not verify employment.</p>
                     <div class="p-sg-stack" data-repeat-items data-company-suggestions-url="@Url.Action("Companies", "ExperienceSuggestions")">
                         @for (var i = 0; i < Model.Step2.Experiences.Count; i++)
                         {

@@ -34,7 +34,9 @@ try
         client.Timeout = TimeSpan.FromSeconds(12);
         client.DefaultRequestHeaders.UserAgent.ParseAdd("HireGameDev/1.0 (https://hiregamedev.com/)");
     });
+    builder.Services.AddHttpClient("igdb", client => client.Timeout = TimeSpan.FromSeconds(12));
     builder.Services.AddSingleton<CompanySuggestionService>();
+    builder.Services.AddSingleton<IgdbCompanySuggestionService>();
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
     builder.Services.AddHireGameDevPortalsAndCookieSecurity(builder.Configuration, builder.Environment);
