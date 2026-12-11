@@ -36,6 +36,24 @@ public sealed class CompanySuggestionServiceTests
         Assert.Equal(new[] { "Ubisoft" }, await service.SearchAsync("Ubis", CancellationToken.None));
     }
 
+    [Fact]
+    public async Task MissingDescription_GameIndustryBusiness_IsSuggestedFromClaims()
+    {
+        var search = """{"search":[{"id":"Q16251010","label":"GameEon"}]}""";
+        var claims = """{"entities":{"Q16251010":{"claims":{"P31":[{"mainsnak":{"datavalue":{"value":{"id":"Q4830453"}}}}],"P452":[{"mainsnak":{"datavalue":{"value":{"id":"Q941594"}}}}]}}}}""";
+        var service = new CompanySuggestionService(new FakeFactory(new HttpClient(new FakeHandler(search, claims))), NullLogger<CompanySuggestionService>.Instance);
+        Assert.Equal(new[] { "GameEon" }, await service.SearchAsync("GameE", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task MissingDescription_WithoutGameIndustry_IsNotSuggested()
+    {
+        var search = """{"search":[{"id":"Q16251010","label":"GameEon"}]}""";
+        var claims = """{"entities":{"Q16251010":{"claims":{"P31":[{"mainsnak":{"datavalue":{"value":{"id":"Q4830453"}}}}]}}}}""";
+        var service = new CompanySuggestionService(new FakeFactory(new HttpClient(new FakeHandler(search, claims))), NullLogger<CompanySuggestionService>.Instance);
+        Assert.Empty(await service.SearchAsync("GameEon", CancellationToken.None));
+    }
+
     private static CompanySuggestionService CreateService(string json) =>
         new(new FakeFactory(new HttpClient(new FakeHandler(json))), NullLogger<CompanySuggestionService>.Instance);
 
@@ -44,9 +62,9 @@ public sealed class CompanySuggestionServiceTests
         public HttpClient CreateClient(string name) => client;
     }
 
-    private sealed class FakeHandler(string json) : HttpMessageHandler
+    private sealed class FakeHandler(string json, string? claims = null) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") });
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(request.RequestUri!.Query.Contains("wbgetentities") && claims is not null ? claims : json, Encoding.UTF8, "application/json") });
     }
 }
