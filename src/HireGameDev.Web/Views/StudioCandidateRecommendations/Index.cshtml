@@ -5,12 +5,12 @@
     <link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/candidate-discovery.css" asp-append-version="true" />
 }
-<div class="jb candidate-discovery">
+<div class="jb candidate-discovery candidate-suggestions">
     <div class="candidate-discovery-nav">
         <a asp-controller="StudioJobs" asp-action="Manage" asp-route-id="@Model.JobId" asp-route-studioId="@Model.StudioId">← Back to job</a>
         <a asp-controller="StudioApplications" asp-action="Index" asp-route-jobId="@Model.JobId" asp-route-studioId="@Model.StudioId">View applicants →</a>
     </div>
-    <header class="jb-hero"><div><span class="jb-eyebrow">SUGGESTED CANDIDATES</span><h1>People for this role.</h1><p>Discoverable profiles for @Model.JobTitle. These candidates have not necessarily applied.</p></div></header>
+    <header class="jb-hero"><div><span class="jb-eyebrow">SUGGESTED CANDIDATES</span><h1>People for this role</h1><p>Discoverable profiles for @Model.JobTitle. These candidates have not necessarily applied.</p></div></header>
     <div class="jb-layout"><section class="jb-stack" aria-labelledby="suggestions-heading">
         <div class="jb-results-head"><h2 id="suggestions-heading">Suggested profiles (@Model.Items.Count)</h2><a asp-controller="StudioCandidates" asp-action="Index" asp-route-studioId="@Model.StudioId">Browse candidates →</a></div>
         <p class="jb-muted">A limited selection from up to 50 discoverable profiles with a matching listed skill. Only scores of at least @Model.Policy.MinimumScore% with at least @Model.Policy.MinimumCoverage% of criteria assessed are shown. This is not a complete list or a hiring decision. Profiles are current, not application snapshots.</p>
@@ -21,12 +21,18 @@
         @foreach (var candidate in Model.Items)
         {
             var reasons = candidate.Fit.Criteria.Where(x => x.Fraction == 1m).Take(3).ToArray();
-            <article class="jb-job candidate-discovery-card">
-                <div class="jb-job-top"><div class="jb-studio"><span class="jb-monogram" aria-hidden="true">@(string.IsNullOrWhiteSpace(candidate.Name) ? "C" : candidate.Name.Trim().Substring(0, 1).ToUpperInvariant())</span><div><span class="jb-muted">Suggested profile</span><span class="jb-verified">Live profile</span></div></div></div>
-                <div><h2><a asp-action="Detail" asp-route-jobId="@Model.JobId" asp-route-studioId="@Model.StudioId" asp-route-candidateId="@candidate.CandidateId">@candidate.Name</a></h2><p class="jb-job-preview">@candidate.Headline</p></div>
-                <partial name="_JobCardMatch" model="candidate.Fit" />
-                @if (reasons.Length > 0) { <div class="jb-reasons"><strong>Matching criteria</strong><ul>@foreach (var criterion in reasons) { <li>@criterion.Label: @criterion.Explanation</li> }</ul></div> }
-                <footer><span class="jb-muted">Not necessarily an applicant</span><a asp-action="Detail" asp-route-jobId="@Model.JobId" asp-route-studioId="@Model.StudioId" asp-route-candidateId="@candidate.CandidateId" aria-label="View profile match for @candidate.Name">View profile match →</a></footer>
+            <article class="candidate-suggestion">
+                <span class="candidate-result-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(candidate.Name) ? "C" : candidate.Name.Trim().Substring(0, 1).ToUpperInvariant())</span>
+                <div class="candidate-suggestion-body">
+                    <h3><a asp-action="Detail" asp-route-jobId="@Model.JobId" asp-route-studioId="@Model.StudioId" asp-route-candidateId="@candidate.CandidateId">@candidate.Name</a></h3>
+                    @if (!string.IsNullOrWhiteSpace(candidate.Headline)) { <p class="candidate-result-headline">@candidate.Headline</p> }
+                    @if (reasons.Length > 0) { <details class="candidate-suggestion-reasons"><summary>Matching criteria</summary><ul>@foreach (var criterion in reasons) { <li>@criterion.Label: @criterion.Explanation</li> }</ul></details> }
+                </div>
+                <div class="candidate-suggestion-match">
+                    @if (candidate.Fit.Percentage is int percentage) { <strong>@percentage% match</strong><span>@candidate.Fit.Coverage% of applicable criteria assessed</span>@if (candidate.Fit.Coverage < 70) { <span>Limited data</span> } }
+                    else { <strong>Match unavailable</strong><span>Not enough comparable information</span> }
+                    <a asp-action="Detail" asp-route-jobId="@Model.JobId" asp-route-studioId="@Model.StudioId" asp-route-candidateId="@candidate.CandidateId" aria-label="View profile match for @candidate.Name">View profile match →</a>
+                </div>
             </article>
         }
         <p class="jb-muted">Contact details and messaging are not available here. Application access remains separate.</p>
