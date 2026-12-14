@@ -170,3 +170,4 @@
 .job-editor-sections a:hover { border-color:var(--border-strong); text-decoration:underline; }
 .job-editor-page .jw-footer { gap:12px; }
 @media(max-width:520px) { .job-editor-page .jw-footer .jw-actions { width:100%; } .job-editor-page .jw-footer .jw-actions .c-btn { flex:1 1 auto; } }
+.job-editor-page #job-country-field[hidden] { display:none; }

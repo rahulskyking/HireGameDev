@@ -1,5 +1,10 @@
 @model HireGameDev.Web.Models.Jobs.JobEditorModel
-@{ ViewData["Title"] = Model.JobId.HasValue ? "Edit job" : "Create a job"; }
+@{
+    ViewData["Title"] = Model.JobId.HasValue ? "Edit job" : "Create a job";
+    var selectedCountry = Model.Cities.FirstOrDefault(city => city.Id == Model.Content.CityId)?.CountryCode;
+    string CountryName(string code) { try { return new System.Globalization.RegionInfo(code).EnglishName; } catch (ArgumentException) { return code; } }
+    var countryCodes = Model.Cities.Select(city => city.CountryCode).Where(code => !string.IsNullOrWhiteSpace(code)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(CountryName).ToArray();
+}
 @section Styles { <link rel="stylesheet" href="~/css/studio-jobs.css" asp-append-version="true" /> }
 <div class="jw job-editor-page">
 <a asp-action="Index" asp-route-studioId="@Model.StudioId" class="jw-help">← All jobs</a>
@@ -21,9 +26,10 @@
 </div></section>
 <section class="jw-panel" id="job-location"><div class="jw-panel-head"><h2><span class="jw-step">02</span>Location &amp; flexibility</h2><p>Set expectations before the first conversation.</p></div><div class="jw-fields">
 <div class="jw-field"><label asp-for="Content.WorkMode">Work arrangement</label><select class="c-select" asp-for="Content.WorkMode" asp-items="Html.GetEnumSelectList<JobWorkMode>()" data-remote-value="@((int)JobWorkMode.Remote)"><option value="">Select an option</option></select></div>
+<div class="jw-field" id="job-country-field" hidden><label for="job-country">Office country</label><select class="c-select" id="job-country"><option value="">All countries</option>@foreach (var code in countryCodes) { <option value="@code" selected="@(string.Equals(selectedCountry, code, StringComparison.OrdinalIgnoreCase))">@CountryName(code)</option> }</select><small>Choose a country to narrow the city list.</small></div>
 <div class="jw-field"><label asp-for="Content.CityId">Office city</label><select class="c-select" asp-for="Content.CityId"><option value="">Select a city</option>
-@foreach (var city in Model.Cities) { <option value="@city.Id">@city.Name, @city.StateCode</option> }
-</select><small>Required for onsite / hybrid. Leave blank for Remote.</small></div>
+@foreach (var city in Model.Cities) { <option value="@city.Id" data-country="@city.CountryCode" data-search-keywords="@(city.State + " " + string.Join(' ', city.Aliases))">@city.Name, @city.StateCode, @CountryName(city.CountryCode)</option> }
+</select><small>Required for onsite / hybrid. Leave blank for remote.</small></div>
 <label class="jw-check"><input asp-for="Content.RelocationAssistance" /> Relocation assistance available</label>
 </div></section>
 <section class="jw-panel" id="job-compensation"><div class="jw-panel-head"><h2><span class="jw-step">03</span>Compensation &amp; hiring</h2><p>Transparent pay is required to publish. Keep the range focused on this role.</p></div><div class="jw-fields">

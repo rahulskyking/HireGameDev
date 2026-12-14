@@ -382,5 +382,6 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     @if (isAuthenticated && (hasCandidateRole || hasStudioRole)) { <script src="~/js/notification-count.js" asp-append-version="true" defer></script> }
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/searchable-selects.js" asp-append-version="true" defer></script>
 </body>
 </html>

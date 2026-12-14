@@ -1781,3 +1781,6 @@
   background-image: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 65%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.26), var(--shadow-sm);
 }
+
+/* Progressive search for long native dropdowns. */
+.native-select-search { width:100%; min-width:0; margin-bottom:6px; }

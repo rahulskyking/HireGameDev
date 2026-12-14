@@ -13,12 +13,36 @@
     const mode = document.getElementById('Content_WorkMode');
     const city = document.getElementById('Content_CityId');
     if (mode && city) {
+        const country = document.getElementById('job-country');
+        const countryField = document.getElementById('job-country-field');
+        const filterCities = () => {
+            for (const option of city.options) {
+                option.hidden = !!option.value && !!country?.value && option.dataset.country !== country.value;
+            }
+            city.dispatchEvent(new Event('searchable-options-change'));
+        };
+        if (country && countryField) {
+            countryField.hidden = false;
+            country.addEventListener('change', () => {
+                const selected = city.selectedOptions[0];
+                if (selected?.value && country.value && selected.dataset.country !== country.value) {
+                    city.value = '';
+                    city.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                filterCities();
+            });
+        }
         const syncCity = () => {
             const remote = mode.value === mode.dataset.remoteValue;
-            if (remote) city.value = '';
+            if (remote && city.value) {
+                city.value = '';
+                city.dispatchEvent(new Event('change', { bubbles: true }));
+            }
             city.disabled = remote;
+            if (country) country.disabled = remote;
         };
         mode.addEventListener('change', syncCity);
+        filterCities();
         syncCity();
     }
 })();
