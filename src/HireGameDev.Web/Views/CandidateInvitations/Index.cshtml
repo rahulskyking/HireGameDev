@@ -1,0 +1,22 @@
+@using HireGameDev.Application.Abstractions.Discovery
+@using HireGameDev.Domain.Rules
+@model IReadOnlyList<CandidateInvitationItem>
+@{ ViewData["Title"] = "Job invitations"; }
+@section Styles { <meta name="robots" content="noindex, nofollow" /><link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" /> }
+<div class="jb">
+    <partial name="_CandidateJobsNav" />
+    <header class="jb-hero"><div><span class="jb-eyebrow">YOUR JOBS</span><h1>Job invitations.</h1><p>Studios have invited you to consider these roles. You decide whether to apply.</p></div></header>
+    @if (TempData["InvitationMessage"] is string message) { <div class="c-alert c-alert--info" role="status">@message</div> }
+    <section class="jb-stack" aria-labelledby="invitations-heading"><div class="jb-results-head"><h2 id="invitations-heading">Invitations</h2></div>
+        <p class="jb-muted">Expressing interest doesn’t apply for the job or share your contact details. Blocked studios aren’t shown.</p>
+        @if (Model.Count == 0) { <section class="jb-panel jb-empty"><h2>No invitations yet.</h2><p>Invitations from studios will appear here.</p></section> }
+        @foreach (var item in Model)
+        {
+            <article class="jb-job"><div class="jb-studio"><span class="jb-monogram" aria-hidden="true">@(string.IsNullOrWhiteSpace(item.StudioName) ? "S" : item.StudioName.Trim().Substring(0, 1).ToUpperInvariant())</span><div><strong>@item.StudioName</strong><span class="jb-verified">@item.Status · @item.SentAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</span></div></div><h2>@item.JobTitle</h2>
+                @if (item.JobAvailable) { <a asp-controller="PublicJobs" asp-action="Detail" asp-route-slug="@item.JobSlug">View job and apply →</a> } else { <p class="jb-muted">This job is no longer accepting applications.</p> }
+                @if (item.Status == CandidateInvitationStatus.Pending) { <footer><form asp-action="Respond" asp-route-id="@item.Id" method="post"><input type="hidden" name="response" value="Declined" /><button type="submit" class="c-btn c-btn--secondary">Decline</button></form>@if (item.JobAvailable) { <form asp-action="Respond" asp-route-id="@item.Id" method="post"><input type="hidden" name="response" value="Interested" /><button type="submit" class="c-btn c-btn--primary">I’m interested</button></form> }</footer> }
+            </article>
+        }
+        @if (Model.Count == 200) { <p class="jb-muted">Showing your 200 most recent invitations.</p> }
+    </section>
+</div>

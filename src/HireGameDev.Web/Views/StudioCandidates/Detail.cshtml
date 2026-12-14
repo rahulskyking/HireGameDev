@@ -16,6 +16,7 @@
                 <button type="submit" class="c-btn c-btn--secondary">Save candidate</button>
             </form>
         }
+        @if (Model.CanManageSaved) { <a class="c-btn c-btn--primary" asp-controller="StudioInvitations" asp-action="Index" asp-route-studioId="@Model.StudioId" asp-route-candidateId="@candidate.Id">Invite to apply</a> }
         <span class="studio-candidate-status">@(candidate.Availability == CandidateAvailability.ActivelyLooking ? "Actively looking" : "Open to offers")</span>
         <div class="studio-candidate-facts"><span>@candidate.Category</span><span>@candidate.Seniority</span><span>@candidate.YearsExperience.ToString("0.#") years of experience</span>@if (!string.IsNullOrWhiteSpace(candidate.City)) { <span>@candidate.City</span> }</div>
     </header>

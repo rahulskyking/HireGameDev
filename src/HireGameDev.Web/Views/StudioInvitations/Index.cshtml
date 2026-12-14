@@ -1,0 +1,13 @@
+@model HireGameDev.Web.Controllers.StudioInvitationsPage
+@{ ViewData["Title"] = "Invite candidate"; }
+@section Styles { <meta name="robots" content="noindex, nofollow" /><link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" /> }
+<div class="jb">
+    <a asp-controller="StudioCandidates" asp-action="Detail" asp-route-candidateId="@Model.Candidate.Id" asp-route-studioId="@Model.StudioId">← Back to candidate</a>
+    <header class="jb-hero"><div><span class="jb-eyebrow">INVITATION</span><h1>Invite @Model.Candidate.Name.</h1><p>Choose an open job. The candidate can review it and decide whether to apply.</p></div></header>
+    @if (TempData["InvitationMessage"] is string message) { <div class="c-alert c-alert--info" role="status">@message</div> }
+    <section class="jb-panel"><h2>Invite to a job</h2><p class="jb-muted">An invitation is not an application and doesn’t reveal contact details. You can invite a candidate once per job. A studio may send up to 20 invitations in 24 hours as an abuse safeguard.</p>
+        @if (Model.Jobs.Count == 0) { <p>No eligible open jobs are available for this candidate.</p><a asp-controller="StudioJobs" asp-action="Index" asp-route-studioId="@Model.StudioId">View jobs →</a> }
+        else { <form asp-action="Send" asp-route-candidateId="@Model.Candidate.Id" method="post" class="jb-field"><input type="hidden" name="studioId" value="@Model.StudioId" /><label for="jobId">Open job</label><select id="jobId" name="jobId" class="c-select" required><option value="">Choose a job</option>@foreach (var job in Model.Jobs) { <option value="@job.Id">@job.Title</option> }</select><button class="c-btn c-btn--primary" type="submit">Send invitation</button></form> }
+    </section>
+    <section class="jb-panel"><h2>Previous invitations</h2>@if (Model.History.Count == 0) { <p class="jb-muted">No invitations sent to this candidate yet.</p> } else { <ul>@foreach (var item in Model.History) { <li>@item.JobTitle · @item.Status · @item.SentAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</li> }</ul> }</section>
+</div>
