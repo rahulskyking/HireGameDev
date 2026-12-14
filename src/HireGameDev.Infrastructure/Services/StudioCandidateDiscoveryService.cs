@@ -77,7 +77,39 @@ internal sealed class StudioCandidateDiscoveryService(AppDbContext db) : IStudio
                     select new CandidateDiscoverySkill(skill.Name, cs.Proficiency)).ToList()
             }).AsSingleQuery().SingleOrDefaultAsync(cancellationToken);
         if (row is null) return Result.Failure<CandidateDiscoveryDetail>(Missing());
+        // Every child query repeats the discovery authorization and block predicate. Do not
+        // load NDA records at all: neither their title, studio nor URL leaves this service.
+        var visible = Visible(actorUserId, studioId).Where(c => c.Id == candidateId);
+        var experience = await (from item in db.CandidateExperiences.AsNoTracking()
+                                join candidate in visible on item.CandidateId equals candidate.Id
+                                orderby item.IsCurrent descending, item.StartDate descending, item.Id
+                                select new CandidateDiscoveryExperience(item.CompanyName, item.Title, item.StartDate, item.EndDate, item.IsCurrent, item.Description))
+            .Take(CandidateProfileRules.MaxCandidateExperiences).ToArrayAsync(cancellationToken);
+        var education = await (from item in db.CandidateEducation.AsNoTracking()
+                               join candidate in visible on item.CandidateId equals candidate.Id
+                               orderby item.EndYear descending, item.StartYear descending, item.Id
+                               select new CandidateDiscoveryEducation(item.Institution, item.Degree, item.Field, item.StartYear, item.EndYear))
+            .Take(CandidateProfileRules.MaxCandidateEducationEntries).ToArrayAsync(cancellationToken);
+        var portfolioRows = await (from item in db.PortfolioLinks.AsNoTracking()
+                                   join candidate in visible on item.CandidateId equals candidate.Id
+                                   orderby item.SortOrder, item.Id
+                                   select new { item.Title, item.LinkType, item.Url })
+            .Take(CandidateProfileRules.MaxPortfolioLinks).ToArrayAsync(cancellationToken);
+        var gameRows = await (from item in db.ShippedTitles.AsNoTracking()
+                              join candidate in visible on item.CandidateId equals candidate.Id
+                              where !item.IsNda
+                              orderby item.SortOrder, item.Id
+                              select new { item.GameName, item.StudioName, item.Role, item.ReleaseYear, item.StoreUrl })
+            .Take(CandidateProfileRules.MaxShippedTitles).ToArrayAsync(cancellationToken);
+        var portfolio = portfolioRows.Select(item => ExternalUrlRules.TryNormalizeHttpsUrl(item.Url, out var safeUrl, out _)
+                ? new CandidateDiscoveryPortfolio(item.Title, item.LinkType, safeUrl) : null)
+            .OfType<CandidateDiscoveryPortfolio>().ToArray();
+        var games = gameRows.Select(item => new CandidateDiscoveryGame(item.GameName, item.StudioName, item.Role, item.ReleaseYear,
+            ExternalUrlRules.TryNormalizeHttpsUrl(item.StoreUrl, out var safeUrl, out _) ? safeUrl : null)).ToArray();
+        // Fail closed if access changed while constructing this live profile.
+        if (!await visible.AnyAsync(cancellationToken)) return Result.Failure<CandidateDiscoveryDetail>(Missing());
         return Result.Success(new CandidateDiscoveryDetail(row.Id, row.FullName, row.Headline, row.PrimaryCategory,
-            row.Seniority, row.YearsExperience, row.City, row.Availability, row.OpenToRemote, row.WillingToRelocate, row.Bio, row.Skills));
+            row.Seniority, row.YearsExperience, row.City, row.Availability, row.OpenToRemote, row.WillingToRelocate, row.Bio, row.Skills)
+        { Experience = experience, Education = education, Portfolio = portfolio, Games = games });
     }
 }

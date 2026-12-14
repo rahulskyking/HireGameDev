@@ -39,6 +39,39 @@ public sealed class PostgresFactAttribute : FactAttribute
 public sealed class JobPostgresTests
 {
     [PostgresFact]
+    public async Task DiscoveryDetail_ExposesPublicWorkButNeverNdaOrContactAndRespectsBlocks()
+    {
+        await using var h = await DatabaseHarness.Create();
+        var userId = Guid.NewGuid(); var candidateId = Guid.NewGuid();
+        await using var session = h.Session();
+        var city = new City { Name = "Profile City", Slug = "profile-city", State = "Test State", StateCode = "TS" };
+        session.Db.Cities.Add(city);
+        session.Db.Users.Add(new ApplicationUser { Id = userId, AccountType = AccountType.Candidate, UserName = "detail@example.com", Email = "detail@example.com" });
+        await session.Db.SaveChangesAsync();
+        session.Db.CandidateProfiles.Add(new CandidateProfile { Id = candidateId, UserId = userId, CityId = city.Id, FullName = "Developer", Headline = "Game developer", Completeness = 100, IsDiscoverable = true, Phone = "+919999999999", CurrentCtcLpa = 12 });
+        await session.Db.SaveChangesAsync();
+        session.Db.CandidateExperiences.Add(new CandidateExperience { Id = Guid.NewGuid(), CandidateId = candidateId, CompanyName = "Public Studio", Title = "Developer", StartDate = new DateOnly(2020, 1, 1), IsCurrent = true });
+        session.Db.CandidateEducation.Add(new CandidateEducation { Id = Guid.NewGuid(), CandidateId = candidateId, Institution = "School", Degree = "Degree" });
+        session.Db.PortfolioLinks.Add(new PortfolioLink { Id = Guid.NewGuid(), CandidateId = candidateId, LinkType = PortfolioLinkType.Website, Title = "Portfolio", Url = "https://example.com/work" });
+        session.Db.ShippedTitles.AddRange(
+            new ShippedTitle { Id = Guid.NewGuid(), CandidateId = candidateId, GameName = "Released Game", StudioName = "Public Studio", Role = "Developer" },
+            new ShippedTitle { Id = Guid.NewGuid(), CandidateId = candidateId, GameName = "Secret Project", StudioName = "Secret Studio", Role = "Developer", IsNda = true, HideStudioInPublic = true });
+        await session.Db.SaveChangesAsync();
+        var discovery = new StudioCandidateDiscoveryService(session.Db);
+        var detail = await discovery.GetAsync(h.Owner, h.Studio, candidateId);
+        Assert.True(detail.IsSuccess);
+        Assert.Single(detail.Value.Experience); Assert.Single(detail.Value.Education); Assert.Single(detail.Value.Portfolio);
+        Assert.Equal("Released Game", Assert.Single(detail.Value.Games).Name);
+        var json = System.Text.Json.JsonSerializer.Serialize(detail.Value);
+        Assert.DoesNotContain("Secret Project", json); Assert.DoesNotContain("Secret Studio", json);
+        Assert.DoesNotContain("919999999999", json); Assert.DoesNotContain("CurrentCtc", json);
+        Assert.True((await discovery.GetAsync(Guid.NewGuid(), h.Studio, candidateId)).IsFailure);
+        session.Db.CandidateStudioBlocks.Add(new CandidateStudioBlock { CandidateId = candidateId, StudioId = h.Studio, CreatedAt = new TestClock().UtcNow });
+        await session.Db.SaveChangesAsync();
+        Assert.True((await discovery.GetAsync(h.Owner, h.Studio, candidateId)).IsFailure);
+    }
+
+    [PostgresFact]
     public async Task Notifications_AreTransactionalPrivateAndFollowCurrentAccess()
     {
         await using var h = await DatabaseHarness.Create();

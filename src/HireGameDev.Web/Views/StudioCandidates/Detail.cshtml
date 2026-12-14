@@ -20,11 +20,27 @@
         <span class="studio-candidate-status">@(candidate.Availability == CandidateAvailability.ActivelyLooking ? "Actively looking" : "Open to offers")</span>
         <div class="studio-candidate-facts"><span>@candidate.Category</span><span>@candidate.Seniority</span><span>@candidate.YearsExperience.ToString("0.#") years of experience</span>@if (!string.IsNullOrWhiteSpace(candidate.City)) { <span>@candidate.City</span> }</div>
     </header>
-    <p class="studio-candidate-context">This is a live profile, not an application. Contact details, compensation, private files and project credits are not shown here.</p>
+    <p class="studio-candidate-context">This is a live profile, not an application. Contact details, compensation, private files and confidential game credits are not shown here.</p>
     <div class="studio-candidate-layout">
         <div class="studio-candidate-content">
             <section class="studio-candidate-panel" aria-labelledby="discovery-about"><h2 id="discovery-about">About</h2>@if (string.IsNullOrWhiteSpace(candidate.Bio)) { <p class="studio-candidate-muted">No introduction provided.</p> } else { <p class="studio-candidate-bio">@candidate.Bio</p> }</section>
             <section class="studio-candidate-panel" aria-labelledby="discovery-skills"><h2 id="discovery-skills">Skills</h2><p class="studio-candidate-muted">Skills and proficiency are self-reported.</p>@if (candidate.Skills.Count == 0) { <p class="studio-candidate-empty">No skills listed.</p> } else { <ul class="studio-candidate-skills">@foreach (var skill in candidate.Skills) { <li><strong>@skill.Name</strong><span>@skill.Proficiency</span></li> }</ul> }</section>
+            <section class="studio-candidate-panel" aria-labelledby="discovery-experience"><h2 id="discovery-experience">Experience</h2>
+                @if (candidate.Experience.Count == 0) { <p class="studio-candidate-muted">No experience listed.</p> }
+                else { <div class="studio-candidate-entries">@foreach (var item in candidate.Experience) { <article><h3>@item.Title</h3><p>@item.Company</p><p class="studio-candidate-muted">@item.StartDate.ToString("MMM yyyy") – @(item.IsCurrent ? "Present" : item.EndDate?.ToString("MMM yyyy") ?? "Not specified")</p>@if (!string.IsNullOrWhiteSpace(item.Description)) { <p class="studio-candidate-bio">@item.Description</p> }</article> }</div> }
+            </section>
+            <section class="studio-candidate-panel" aria-labelledby="discovery-education"><h2 id="discovery-education">Education</h2>
+                @if (candidate.Education.Count == 0) { <p class="studio-candidate-muted">No education listed.</p> }
+                else { <div class="studio-candidate-entries">@foreach (var item in candidate.Education) { <article><h3>@item.Degree@if (!string.IsNullOrWhiteSpace(item.Field)) { <span> · @item.Field</span> }</h3><p>@item.Institution</p>@if (item.StartYear.HasValue || item.EndYear.HasValue) { <p class="studio-candidate-muted">@(item.StartYear?.ToString() ?? "—") – @(item.EndYear?.ToString() ?? "—")</p> }</article> }</div> }
+            </section>
+            <section class="studio-candidate-panel" aria-labelledby="discovery-games"><h2 id="discovery-games">Game credits</h2><p class="studio-candidate-muted">Confidential credits aren’t shown.</p>
+                @if (candidate.Games.Count == 0) { <p class="studio-candidate-empty studio-candidate-muted">No public game credits listed.</p> }
+                else { <div class="studio-candidate-entries">@foreach (var game in candidate.Games) { <article><h3>@game.Name</h3><p>@game.Role · @game.Studio@if (game.ReleaseYear.HasValue) { <span> · @game.ReleaseYear</span> }</p>@if (!string.IsNullOrWhiteSpace(game.StoreUrl)) { <a href="@game.StoreUrl" target="_blank" rel="noopener noreferrer ugc">View game ↗</a> }</article> }</div> }
+            </section>
+            <section class="studio-candidate-panel" aria-labelledby="discovery-portfolio"><h2 id="discovery-portfolio">Portfolio</h2>
+                @if (candidate.Portfolio.Count == 0) { <p class="studio-candidate-muted">No portfolio links listed.</p> }
+                else { <div class="studio-candidate-entries">@foreach (var item in candidate.Portfolio) { <article><h3><a href="@item.Url" target="_blank" rel="noopener noreferrer ugc">@(string.IsNullOrWhiteSpace(item.Title) ? item.LinkType.ToString() : item.Title) ↗</a></h3><p class="studio-candidate-muted">@item.LinkType</p></article> }</div> }
+            </section>
         </div>
         <aside class="studio-candidate-content" aria-label="Work preferences and next steps">
             <section class="studio-candidate-panel"><h2>Work preferences</h2><ul class="studio-candidate-preferences"><li>@(candidate.OpenToRemote ? "Open to remote work" : "Remote work not selected")</li><li>@(candidate.WillingToRelocate ? "Open to relocating" : "Relocation not selected")</li></ul></section>

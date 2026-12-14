@@ -29,3 +29,10 @@
 @media(max-width:760px) { .studio-candidate-layout { grid-template-columns:1fr; } }
 @media(max-width:520px) { .studio-candidate-header,.studio-candidate-panel { padding:18px; } .studio-candidate-skills { grid-template-columns:1fr; } .studio-candidate-status { margin-left:72px; } }
 .studio-candidate-content > .match-card { margin:0; }
+
+.studio-candidate-entries { display:grid; margin-top:14px; }
+.studio-candidate-entries article { min-width:0; padding:14px 0; border-top:1px solid var(--border); overflow-wrap:anywhere; }
+.studio-candidate-entries article:last-child { padding-bottom:0; }
+.studio-candidate-entries h3 { margin:0 0 3px; font-size:1rem; }
+.studio-candidate-entries p { margin:3px 0 0; }
+.studio-candidate-entries a { overflow-wrap:anywhere; }
