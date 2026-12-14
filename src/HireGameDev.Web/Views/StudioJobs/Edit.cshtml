@@ -44,7 +44,6 @@
 <div class="jw-field jw-wide"><label asp-for="Content.ScreeningQuestion">Screening question <span class="jw-muted">(optional)</span></label><textarea class="c-input" asp-for="Content.ScreeningQuestion" rows="3" maxlength="300" placeholder="One useful question about the candidate’s experience"></textarea><small>Up to 300 characters. No contact details or external links.</small></div>
 </div></section>
 <section class="jw-panel" id="job-skills"><div class="jw-panel-head"><h2><span class="jw-step">04</span>Skills that matter</h2><p>Select 3–12 distinct skills and mark at least one as required. Unused rows can stay blank.</p></div>
-<div class="jw-field"><label for="job-skill-search">Find a skill</label><input id="job-skill-search" class="c-input" type="search" placeholder="Filter choices, e.g. Unity, C++, Blender" /></div>
 <div class="jw-skills">
 @for (var i = 0; i < Math.Min(3, Model.Skills.Count); i++)
 {
