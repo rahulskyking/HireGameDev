@@ -9,61 +9,69 @@
 }
 @section Styles {
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/candidate-discovery.css" asp-append-version="true" />
 }
-<div class="td">
-    <div class="td-top"><a asp-controller="Studio" asp-action="EditProfile" asp-route-studioId="@Model.Studio.StudioId">← Studio workspace</a></div>
-    <header class="c-card td-page-header">
-        <div><p>@Model.Studio.Name</p><h1>Discover candidates</h1><p>Find people by discipline, skill, location or experience.</p></div>
-        <a class="c-btn c-btn--secondary" asp-controller="StudioJobs" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">View jobs</a>
-    </header>
+<div class="jb candidate-discovery">
+    <div class="candidate-discovery-nav"><a asp-controller="Studio" asp-action="EditProfile" asp-route-studioId="@Model.Studio.StudioId">← Studio workspace</a><a asp-controller="StudioJobs" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">View jobs →</a></div>
+    <header class="jb-hero"><div><span class="jb-eyebrow">@Model.Studio.Name · CANDIDATE DISCOVERY</span><h1>Find your next teammate.</h1><p>Browse discoverable profiles and find people with the skills your team needs.</p></div></header>
     @if (Model.Memberships.Count > 1)
     {
-        <nav class="td-workspaces" aria-label="Choose studio"><span>Studio</span>@foreach (var membership in Model.Memberships) { <a asp-action="Index" asp-route-studioId="@membership.StudioId" aria-current="@(membership.StudioId == Model.Studio.StudioId ? "page" : null)">@membership.Name</a> }</nav>
+        <nav class="candidate-discovery-workspaces" aria-label="Choose studio"><span>Studio:</span>@foreach (var membership in Model.Memberships) { <a asp-action="Index" asp-route-studioId="@membership.StudioId" aria-current="@(membership.StudioId == Model.Studio.StudioId ? "page" : null)">@membership.Name</a> }</nav>
     }
     @if (Model.Results is null)
     {
-        <section class="c-card td-empty"><h2>Studio verification required</h2><p>Candidate discovery is available to members of verified, active studios. Check your studio’s verification and account status.</p><a class="c-btn c-btn--secondary" asp-controller="Studio" asp-action="Verification" asp-route-studioId="@Model.Studio.StudioId">View verification →</a></section>
+        <section class="jb-panel jb-empty"><h2>Studio verification required</h2><p>Candidate discovery is available to members of verified, active studios. Check your studio’s verification and account status.</p><a class="c-btn c-btn--secondary" asp-controller="Studio" asp-action="Verification" asp-route-studioId="@Model.Studio.StudioId">View verification →</a></section>
     }
     else
     {
-        <div class="td-layout">
-            <aside class="c-card td-filters"><details class="td-filter-panel" open><summary>Filters</summary><p>Choose what matters for your search.</p>
-                <form asp-action="@(searchQuotaEnabled ? "StartSearch" : "Index")" method="@(searchQuotaEnabled ? "post" : "get")" class="td-form" role="search"><input type="hidden" name="studioId" value="@Model.Studio.StudioId" />
-                    @if (searchQuotaEnabled) { <input type="hidden" name="intentId" value="@Guid.NewGuid()" /> }
-@if (searchQuotaEnabled && searchRun.HasValue) { <input type="hidden" name="searchRun" value="@searchRun" /> }
-                    <label for="keyword">Name or headline</label><input class="c-input" id="keyword" name="Keyword" value="@search.Keyword" minlength="2" maxlength="80" placeholder="e.g. gameplay programmer" />
-                    <label for="category">Discipline</label><select class="c-select" id="category" name="Category"><option value="">All disciplines</option>@foreach (var category in Enum.GetValues<DisciplineCategory>()) { <option value="@category" selected="@(search.Category == category)">@category</option> }</select>
-                    <label for="skill">Listed skill</label><select class="c-select" id="skill" name="SkillId"><option value="">Any skill</option>@foreach (var skill in Model.Skills) { <option value="@skill.Id" selected="@(search.SkillId == skill.Id)">@skill.Name</option> }</select>
-                    <label for="city">City</label><select class="c-select" id="city" name="CityId"><option value="">Any city</option>@foreach (var city in Model.Cities) { <option value="@city.Id" selected="@(search.CityId == city.Id)">@city.Name, @city.StateCode</option> }</select>
-                    <label for="years">Minimum experience (years)</label><input class="c-input" id="years" name="MinimumYears" type="number" min="0" max="99.9" step="0.1" value="@(search.MinimumYears?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="Any experience" />
-                    <label class="c-check td-check"><input type="checkbox" name="RemoteOnly" value="true" checked="@search.RemoteOnly" /> Open to remote</label>
-                    <button type="submit" class="c-btn c-btn--primary">Search candidates</button><a class="c-btn c-btn--ghost td-clear" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Clear filters</a>
-                </form>
-                <p class="td-filter-note">Only profiles available to your studio are shown. Contact details stay private.</p></details>
-            </aside>
-            <section class="c-card td-results" aria-label="Candidate results">@if (searchQuota?.Enabled == true) { <p class="td-muted">@searchQuota.Used / @searchQuota.Limit Studio searches used in the last 24 hours. Unfiltered browsing and refreshing or paging the current search do not use another search.@if (searchQuota.NextAvailableAt.HasValue) { <span> Next search available: @searchQuota.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC.</span> }</p> }<div class="td-results-head"><div><h2>Candidate profiles</h2><p>Profiles are self-reported and may change.</p></div><span class="td-results-count">Page @Model.Results.Page</span></div>
-                @if (Model.Results.Items.Count == 0)
+        <form asp-action="@(searchQuotaEnabled ? "StartSearch" : "Index")" method="@(searchQuotaEnabled ? "post" : "get")" class="jb-filter-form" role="search" aria-label="Find candidates">
+            <input type="hidden" name="studioId" value="@Model.Studio.StudioId" />
+            @if (searchQuotaEnabled) { <input type="hidden" name="intentId" value="@Guid.NewGuid()" /> }
+            @if (searchQuotaEnabled && searchRun.HasValue) { <input type="hidden" name="searchRun" value="@searchRun" /> }
+            <div class="jb-search-bar"><div class="jb-field"><label for="Keyword">Search candidates</label><input class="c-input" id="Keyword" name="Keyword" value="@search.Keyword" minlength="2" maxlength="80" placeholder="Name or headline" /></div><button class="c-btn c-btn--primary" type="submit">Search candidates</button></div>
+            <details class="jb-filters" open id="job-filters"><summary><span class="jb-filter-open">Filters</span><span class="jb-filter-close">Close filters ✕</span></summary>
+                <div class="jb-filter-content"><div class="jb-filter-heading"><h2>Filters</h2><p>Choose what matters to your team.</p></div>
+                    <div class="jb-filter-primary">
+                        <div class="jb-field"><label for="Category">Discipline</label><select class="c-select" id="Category" name="Category"><option value="">All disciplines</option>@foreach (var category in Enum.GetValues<DisciplineCategory>()) { <option value="@category" selected="@(search.Category == category)">@category</option> }</select></div>
+                        <div class="jb-field"><label for="SkillId">Skill</label><select class="c-select" id="SkillId" name="SkillId"><option value="">Any skill</option>@foreach (var skill in Model.Skills) { <option value="@skill.Id" selected="@(search.SkillId == skill.Id)">@skill.Name</option> }</select></div>
+                        <div class="jb-field"><label for="CityId">City</label><select class="c-select" id="CityId" name="CityId"><option value="">Any city</option>@foreach (var city in Model.Cities) { <option value="@city.Id" selected="@(search.CityId == city.Id)">@city.Name, @city.StateCode</option> }</select></div>
+                        <div class="jb-field"><label for="MinimumYears">Minimum experience (years)</label><input class="c-input" id="MinimumYears" name="MinimumYears" type="number" min="0" max="99.9" step="0.1" value="@(search.MinimumYears?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="Any experience" /></div>
+                    </div>
+                    <details class="jb-more-filters" open="@(search.RemoteOnly ? "open" : null)"><summary>More filters <span aria-hidden="true">⌄</span></summary><div class="jb-filter-extra"><label class="jb-check"><input type="checkbox" name="RemoteOnly" value="true" checked="@search.RemoteOnly" /> Open to remote work</label></div></details>
+                    <div class="jb-filter-actions"><a class="jb-clear" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Clear all</a><button class="c-btn c-btn--primary" type="submit">Show results</button></div>
+                </div>
+            </details>
+        </form>
+        <div class="jb-layout"><section class="jb-stack" aria-labelledby="candidate-results-heading">
+            @if (searchQuota?.Enabled == true) { <p class="jb-muted">@searchQuota.Used / @searchQuota.Limit studio searches used in the last 24 hours. Unfiltered browsing and refreshing or paging the current search do not use another search.@if (searchQuota.NextAvailableAt.HasValue) { <span> Next search available: @searchQuota.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC.</span> }</p> }
+            <div class="jb-results-head"><h2 id="candidate-results-heading">Candidate profiles</h2><span class="jb-muted">Page @Model.Results.Page</span></div>
+            <p class="jb-muted">Profiles are self-reported and may change. Only profiles available to your studio are shown; contact details stay private.</p>
+            @if (Model.Results.Items.Count == 0)
+            {
+                <section class="jb-panel jb-empty"><h2>No candidates found.</h2><p>Try fewer filters or a different skill.</p><a class="c-btn c-btn--secondary" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Clear filters</a></section>
+            }
+            else
+            {
+                @foreach (var candidate in Model.Results.Items)
                 {
-                    <div class="td-empty"><h2>No candidates found</h2><p>Try fewer filters or a different skill.</p><a asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Clear filters →</a></div>
+                    <article class="jb-job candidate-discovery-card">
+                        <div class="jb-job-top"><div class="jb-studio"><span class="jb-monogram" aria-hidden="true">@(string.IsNullOrWhiteSpace(candidate.Name) ? "C" : candidate.Name.Trim().Substring(0, 1).ToUpperInvariant())</span><div><span class="jb-muted">@candidate.Category</span><span class="jb-verified">@(candidate.Availability == CandidateAvailability.ActivelyLooking ? "Actively looking" : "Open to offers")</span></div></div></div>
+                        <div><h2><a asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl">@candidate.Name</a></h2><p class="jb-job-preview">@candidate.Headline</p></div>
+                        <div class="jb-tags"><span>@candidate.Seniority</span><span>@candidate.YearsExperience.ToString("0.#") years of experience</span>@if (!string.IsNullOrWhiteSpace(candidate.City)) { <span>@candidate.City</span> }@if (candidate.OpenToRemote) { <span>Open to remote</span> }</div>
+                        <footer><span class="jb-muted">Live profile</span><a asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl" aria-label="View profile of @candidate.Name">View profile →</a></footer>
+                    </article>
                 }
-                else
-                {
-                    <div class="td-cards">@foreach (var candidate in Model.Results.Items)
-                    {
-                        <article class="td-card"><div class="td-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(candidate.Name) ? "C" : candidate.Name.Trim().Substring(0, 1).ToUpperInvariant())</div><div class="td-card-main"><div class="td-card-meta"><span class="c-badge c-badge--success">@(candidate.Availability == CandidateAvailability.ActivelyLooking ? "Actively looking" : "Open to offers")</span><span>@candidate.Category</span></div><h3><a asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl">@candidate.Name</a></h3><p>@candidate.Headline</p><div class="td-tags"><span>@candidate.Seniority</span><span>@candidate.YearsExperience.ToString("0.#") yrs</span>@if (!string.IsNullOrWhiteSpace(candidate.City)) { <span>@candidate.City</span> }@if (candidate.OpenToRemote) { <span>Open to remote</span> }</div></div><a class="c-btn c-btn--secondary c-btn--sm td-open" asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl" aria-label="View profile of @candidate.Name">View profile</a></article>
-                    }</div>
-                }
-                @if (Model.Results.Page > 1 || Model.Results.HasMore)
-                {
-                    <nav class="td-pagination" aria-label="Candidate pages">
-                        @if (Model.Results.Page > 1) { <a asp-action="Index" asp-route-studioId="@Model.Studio.StudioId" asp-route-Keyword="@search.Keyword" asp-route-Category="@search.Category" asp-route-CityId="@search.CityId" asp-route-SkillId="@search.SkillId" asp-route-MinimumYears="@search.MinimumYears" asp-route-RemoteOnly="@search.RemoteOnly" asp-route-searchRun="@searchRun" asp-route-Page="@(Model.Results.Page - 1)">← Previous</a> }
-                        <span>Page @Model.Results.Page</span>
-                        @if (Model.Results.HasMore) { <a asp-action="Index" asp-route-studioId="@Model.Studio.StudioId" asp-route-Keyword="@search.Keyword" asp-route-Category="@search.Category" asp-route-CityId="@search.CityId" asp-route-SkillId="@search.SkillId" asp-route-MinimumYears="@search.MinimumYears" asp-route-RemoteOnly="@search.RemoteOnly" asp-route-searchRun="@searchRun" asp-route-Page="@(Model.Results.Page + 1)">Next →</a> }
-                    </nav>
-                }
-                <p class="td-disclaimer">Only discoverable profiles you can access are shown. For a job-specific match, open your jobs. Discovery is limited to the first 100 pages.</p>
-            </section>
-        </div>
+            }
+            @if (Model.Results.Page > 1 || Model.Results.HasMore)
+            {
+                <nav class="jb-pagination" aria-label="Candidate pages"><span>Page @Model.Results.Page</span><div>
+                    @if (Model.Results.Page > 1) { <a asp-action="Index" asp-route-studioId="@Model.Studio.StudioId" asp-route-Keyword="@search.Keyword" asp-route-Category="@search.Category" asp-route-CityId="@search.CityId" asp-route-SkillId="@search.SkillId" asp-route-MinimumYears="@search.MinimumYears" asp-route-RemoteOnly="@search.RemoteOnly" asp-route-searchRun="@searchRun" asp-route-Page="@(Model.Results.Page - 1)">← Previous</a> }
+                    @if (Model.Results.HasMore) { <a asp-action="Index" asp-route-studioId="@Model.Studio.StudioId" asp-route-Keyword="@search.Keyword" asp-route-Category="@search.Category" asp-route-CityId="@search.CityId" asp-route-SkillId="@search.SkillId" asp-route-MinimumYears="@search.MinimumYears" asp-route-RemoteOnly="@search.RemoteOnly" asp-route-searchRun="@searchRun" asp-route-Page="@(Model.Results.Page + 1)">Next →</a> }
+                </div></nav>
+            }
+            <p class="jb-muted">For a job-specific match, open your jobs. Discovery is limited to the first 100 pages.</p>
+        </section></div>
     }
 </div>
+@section Scripts { <script src="~/js/job-filter-selects.js" asp-append-version="true" defer></script><script src="~/js/job-filter-layout.js" asp-append-version="true" defer></script> }

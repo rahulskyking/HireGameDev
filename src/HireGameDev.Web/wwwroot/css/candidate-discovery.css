@@ -1,52 +1,9 @@
-/* Candidate discovery uses the same cards, controls and theme tokens as the rest of the site. */
-.td { max-width:var(--container-max); margin:24px auto 72px; color:var(--text); }
-.td h1,.td h2,.td h3,.td p { margin:0; }
-.td-top { margin-bottom:16px; font-size:.875rem; }
-.td-top a { color:var(--text); }
-.td-page-header { flex-direction:row; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
-.td-page-header h1 { margin:4px 0; font-size:clamp(1.5rem,3vw,2rem); line-height:1.2; overflow-wrap:anywhere; }
-.td-page-header p { color:var(--text-muted); font-size:.9rem; }
-.td-page-header p:first-child { font-size:.8rem; font-weight:600; }
-.td-workspaces { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:16px 0 0; font-size:.875rem; }
-.td-workspaces span { color:var(--text-muted); font-weight:600; }
-.td-workspaces a { padding:6px 12px; border:1px solid var(--control-border); border-radius:var(--radius-sm); background:var(--surface); color:var(--text); text-decoration:none; }
-.td-workspaces a[aria-current="page"] { border-color:var(--accent-border); background:var(--accent-subtle); font-weight:600; }
-.td-layout { display:grid; grid-template-columns:280px minmax(0,1fr); align-items:start; gap:20px; margin-top:20px; }
-.td-filters,.td-results { min-width:0; }
-.td-filter-panel summary { cursor:pointer; font-size:1.05rem; font-weight:700; }
-.td-filter-panel > p,.td-muted,.td-results-head p,.td-disclaimer { color:var(--text-muted); font-size:.875rem; line-height:1.5; }
-.td-filter-panel > p { margin-top:6px; }
-.td-form { display:grid; gap:8px; margin-top:16px; }
-.td-form > label:not(.td-check) { margin-top:6px; font-size:.875rem; font-weight:600; }
-.td-form .c-input,.td-form .c-select { width:100%; min-width:0; }
-.td-form .td-check { margin:8px 0; }
-.td-filter-note { margin-top:16px !important; padding-top:16px; border-top:1px solid var(--border); }
-.td-results-head { display:flex; align-items:start; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-bottom:16px; border-bottom:1px solid var(--border); }
-.td-results-head h2 { font-size:1.2rem; margin-bottom:4px; }
-.td-results-count { color:var(--text-muted); font-size:.875rem; }
-.td-results > .td-muted { padding-bottom:4px; }
-.td-cards { display:grid; }
-.td-card { display:flex; align-items:flex-start; gap:16px; padding:20px 0; border-bottom:1px solid var(--border); }
-.td-card:last-child { border-bottom:0; }
-.td-avatar { display:grid; place-items:center; flex:none; width:48px; height:48px; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-2); font-size:1.1rem; font-weight:700; }
-.td-card-main { min-width:0; flex:1; }
-.td-card-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; color:var(--text-muted); font-size:.8rem; }
-.td-card h3 { margin:8px 0 4px; font-size:1rem; overflow-wrap:anywhere; }
-.td-card h3 a { color:var(--text); }
-.td-card-main p { color:var(--text-muted); font-size:.9rem; overflow-wrap:anywhere; }
-.td-tags { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; color:var(--text-muted); font-size:.85rem; }
-.td-empty { align-items:center; text-align:center; padding:40px 20px; }
-.td-empty h2 { font-size:1.1rem; }
-.td-empty p { margin:8px 0 16px; color:var(--text-muted); }
-.td-empty:not(.c-card) { display:block; }
-.td-pagination { display:flex; justify-content:center; flex-wrap:wrap; gap:20px; padding:16px 0; border-top:1px solid var(--border); font-size:.875rem; }
-.td-disclaimer { padding-top:8px; }
-.td a:focus-visible,.td-filter-panel summary:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
-@media(max-width:800px) { .td-layout { grid-template-columns:1fr; gap:16px; } }
-@media(max-width:520px) {
-  .td-page-header { align-items:stretch; flex-direction:column; }
-  .td-page-header .c-btn { width:100%; }
-  .td-card { flex-wrap:wrap; gap:12px; }
-  .td-card-main { flex:1 1 calc(100% - 60px); }
-  .td-open { margin-left:60px; }
-}
+/* Small additions to the shared job-search layout. */
+.candidate-discovery-nav { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:.85rem; }
+.candidate-discovery-nav a { color:var(--text); }
+.candidate-discovery-workspaces { display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-size:.85rem; }
+.candidate-discovery-workspaces span { color:var(--text-muted); }
+.candidate-discovery-workspaces a { color:var(--text); padding:6px 10px; border:1px solid var(--border); border-radius:var(--radius-sm); text-decoration:none; }
+.candidate-discovery-workspaces a[aria-current="page"] { background:var(--accent-subtle); border-color:var(--accent-border); font-weight:600; }
+.candidate-discovery-card h2,.candidate-discovery-card p { overflow-wrap:anywhere; }
+.candidate-discovery-card h2 { margin-bottom:4px; }
