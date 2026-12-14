@@ -2,21 +2,20 @@
 @{ ViewData["Title"] = "Candidate profile match"; }
 @section Styles {
     <meta name="robots" content="noindex, nofollow" />
-    <link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/applications.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/studio-candidate-profile.css" asp-append-version="true" />
 }
-<div class="jb">
-    <a asp-action="Index" asp-route-jobId="@Model.JobId" asp-route-studioId="@Model.StudioId">← Back to suggested candidates</a>
-    <header class="jb-hero"><div><span class="jb-eyebrow">Live discoverable profile · @Model.JobTitle</span><h1>@Model.Name</h1><p>@Model.Headline</p></div></header>
-    <p class="jb-muted">This is a current profile, not an application. Details and access may change. Contact information and compensation are not shown here.</p>
-    <section class="jb-panel" aria-labelledby="profile-overview"><h2 id="profile-overview">Profile overview</h2>
-        <div class="jb-tags"><span>@Model.Category</span><span>@Model.Seniority</span><span>@Model.YearsExperience.ToString("0.#") years' experience</span>@if (Model.OpenToRemote) { <span>Open to remote</span> }@if (Model.WillingToRelocate) { <span>Willing to relocate</span> }</div>
-        @if (!string.IsNullOrWhiteSpace(Model.Bio)) { <p style="white-space: pre-line">@Model.Bio</p> }
-    </section>
-    <partial name="_ApplicationFitScore" model="Model.Fit" />
-    <section class="jb-panel" aria-labelledby="profile-skills"><h2 id="profile-skills">Listed skills</h2><p class="jb-muted">Self-reported by the Candidate.</p>
-        @if (Model.Skills.Count == 0) { <p>No skills listed.</p> }
-        else { <ul>@foreach (var skill in Model.Skills) { <li>@skill.Name · @skill.Proficiency</li> }</ul> }
-    </section>
-    <p><a asp-controller="StudioApplications" asp-action="Index" asp-route-jobId="@Model.JobId" asp-route-studioId="@Model.StudioId">View applicants for this job →</a></p>
+<div class="studio-candidate">
+    <nav class="studio-candidate-back" aria-label="Back navigation"><a asp-action="Index" asp-route-jobId="@Model.JobId" asp-route-studioId="@Model.StudioId">← Back to suggested candidates</a></nav>
+    <header class="studio-candidate-header">
+        <div class="studio-candidate-identity"><div class="studio-candidate-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(Model.Name) ? "C" : Model.Name.Trim().Substring(0, 1).ToUpperInvariant())</div><div><p class="studio-candidate-kicker">Suggested for @Model.JobTitle</p><h1>@Model.Name</h1><p class="studio-candidate-headline">@Model.Headline</p></div></div>
+        <div class="studio-candidate-facts"><span>@Model.Category</span><span>@Model.Seniority</span><span>@Model.YearsExperience.ToString("0.#") years of experience</span>@if (Model.OpenToRemote) { <span>Open to remote</span> }@if (Model.WillingToRelocate) { <span>Willing to relocate</span> }</div>
+    </header>
+    <p class="studio-candidate-context">This is a live profile, not an application. Details and access may change. Contact information and compensation are not shown here.</p>
+    <div class="studio-candidate-content">
+        <partial name="_ApplicationFitScore" model="Model.Fit" />
+        <section class="studio-candidate-panel" aria-labelledby="match-about"><h2 id="match-about">About</h2>@if (!string.IsNullOrWhiteSpace(Model.Bio)) { <p class="studio-candidate-bio">@Model.Bio</p> } else { <p class="studio-candidate-muted">No introduction provided.</p> }</section>
+        <section class="studio-candidate-panel" aria-labelledby="match-skills"><h2 id="match-skills">Skills</h2><p class="studio-candidate-muted">Skills and proficiency are self-reported.</p>@if (Model.Skills.Count == 0) { <p class="studio-candidate-empty">No skills listed.</p> } else { <ul class="studio-candidate-skills">@foreach (var skill in Model.Skills) { <li><strong>@skill.Name</strong><span>@skill.Proficiency</span></li> }</ul> }</section>
+        <p><a class="studio-candidate-action" asp-controller="StudioApplications" asp-action="Index" asp-route-jobId="@Model.JobId" asp-route-studioId="@Model.StudioId">View applicants for this job →</a></p>
+    </div>
 </div>
