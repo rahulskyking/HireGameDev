@@ -65,3 +65,5 @@
 .studio-candidate--compact .studio-candidate-preferences { margin-top:8px; font-size:.9rem; }
 @media(max-width:760px) { .studio-candidate--compact .studio-candidate-layout { grid-template-columns:1fr; } .studio-candidate--compact .studio-candidate-header-actions { justify-content:flex-start; } }
 @media(max-width:520px) { .studio-candidate--compact .studio-candidate-status { margin-left:0; } .studio-candidate--compact .studio-candidate-panel { padding:16px; } }
+.studio-candidate--compact .match-card { padding:20px; }
+@media(max-width:520px) { .studio-candidate--compact .match-card { padding:16px; } }
