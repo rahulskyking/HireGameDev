@@ -7,3 +7,4 @@
 .candidate-discovery-workspaces a[aria-current="page"] { background:var(--accent-subtle); border-color:var(--accent-border); font-weight:600; }
 .candidate-discovery-card h2,.candidate-discovery-card p { overflow-wrap:anywhere; }
 .candidate-discovery-card h2 { margin-bottom:4px; }
+.candidate-suggestions-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
