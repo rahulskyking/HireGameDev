@@ -69,6 +69,26 @@
     if (root.matches('select')) enhance(root);
     root.querySelectorAll('select').forEach(enhance);
   };
+  // Custom dropdowns should behave like native selects when focus or a click leaves them.
+  const dropdowns = '.searchable-select, .candidate-search-select, .jb-search-select, .jb-skill-picker';
+  document.addEventListener('focusout', event => {
+    const wrapper = event.target.closest(dropdowns);
+    if (!wrapper || wrapper.contains(event.relatedTarget)) return;
+    window.setTimeout(() => {
+      if (!wrapper.contains(document.activeElement)) {
+        const details = wrapper.querySelector('details');
+        if (details) details.open = false;
+      }
+    }, 0);
+  });
+  document.addEventListener('pointerdown', event => {
+    document.querySelectorAll(dropdowns).forEach(wrapper => {
+      if (!wrapper.contains(event.target)) {
+        const details = wrapper.querySelector('details');
+        if (details) details.open = false;
+      }
+    });
+  });
   scan(document.body);
   new MutationObserver(records => records.forEach(record => {
     if (record.target instanceof HTMLSelectElement) enhance(record.target);
