@@ -3,10 +3,10 @@
 @{ ViewData["Title"] = "Notifications"; }
 @section Styles { <meta name="robots" content="noindex, nofollow" /><link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/notifications.css" asp-append-version="true" /> }
 <div class="jb notifications-page">
-    <header class="jb-hero"><div><span class="jb-eyebrow">YOUR ACTIVITY</span><h1>Notifications.</h1><p>Updates about invitations and applications.</p></div></header>
+    <header class="jb-hero"><div><span class="jb-eyebrow">YOUR ACTIVITY</span><h1>Notifications</h1><p>Updates about invitations and applications.</p></div></header>
     <section class="jb-stack" aria-labelledby="notifications-heading">
-        <div class="jb-results-head"><h2 id="notifications-heading">Recent notifications</h2>@if (Model.UnreadCount > 0) { <form asp-action="ReadAll" method="post"><button type="submit" class="c-btn c-btn--secondary c-btn--sm">Mark all as read</button></form> }</div>
-        @if (Model.Items.Count == 0) { <section class="jb-panel jb-empty"><h2>No notifications yet.</h2><p>Updates will appear here.</p></section> }
+        <div class="jb-results-head notification-heading"><div><h2 id="notifications-heading">Recent updates</h2><p class="jb-muted">@Model.UnreadCount unread</p></div>@if (Model.UnreadCount > 0) { <form asp-action="ReadAll" method="post"><button type="submit" class="c-btn c-btn--secondary c-btn--sm">Mark all as read</button></form> }</div>
+        @if (Model.Items.Count == 0) { <section class="jb-panel jb-empty"><h2>No notifications yet</h2><p>Updates about your invitations and applications will appear here.</p></section> }
         @foreach (var item in Model.Items)
         {
             var message = item.Kind switch { "invitation_received" => "You received a job invitation.", "invitation_responded" => "A candidate responded to an invitation.", "application_received" => "A new application was received.", "application_status_changed" => "Your application status changed.", _ => "You have an update." };
@@ -17,7 +17,10 @@
                 "invitation_responded" when item.CandidateId.HasValue => Navigator.BuildPortalUrl(PortalSite.Studio, Context, $"/studio/candidate-invitations/{item.CandidateId}?studioId={item.StudioId}"),
                 _ => (string?)null
             };
-            <article class="jb-job notification-item @(item.IsRead ? "" : "notification-item--unread")"><div><p><strong>@message</strong> @if (!item.IsRead) { <span class="c-badge c-badge--accent">Unread</span> }</p><p class="jb-muted">@item.CreatedAt.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC</p></div><footer>@if (target is not null) { <a href="@target">View update →</a> }@if (!item.IsRead) { <form asp-action="Read" asp-route-id="@item.Id" method="post"><button type="submit" class="c-btn c-btn--ghost c-btn--sm">Mark as read</button></form> }</footer></article>
+            <article class="notification-item @(item.IsRead ? "" : "notification-item--unread")">
+                <div class="notification-body"><div class="notification-title"><strong>@message</strong>@if (!item.IsRead) { <span class="c-badge c-badge--accent">Unread</span> }</div><time class="jb-muted" datetime="@item.CreatedAt.ToUniversalTime().ToString("O")">@item.CreatedAt.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC</time></div>
+                <div class="notification-actions">@if (target is not null) { <a href="@target" aria-label="View update: @message">View update →</a> }@if (!item.IsRead) { <form asp-action="Read" asp-route-id="@item.Id" method="post"><button type="submit" class="c-btn c-btn--ghost c-btn--sm" aria-label="Mark as read: @message">Mark as read</button></form> }</div>
+            </article>
         }
         @if (Model.Items.Count == 100) { <p class="jb-muted">Showing your 100 most recent available notifications.</p> }
     </section>
