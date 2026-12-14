@@ -7,6 +7,7 @@ using HireGameDev.Application.Abstractions.Studios;
 using HireGameDev.Application.Common;
 using HireGameDev.Application.Features.ReferenceData;
 using HireGameDev.Application.Features.Studios;
+using HireGameDev.Domain.Enums;
 using HireGameDev.Web.Authorization;
 using HireGameDev.Web.Models.Applications;
 using HireGameDev.Web.RateLimiting;
@@ -93,10 +94,13 @@ public sealed class StudioCandidatesController(IWebHostEnvironment environment, 
         var safeReturn = returnUrl is not null && returnUrl.Length <= 2048 &&
             (returnUrl.Equals("/studio/candidates", StringComparison.OrdinalIgnoreCase) || returnUrl.StartsWith("/studio/candidates?", StringComparison.OrdinalIgnoreCase)) &&
             Url.IsLocalUrl(returnUrl) && !returnUrl.Contains('\\') && !returnUrl.Any(char.IsControl) ? returnUrl : null;
-        return View(new StudioCandidateDiscoveryDetailViewModel(studioId, result.Value, safeReturn));
+        var memberships = await studios.GetUserMembershipsAsync(Actor, ct);
+        var membership = memberships.FirstOrDefault(m => m.StudioId == studioId);
+        var canManage = membership?.MemberRole is StudioMemberRole.Owner or StudioMemberRole.Recruiter;
+        return View(new StudioCandidateDiscoveryDetailViewModel(studioId, result.Value, safeReturn, canManage));
     }
 }
 
 public sealed record StudioCandidateDiscoveryViewModel(StudioMembershipSummary Studio, IReadOnlyList<StudioMembershipSummary> Memberships,
     CandidateDiscoverySearch Search, CandidateDiscoveryPage? Results, IReadOnlyList<CityLookupItem> Cities, IReadOnlyList<SkillLookupItem> Skills);
-public sealed record StudioCandidateDiscoveryDetailViewModel(Guid StudioId, CandidateDiscoveryDetail Candidate, string? ReturnUrl);
+public sealed record StudioCandidateDiscoveryDetailViewModel(Guid StudioId, CandidateDiscoveryDetail Candidate, string? ReturnUrl, bool CanManageSaved = false);

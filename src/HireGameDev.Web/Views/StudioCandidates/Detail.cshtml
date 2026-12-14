@@ -3,11 +3,19 @@
 @section Styles { <meta name="robots" content="noindex, nofollow" /><link rel="stylesheet" href="~/css/studio-candidate-profile.css" asp-append-version="true" /> }
 <div class="studio-candidate">
     <nav class="studio-candidate-back" aria-label="Back navigation">@if (Model.ReturnUrl is not null) { <a href="@Model.ReturnUrl">← Back to discovery</a> } else { <a asp-action="Index" asp-route-studioId="@Model.StudioId">← Back to discovery</a> }</nav>
+    @if (TempData["SavedCandidateMessage"] is string message) { <div class="c-alert c-alert--info" role="status">@message</div> }
     <header class="studio-candidate-header">
         <div class="studio-candidate-identity">
             <div class="studio-candidate-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(candidate.Name) ? "C" : candidate.Name.Trim().Substring(0, 1).ToUpperInvariant())</div>
             <div><p class="studio-candidate-kicker">Candidate profile</p><h1>@candidate.Name</h1><p class="studio-candidate-headline">@candidate.Headline</p></div>
         </div>
+        @if (Model.CanManageSaved)
+        {
+            <form asp-controller="StudioSavedCandidates" asp-action="Save" method="post">
+                <input type="hidden" name="studioId" value="@Model.StudioId" /><input type="hidden" name="candidateId" value="@candidate.Id" />
+                <button type="submit" class="c-btn c-btn--secondary">Save candidate</button>
+            </form>
+        }
         <span class="studio-candidate-status">@(candidate.Availability == CandidateAvailability.ActivelyLooking ? "Actively looking" : "Open to offers")</span>
         <div class="studio-candidate-facts"><span>@candidate.Category</span><span>@candidate.Seniority</span><span>@candidate.YearsExperience.ToString("0.#") years of experience</span>@if (!string.IsNullOrWhiteSpace(candidate.City)) { <span>@candidate.City</span> }</div>
     </header>

@@ -8,3 +8,5 @@
 .candidate-discovery-card h2,.candidate-discovery-card p { overflow-wrap:anywhere; }
 .candidate-discovery-card h2 { margin-bottom:4px; }
 .candidate-suggestions-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
+
+.candidate-discovery-nav-actions { display:flex; flex-wrap:wrap; gap:16px; }
