@@ -25,14 +25,15 @@
     var findings = Model.Findings ?? Array.Empty<JobPublishFinding>();
 }
 @section Styles { <link rel="stylesheet" href="~/css/studio-jobs.css" asp-append-version="true" /> }
-<div class="jw">
+<div class="jw job-manage">
     <div class="jw-row"><a asp-action="Index" asp-route-studioId="@job.StudioId" class="jw-help">← All jobs</a><a class="c-btn c-btn--secondary" asp-action="Preview" asp-route-id="@job.Id" asp-route-studioId="@job.StudioId">Candidate-view preview →</a></div>
     <header class="desk-manage-hero">
-        <div><span class="desk-kicker"><span class="desk-dot"></span> JOB MANAGEMENT / SAVED VERSION</span><h1>@(string.IsNullOrWhiteSpace(job.Content.Title) ? "Untitled draft" : job.Content.Title)</h1><p>@job.Content.JobType · @job.Content.WorkMode · @job.Content.SeniorityMin – @job.Content.SeniorityMax</p><span class="jw-badge" data-status="@effectiveStatus">@effectiveStatus</span></div>
-        @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment)) { <a class="desk-primary" asp-controller="StudioApplications" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@job.StudioId">View applicants ↗</a> }
+        <div><span class="desk-kicker">JOB MANAGEMENT · SAVED VERSION</span><h1>@(string.IsNullOrWhiteSpace(job.Content.Title) ? "Untitled draft" : job.Content.Title)</h1><p>@job.Content.JobType · @job.Content.WorkMode · @job.Content.SeniorityMin – @job.Content.SeniorityMax</p><span class="jw-badge" data-status="@effectiveStatus">@effectiveStatus</span></div>
+        <div class="job-manage-hero-actions">
+            @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment)) { <a class="c-btn c-btn--primary" asp-controller="StudioApplications" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@job.StudioId">View applicants</a> }
+            @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment) && effectiveStatus == JobStatus.Active && job.ApplicationsCount < job.ApplicationCap) { <a class="c-btn c-btn--secondary" asp-controller="StudioCandidateRecommendations" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@job.StudioId">Find matching candidates</a> }
+        </div>
     </header>
-    @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment) && effectiveStatus == JobStatus.Active && job.ApplicationsCount < job.ApplicationCap)
-    { <p><a asp-controller="StudioCandidateRecommendations" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@job.StudioId">Find matching candidates →</a></p> }
     @if (!HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment)) { <div class="jw-note"><strong>Applications are not available yet</strong><p>Published jobs can be viewed, but candidates cannot apply through HireGameDev.</p></div> }
     @if (TempData["StatusMessage"] is string message) { <div class="jw-notice jw-notice--success" role="status"><strong>@message</strong>@if (job.Status == JobStatus.Active && !expired) { <p>This saved job is Active. Find it under the Active tab in your job list.</p> }</div> }
     @if (Model.Error is not null || findings.Any(x => x.Severity != JobFindingSeverity.Warning))
@@ -55,37 +56,8 @@
     @if (TempData["Warnings"] is string warnings) { <div class="jw-note"><strong>Quality suggestions (not blocking):</strong> @warnings</div> }
     @if (findings.Any(x => x.Severity == JobFindingSeverity.Warning))
     { <div class="jw-note"><strong>Quality suggestions · advisory only</strong><ul>@foreach (var warning in findings.Where(x => x.Severity == JobFindingSeverity.Warning)) { <li>@warning.Message</li> }</ul></div> }
-    <div class="jw-grid">
-        <div class="jw-stack">
-            <section class="jw-panel"><div class="jw-panel-head"><h2>Saved job details</h2><p>Internal management view. This is not the candidate preview.</p></div>
-                <div class="jw-fields">
-                    <div class="jw-stat"><small>Salary range</small><strong>@(job.Content.SalaryMin?.ToString("0.##") ?? "—") – @(job.Content.SalaryMax?.ToString("0.##") ?? "—") @job.Content.PayUnit</strong></div>
-                    <div class="jw-stat"><small>Experience</small><strong>@(job.Content.MinYears?.ToString("0.#") ?? "—") – @(job.Content.MaxYears?.ToString("0.#") ?? "Any") years</strong></div>
-                    @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment)) { <div class="jw-stat"><small>Applications</small><strong>@job.ApplicationsCount / @job.ApplicationCap</strong></div> }
-                    <div class="jw-stat"><small>Openings</small><strong>@job.Content.Openings</strong></div>
-                </div>
-                <div class="jw-panel-head"><h2>Description</h2></div><p class="jw-description">@(string.IsNullOrWhiteSpace(job.Content.Description) ? "No description saved yet." : job.Content.Description)</p>
-            </section>
-            @if (Model.CanWrite && effectiveStatus is not (JobStatus.Closed or JobStatus.Removed))
-            {
-                <section class="jw-panel jw-danger"><div class="jw-panel-head"><h2>Close or delete</h2><p>Destructive actions are separate from publishing.</p></div>
-                    <details><summary>Close this job permanently</summary><form asp-action="Transition" asp-route-id="@job.Id" method="post" class="jw-stack">
-                        <input type="hidden" name="studioId" value="@job.StudioId" /><input type="hidden" name="version" value="@job.Version" /><input type="hidden" name="lifecycleAction" value="Close" />
-                        <p class="jw-help">Closing is terminal. The job and any application history are retained, but this job cannot be reopened.</p>
-                        <label class="jw-check"><input type="checkbox" name="confirmed" value="true" required /> I understand this job cannot be reopened.</label>
-                        <div><button class="c-btn c-btn--secondary" type="submit">Close job</button></div>
-                    </form></details>
-                    @if (job.Status == JobStatus.Draft && job.FirstPublishedAt is null)
-                    {
-                        <details><summary>Delete this unpublished draft</summary><form asp-action="Delete" asp-route-id="@job.Id" method="post" class="jw-stack">
-                            <input type="hidden" name="studioId" value="@job.StudioId" />
-                            <label class="jw-check"><input type="checkbox" name="confirmed" value="true" required /> Permanently delete this draft. This cannot be undone.</label><div><button class="c-btn c-btn--secondary" type="submit">Delete draft</button></div>
-                        </form></details>
-                    }
-                </section>
-            }
-        </div>
-        <aside class="jw-stack" aria-label="Listing controls">
+    <div class="jw-grid job-manage-grid">
+        <aside class="jw-stack job-manage-controls" aria-label="Listing controls">
             <section class="jw-panel"><span class="jw-eyebrow">Listing status</span><span class="jw-badge" data-status="@effectiveStatus">@effectiveStatus</span>
                 <div class="jw-stat"><small>Expires · UTC</small><strong style="font-size:1rem">@(job.ExpiresAt?.ToString("dd MMM yyyy, HH:mm") ?? "Not published")</strong></div>
                 @if (Model.CanWrite)
@@ -114,7 +86,35 @@
                 }
                 else { <p class="jw-help">You have Viewer access. Only Owners and Recruiters can make changes.</p> }
             </section>
-            <div class="jw-note"><strong>Self-service publishing</strong><p>There is no routine Admin approval. If a check blocks the action, the reason appears above.</p></div>
         </aside>
+        <div class="jw-stack job-manage-details">
+            <section class="jw-panel"><div class="jw-panel-head"><h2>Saved job details</h2><p>Internal management view. This is not the candidate preview.</p></div>
+                <div class="jw-fields">
+                    <div class="jw-stat"><small>Salary range</small><strong>@(job.Content.SalaryMin?.ToString("0.##") ?? "—") – @(job.Content.SalaryMax?.ToString("0.##") ?? "—") @job.Content.PayUnit</strong></div>
+                    <div class="jw-stat"><small>Experience</small><strong>@(job.Content.MinYears?.ToString("0.#") ?? "—") – @(job.Content.MaxYears?.ToString("0.#") ?? "Any") years</strong></div>
+                    @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment)) { <div class="jw-stat"><small>Applications</small><strong>@job.ApplicationsCount / @job.ApplicationCap</strong></div> }
+                    <div class="jw-stat"><small>Openings</small><strong>@job.Content.Openings</strong></div>
+                </div>
+                <details class="job-manage-description"><summary>Description</summary><p class="jw-description">@(string.IsNullOrWhiteSpace(job.Content.Description) ? "No description saved yet." : job.Content.Description)</p></details>
+            </section>
+            @if (Model.CanWrite && effectiveStatus is not (JobStatus.Closed or JobStatus.Removed))
+            {
+                <section class="jw-panel jw-danger"><div class="jw-panel-head"><h2>Close or delete</h2><p>Destructive actions are separate from publishing.</p></div>
+                    <details><summary>Close this job permanently</summary><form asp-action="Transition" asp-route-id="@job.Id" method="post" class="jw-stack">
+                        <input type="hidden" name="studioId" value="@job.StudioId" /><input type="hidden" name="version" value="@job.Version" /><input type="hidden" name="lifecycleAction" value="Close" />
+                        <p class="jw-help">Closing is terminal. The job and any application history are retained, but this job cannot be reopened.</p>
+                        <label class="jw-check"><input type="checkbox" name="confirmed" value="true" required /> I understand this job cannot be reopened.</label>
+                        <div><button class="c-btn c-btn--secondary" type="submit">Close job</button></div>
+                    </form></details>
+                    @if (job.Status == JobStatus.Draft && job.FirstPublishedAt is null)
+                    {
+                        <details><summary>Delete this unpublished draft</summary><form asp-action="Delete" asp-route-id="@job.Id" method="post" class="jw-stack">
+                            <input type="hidden" name="studioId" value="@job.StudioId" />
+                            <label class="jw-check"><input type="checkbox" name="confirmed" value="true" required /> Permanently delete this draft. This cannot be undone.</label><div><button class="c-btn c-btn--secondary" type="submit">Delete draft</button></div>
+                        </form></details>
+                    }
+                </section>
+            }
+        </div>
     </div>
 </div>

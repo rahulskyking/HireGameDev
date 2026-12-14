@@ -133,3 +133,24 @@
 .studio-jobs-list .desk-empty { padding:40px 20px; }
 @media(max-width:760px) { .studio-jobs-list .desk-layout { grid-template-columns:1fr; } .studio-jobs-list .desk-hero { align-items:flex-start; gap:18px; padding:22px; } }
 @media(max-width:600px) { .studio-jobs-list .desk-job { grid-template-columns:1fr; gap:10px; } .studio-jobs-list .desk-job-links { grid-column:auto; justify-content:flex-start; max-width:none; } .studio-jobs-list .desk-content { padding:18px; } }
+
+/* Job management: status and actions first, without changing other job pages. */
+.job-manage { gap:18px; }
+.job-manage .desk-manage-hero { padding:24px; align-items:center; gap:18px; background:var(--surface-elevated); color:var(--text); border:1px solid var(--border); border-radius:14px; }
+.job-manage .desk-kicker { color:var(--text-muted); }
+.jw.job-manage .desk-manage-hero h1 { margin:10px 0 6px; font-size:clamp(1.6rem,3vw,2.3rem); line-height:1.15; }
+.job-manage .desk-manage-hero p { color:var(--text-muted); margin-bottom:10px; overflow-wrap:anywhere; }
+.job-manage .desk-manage-hero .jw-badge { color:var(--text-muted); background:var(--surface); border-color:var(--border); }
+.job-manage .desk-manage-hero .jw-badge[data-status=Active] { color:var(--success-ink); background:var(--success-subtle); border-color:var(--success-border); }
+.job-manage .desk-manage-hero .jw-badge[data-status=Paused],.job-manage .desk-manage-hero .jw-badge[data-status=Full] { color:var(--warning-ink); background:var(--warning-subtle); border-color:var(--warning-border); }
+.job-manage .desk-manage-hero .jw-badge[data-status=Removed] { color:var(--danger-ink); background:var(--danger-subtle); border-color:var(--danger-border); }
+.job-manage-hero-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.job-manage-grid { gap:18px; }
+.job-manage-controls { grid-column:2; grid-row:1; }
+.job-manage-details { grid-column:1; grid-row:1; }
+.job-manage-grid .jw-stack { gap:16px; }
+.job-manage-grid .jw-panel { gap:16px; }
+.job-manage-controls form .c-btn { max-width:100%; }
+.job-manage-description { border-top:1px solid var(--border); }
+.job-manage-description p { padding-top:4px; }
+@media(max-width:800px) { .job-manage-controls,.job-manage-details { grid-column:auto; grid-row:auto; } .job-manage .desk-manage-hero { padding:20px; } }
