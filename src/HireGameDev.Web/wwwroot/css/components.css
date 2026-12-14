@@ -1800,3 +1800,4 @@
 .searchable-select-menu p[hidden],.searchable-select-error[hidden] { display:none; }
 .searchable-select-error { display:block; color:var(--danger-ink); font-size:.85rem; margin-top:4px; }
 .searchable-select :focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+.studio-country-field[hidden] { display:none; }

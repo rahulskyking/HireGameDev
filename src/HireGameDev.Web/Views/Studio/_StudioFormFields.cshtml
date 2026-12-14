@@ -7,9 +7,13 @@
     var canEditSlug = Model.IsOnboarding || (studio is not null && studio.CanEditSlug);
 
     var selectedCity = Model.Cities.FirstOrDefault(c => c.Id == form.CityId);
-    var selectedCityLabel = selectedCity is not null
-        ? $"{selectedCity.Name}, {selectedCity.StateCode}"
-        : string.Empty;
+    string CountryName(string code)
+    {
+        try { return new System.Globalization.RegionInfo(code).EnglishName; }
+        catch (ArgumentException) { return code; }
+    }
+    var countryCodes = Model.Cities.Select(c => c.CountryCode).Where(c => !string.IsNullOrWhiteSpace(c))
+        .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(CountryName).ToArray();
 
     var selectedSkillIds = (form.SkillIds ?? Enumerable.Empty<int>()).ToHashSet();
     var selectedCultureSlugs = (form.CultureTags ?? Enumerable.Empty<string>())
@@ -156,40 +160,23 @@
     </div>
 
     <div class="p-sg-grid-2" style="margin-top: 12px;">
-        <div class="c-field" data-combobox>
-            <label class="c-label" for="studio-city-search">Primary HQ City (India) <span aria-hidden="true">*</span></label>
-            <input id="studio-city-search"
-                   class="c-input"
-                   type="text"
-                   value="@selectedCityLabel"
-                   placeholder="Search Indian city (Bengaluru, Pune, Hyderabad, Mumbai, Chennai...)"
-                   autocomplete="off"
-                   readonly="@(isReadOnly ? "readonly" : null)"
-                   data-combobox-input />
-            <input type="hidden" name="Form.CityId" value="@form.CityId" data-combobox-value />
-            @if (!isReadOnly)
-            {
-                <ul class="c-combobox__list" role="listbox" aria-label="Indian cities" style="max-height: 200px; overflow-y: auto;">
-                    @foreach (var city in Model.Cities)
-                    {
-                        var isSelected = city.Id == form.CityId;
-                        var displayLabel = $"{city.Name}, {city.StateCode}";
-                        var aliasKeywords = string.Join(' ', city.Aliases) + " " + city.State + " " + (city.MetroGroup ?? string.Empty);
-                        <li class="c-combobox__option"
-                            role="option"
-                            aria-selected="@(isSelected ? "true" : "false")"
-                            data-combobox-option
-                            data-value="@city.Id"
-                            data-label="@displayLabel"
-                            data-search-keywords="@aliasKeywords">
-                            <span>@city.Name, @city.State</span>
-                            <span class="c-combobox__option-meta">@(city.IsHub ? $"Gaming Hub · {city.StateCode}" : city.StateCode)</span>
-                        </li>
-                    }
-                </ul>
-                <p class="c-combobox__empty" data-combobox-empty hidden>No matching Indian city found.</p>
-            }
-            <p class="c-hint">Select the primary Indian city for your studio or remote-first headquarters.</p>
+        <div class="c-field studio-location-field">
+            <div class="c-field studio-country-field" id="studio-country-field" hidden>
+                <label class="c-label" for="studio-country">Country</label>
+                <select id="studio-country" class="c-select" disabled="@(isReadOnly ? "disabled" : null)">
+                    <option value="">All countries</option>
+                    @foreach (var code in countryCodes) { <option value="@code" selected="@(string.Equals(selectedCity?.CountryCode, code, StringComparison.OrdinalIgnoreCase))">@CountryName(code)</option> }
+                </select>
+            </div>
+            <div class="c-field">
+                <label class="c-label" for="studio-city">Headquarters city <span aria-hidden="true">*</span></label>
+                <select id="studio-city" name="Form.CityId" class="c-select" disabled="@(isReadOnly ? "disabled" : null)">
+                    <option value="">Choose a city</option>
+                    @if (form.CityId > 0 && selectedCity is null) { <option value="@form.CityId" selected>Previously selected city unavailable</option> }
+                    @foreach (var city in Model.Cities) { <option value="@city.Id" selected="@(city.Id == form.CityId)" data-country="@city.CountryCode" data-search-keywords="@(city.State + " " + string.Join(' ', city.Aliases))">@city.Name, @city.StateCode, @CountryName(city.CountryCode)</option> }
+                </select>
+                <p class="c-hint">Choose your studio’s primary city. Available cities depend on the current directory.</p>
+            </div>
         </div>
 
         <div class="c-field">
@@ -202,13 +189,13 @@
                    maxlength="500"
                    readonly="@(isReadOnly ? "readonly" : null)"
                    placeholder="https://yourstudio.com" />
-            <p class="c-hint">Must start with <code>https://</code>. Domain match accelerates studio verification in <code>M1.10</code>.</p>
+            <p class="c-hint">Use an <code>https://</code> address.</p>
         </div>
     </div>
 
     <div class="c-field" style="margin-top: 12px;">
         <div class="p-sg-row" style="justify-content: space-between; gap: 8px;">
-            <label class="c-label" for="studio-gstin-input" style="margin: 0;">Indian GSTIN (optional — Indie Friendly)</label>
+            <label class="c-label" for="studio-gstin-input" style="margin: 0;">Indian GSTIN (optional)</label>
             @if (!canEditIdentity && !isReadOnly)
             {
                 <span class="c-badge c-badge--neutral">Locked while pending/verified</span>
@@ -222,7 +209,7 @@
                maxlength="20"
                readonly="@(!canEditIdentity || isReadOnly ? "readonly" : null)"
                placeholder="e.g. 27ABCDE1234F1Z5 (leave blank for unregistered indie teams)" />
-        <p class="c-hint">Optional 15-character GSTIN. Unregistered indie teams can verify via Steam/Play Store/itch.io pages, LinkedIn, or MCA/CIN on the Verification tab.</p>
+        <p class="c-hint">For studios registered in India, enter a 15-character GSTIN if applicable. You can provide other supporting information during verification.</p>
     </div>
 </section>
 
