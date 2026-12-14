@@ -13,7 +13,7 @@
 }
 <div class="td">
     <div class="td-top"><a asp-controller="Studio" asp-action="EditProfile" asp-route-studioId="@Model.Studio.StudioId">← Studio workspace</a></div>
-    <header class="td-page-header">
+    <header class="c-card td-page-header">
         <div><p>@Model.Studio.Name</p><h1>Discover candidates</h1><p>Find people by discipline, skill, location or experience.</p></div>
         <a class="c-btn c-btn--secondary" asp-controller="StudioJobs" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">View jobs</a>
     </header>
@@ -23,12 +23,12 @@
     }
     @if (Model.Results is null)
     {
-        <section class="td-empty"><h2>Studio verification required</h2><p>Candidate discovery is available to members of verified, active studios. Check your studio’s verification and account status.</p><a class="c-btn c-btn--secondary" asp-controller="Studio" asp-action="Verification" asp-route-studioId="@Model.Studio.StudioId">View verification →</a></section>
+        <section class="c-card td-empty"><h2>Studio verification required</h2><p>Candidate discovery is available to members of verified, active studios. Check your studio’s verification and account status.</p><a class="c-btn c-btn--secondary" asp-controller="Studio" asp-action="Verification" asp-route-studioId="@Model.Studio.StudioId">View verification →</a></section>
     }
     else
     {
         <div class="td-layout">
-            <aside class="td-filters"><details class="td-filter-panel" open><summary>Filters</summary><p>Choose what matters for your search.</p>
+            <aside class="c-card td-filters"><details class="td-filter-panel" open><summary>Filters</summary><p>Choose what matters for your search.</p>
                 <form asp-action="@(searchQuotaEnabled ? "StartSearch" : "Index")" method="@(searchQuotaEnabled ? "post" : "get")" class="td-form" role="search"><input type="hidden" name="studioId" value="@Model.Studio.StudioId" />
                     @if (searchQuotaEnabled) { <input type="hidden" name="intentId" value="@Guid.NewGuid()" /> }
 @if (searchQuotaEnabled && searchRun.HasValue) { <input type="hidden" name="searchRun" value="@searchRun" /> }
@@ -37,12 +37,12 @@
                     <label for="skill">Listed skill</label><select class="c-select" id="skill" name="SkillId"><option value="">Any skill</option>@foreach (var skill in Model.Skills) { <option value="@skill.Id" selected="@(search.SkillId == skill.Id)">@skill.Name</option> }</select>
                     <label for="city">City</label><select class="c-select" id="city" name="CityId"><option value="">Any city</option>@foreach (var city in Model.Cities) { <option value="@city.Id" selected="@(search.CityId == city.Id)">@city.Name, @city.StateCode</option> }</select>
                     <label for="years">Minimum experience (years)</label><input class="c-input" id="years" name="MinimumYears" type="number" min="0" max="99.9" step="0.1" value="@(search.MinimumYears?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="Any experience" />
-                    <label class="td-check"><input type="checkbox" name="RemoteOnly" value="true" checked="@search.RemoteOnly" /> Open to remote</label>
-                    <button type="submit" class="td-button">Search candidates</button><a class="td-clear" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Clear filters</a>
+                    <label class="c-check td-check"><input type="checkbox" name="RemoteOnly" value="true" checked="@search.RemoteOnly" /> Open to remote</label>
+                    <button type="submit" class="c-btn c-btn--primary">Search candidates</button><a class="c-btn c-btn--ghost td-clear" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Clear filters</a>
                 </form>
                 <p class="td-filter-note">Only profiles available to your studio are shown. Contact details stay private.</p></details>
             </aside>
-            <section class="td-results" aria-label="Candidate results">@if (searchQuota?.Enabled == true) { <p class="td-muted">@searchQuota.Used / @searchQuota.Limit Studio searches used in the last 24 hours. Unfiltered browsing and refreshing or paging the current search do not use another search.@if (searchQuota.NextAvailableAt.HasValue) { <span> Next search available: @searchQuota.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC.</span> }</p> }<div class="td-results-head"><div><h2>Candidate profiles</h2><p>Profiles are self-reported and may change.</p></div><span class="td-results-count">Page @Model.Results.Page</span></div>
+            <section class="c-card td-results" aria-label="Candidate results">@if (searchQuota?.Enabled == true) { <p class="td-muted">@searchQuota.Used / @searchQuota.Limit Studio searches used in the last 24 hours. Unfiltered browsing and refreshing or paging the current search do not use another search.@if (searchQuota.NextAvailableAt.HasValue) { <span> Next search available: @searchQuota.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC.</span> }</p> }<div class="td-results-head"><div><h2>Candidate profiles</h2><p>Profiles are self-reported and may change.</p></div><span class="td-results-count">Page @Model.Results.Page</span></div>
                 @if (Model.Results.Items.Count == 0)
                 {
                     <div class="td-empty"><h2>No candidates found</h2><p>Try fewer filters or a different skill.</p><a asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Clear filters →</a></div>
@@ -51,7 +51,7 @@
                 {
                     <div class="td-cards">@foreach (var candidate in Model.Results.Items)
                     {
-                        <article class="td-card"><div class="td-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(candidate.Name) ? "C" : candidate.Name.Trim().Substring(0, 1).ToUpperInvariant())</div><div class="td-card-main"><div class="td-card-meta"><span class="td-status">@(candidate.Availability == CandidateAvailability.ActivelyLooking ? "Actively looking" : "Open to offers")</span><span>@candidate.Category</span></div><h3><a asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl">@candidate.Name</a></h3><p>@candidate.Headline</p><div class="td-tags"><span>@candidate.Seniority</span><span>@candidate.YearsExperience.ToString("0.#") yrs</span>@if (!string.IsNullOrWhiteSpace(candidate.City)) { <span>@candidate.City</span> }@if (candidate.OpenToRemote) { <span>Open to remote</span> }</div></div><a class="td-open" asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl" aria-label="View profile of @candidate.Name">View profile</a></article>
+                        <article class="td-card"><div class="td-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(candidate.Name) ? "C" : candidate.Name.Trim().Substring(0, 1).ToUpperInvariant())</div><div class="td-card-main"><div class="td-card-meta"><span class="c-badge c-badge--success">@(candidate.Availability == CandidateAvailability.ActivelyLooking ? "Actively looking" : "Open to offers")</span><span>@candidate.Category</span></div><h3><a asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl">@candidate.Name</a></h3><p>@candidate.Headline</p><div class="td-tags"><span>@candidate.Seniority</span><span>@candidate.YearsExperience.ToString("0.#") yrs</span>@if (!string.IsNullOrWhiteSpace(candidate.City)) { <span>@candidate.City</span> }@if (candidate.OpenToRemote) { <span>Open to remote</span> }</div></div><a class="c-btn c-btn--secondary c-btn--sm td-open" asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl" aria-label="View profile of @candidate.Name">View profile</a></article>
                     }</div>
                 }
                 @if (Model.Results.Page > 1 || Model.Results.HasMore)
