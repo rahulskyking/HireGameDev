@@ -6,7 +6,7 @@ window.initJobFilterLayout = () => {
   filters.addEventListener('keydown', event => {
     if (event.key === 'Tab' && filters.open && matchMedia('(max-width: 760px)').matches) {
       const focusable = Array.from(filters.querySelectorAll('summary, a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])'))
-        .filter(element => element.getClientRects().length && !element.closest('details:not([open]) > :not(summary)'));
+        .filter(element => element.tabIndex >= 0 && element.getClientRects().length && !element.closest('details:not([open]) > :not(summary)'));
       if (focusable.length) {
         const first = focusable[0], last = focusable[focusable.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }

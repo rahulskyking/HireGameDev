@@ -3,11 +3,12 @@
   function enhance(select) {
     if (select.dataset.nativeSearch || select.hidden || select.closest('template') || Array.from(select.options).filter(o => o.value).length <= 5) return;
     select.dataset.nativeSearch = 'true';
-    const label = select.labels?.[0];
-    const name = label?.textContent.trim() || select.getAttribute('aria-label') || 'options';
+    const label = select.labels?.[0] || select.closest('.c-field, .jw-field, .jb-field')?.querySelector('label');
+    const name = select.getAttribute('aria-label') || label?.textContent.trim() || 'options';
     const wrapper = document.createElement('div'); wrapper.className = 'searchable-select';
     const details = document.createElement('details');
     const summary = document.createElement('summary'); summary.className = 'c-select';
+    if (select.getAttribute('aria-describedby')) summary.setAttribute('aria-describedby', select.getAttribute('aria-describedby'));
     const menu = document.createElement('div'); menu.className = 'searchable-select-menu';
     const search = document.createElement('input'); search.type = 'search'; search.className = 'c-input'; search.autocomplete = 'off';
     search.placeholder = `Search ${name.toLowerCase()}`; search.setAttribute('aria-label', `Search ${name.toLowerCase()} options`);
@@ -45,12 +46,18 @@
       empty.hidden = count !== 0;
     };
     summary.addEventListener('click', event => { if (select.disabled) event.preventDefault(); });
-    details.addEventListener('toggle', () => { if (details.open) { search.value = ''; render(); search.focus(); } });
+    details.addEventListener('toggle', () => { wrapper.classList.toggle('is-open', details.open); if (details.open) { search.value = ''; render(); search.focus(); } });
     details.addEventListener('keydown', event => {
       if (event.key === 'Escape' && details.open) { event.stopPropagation(); details.open = false; summary.focus(); }
     });
     search.addEventListener('input', render);
-    search.addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        const first = list.querySelector('button:not(:disabled)');
+        if (event.key === 'Enter') first?.click(); else first?.focus();
+      }
+    });
     select.addEventListener('change', updateSummary);
     select.addEventListener('searchable-options-change', () => { updateSummary(); if (details.open) render(); });
     select.addEventListener('candidate-options-change', () => { updateSummary(); if (details.open) render(); });

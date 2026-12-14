@@ -1785,6 +1785,7 @@
 /* Search inside long dropdowns; retain the native select for form submission. */
 .searchable-select-native { position:absolute !important; width:1px !important; height:1px !important; padding:0 !important; margin:0 !important; border:0 !important; opacity:0 !important; pointer-events:none; }
 .searchable-select { position:relative; min-width:0; }
+.searchable-select.is-open { z-index:30; }
 .searchable-select details { border:0; background:transparent; }
 .searchable-select.searchable-select details > summary { display:block; list-style:none; min-height:42px; padding:9px 36px 9px 12px; font-family:var(--font-body); font-size:15px; font-weight:400; line-height:1.4; cursor:pointer; overflow-wrap:anywhere; }
 .searchable-select summary::-webkit-details-marker { display:none; }

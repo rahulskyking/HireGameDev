@@ -25,6 +25,7 @@ window.initJobSkillsFilter = () => {
   function update() {
     const selected = entries.filter(entry => entry.option.selected).length;
     summary.textContent = selected ? `${selected} selected` : 'Choose skills';
+    details.querySelector('summary').setAttribute('aria-label', `Skills: ${summary.textContent}`);
     entries.forEach(entry => { entry.checkbox.disabled = selected >= 12 && !entry.option.selected; });
   }
   search.addEventListener('input', () => {
@@ -43,7 +44,11 @@ window.initJobSkillsFilter = () => {
   });
   update();
   select.hidden = true;
-  select.previousElementSibling.htmlFor = 'skill-search';
+  const fieldLabel = select.previousElementSibling;
+  if (fieldLabel?.tagName === 'LABEL') {
+    fieldLabel.removeAttribute('for');
+    fieldLabel.addEventListener('click', () => details.querySelector('summary').focus());
+  }
   help.textContent = 'Jobs must include all selected skills. Choose up to 12.';
   picker.hidden = false;
 };

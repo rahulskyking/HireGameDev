@@ -118,8 +118,10 @@
 
 /* Searchable skills filter progressively enhances the native multi-select. */
 .jb-skill-picker[hidden], .jb-skill-options label[hidden], .jb-skill-empty[hidden] { display:none; }
-.jb-skill-picker details { border:1px solid var(--control-border); border-radius:8px; background:var(--control-bg); }
-.jb-skill-picker summary { display:flex; justify-content:space-between; gap:8px; padding:10px 12px; cursor:pointer; font-size:.85rem; }
+.jb-skill-picker details { border:0; background:transparent; }
+.jb-skill-picker details > summary { display:block; list-style:none; padding:9px 36px 9px 12px; font-family:var(--font-body); font-size:15px; font-weight:400; line-height:1.4; cursor:pointer; }
+.jb-skill-picker summary::-webkit-details-marker { display:none; }
+.jb-skill-picker summary::marker { content:''; }
 .jb-skill-menu { display:grid; gap:8px; padding:0 10px 10px; }
 .jb-skill-menu > label { font-size:.78rem; }
 .jb-skill-options { display:grid; gap:2px; max-height:200px; overflow-y:auto; }
