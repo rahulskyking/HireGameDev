@@ -249,7 +249,9 @@ public static class DependencyInjection
         services.AddScoped<IRecommendationPolicyService, RecommendationPolicyService>();
         services.AddScoped<ICandidateJobRecommendationService, CandidateJobRecommendationService>();
         services.AddScoped<IStudioCandidateRecommendationService, StudioCandidateRecommendationService>();
-        services.AddScoped<IStudioCandidateDiscoveryService, StudioCandidateDiscoveryService>();
+        services.AddScoped<StudioCandidateDiscoveryService>();
+        services.AddScoped<IStudioCandidateDiscoveryService>(sp => sp.GetRequiredService<StudioCandidateDiscoveryService>());
+        services.AddScoped<IStudioSavedCandidateService, StudioSavedCandidateService>();
         services.AddScoped<ICandidateJobApplicationStateQuery, CandidateJobApplicationStateQuery>();
         services.AddOptions<ApplicationQuotaOptions>().Bind(configuration.GetSection(ApplicationQuotaOptions.SectionName))
             .Validate(x => x.Limit is >= 1 and <= 10000 && x.WindowDays is >= 1 and <= 365, "Application quota must have a valid positive limit and window.")

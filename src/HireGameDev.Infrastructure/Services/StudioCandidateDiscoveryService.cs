@@ -18,7 +18,7 @@ internal sealed class StudioCandidateDiscoveryService(AppDbContext db) : IStudio
 
     // Keep actor and Studio authorization, Candidate privacy and block checks in the same
     // query that reads profile data, including when navigating directly to a profile URL.
-    private IQueryable<CandidateProfile> Visible(Guid actorUserId, Guid studioId) =>
+    internal IQueryable<CandidateProfile> Visible(Guid actorUserId, Guid studioId) =>
         from candidate in db.CandidateProfiles.AsNoTracking()
         join candidateUser in db.Users.AsNoTracking() on candidate.UserId equals candidateUser.Id
         where actorUserId != Guid.Empty && studioId != Guid.Empty &&
@@ -32,7 +32,7 @@ internal sealed class StudioCandidateDiscoveryService(AppDbContext db) : IStudio
                 m.UserId == actorUserId && m.StudioId == b.StudioId && db.StudioProfiles.Any(s => s.Id == m.StudioId && s.DeletedAt == null)))
         select candidate;
 
-    private Task<bool> HasAccessAsync(Guid actorUserId, Guid studioId, CancellationToken ct) =>
+    internal Task<bool> HasAccessAsync(Guid actorUserId, Guid studioId, CancellationToken ct) =>
         (from studio in db.StudioProfiles.AsNoTracking()
          join member in db.StudioMembers.AsNoTracking() on studio.Id equals member.StudioId
          join actor in db.Users.AsNoTracking() on member.UserId equals actor.Id

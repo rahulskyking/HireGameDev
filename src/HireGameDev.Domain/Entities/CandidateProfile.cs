@@ -18,7 +18,7 @@ public sealed class CandidateProfile : IAuditableEntity, ISoftDeletable
     public string? PhotoPath { get; set; }
 
     /// <summary>
-    /// E.164 formatted phone number (e.g. +919876543210). Hidden from studios until shortlist or accepted invite.
+    /// E.164 formatted phone number (e.g. +919876543210). Application snapshots may reveal it after shortlist or hire; discovery does not reveal it.
     /// </summary>
     public string? Phone { get; set; }
 
