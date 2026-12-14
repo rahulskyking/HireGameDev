@@ -1,0 +1,4 @@
+.notification-item { gap:12px; }
+.notification-item--unread { border-color:var(--accent-border); }
+.notification-item footer { padding-top:10px; }
+.notification-count[hidden] { display:none; }

@@ -39,6 +39,35 @@ public sealed class PostgresFactAttribute : FactAttribute
 public sealed class JobPostgresTests
 {
     [PostgresFact]
+    public async Task Notifications_AreTransactionalPrivateAndFollowCurrentAccess()
+    {
+        await using var h = await DatabaseHarness.Create();
+        var fixture = await RetentionRaceFixture(h);
+        await using var session = h.Session();
+        var notifications = new NotificationCenter(session.Db);
+        var studio = await notifications.ListAsync(h.Owner);
+        Assert.True(studio.IsSuccess);
+        var received = Assert.Single(studio.Value.Items, x => x.Kind == "application_received");
+        Assert.Equal(1, studio.Value.UnreadCount);
+        Assert.Empty((await notifications.ListAsync(fixture.CandidateUser)).Value.Items);
+        // A different user cannot mark the studio's notification as read.
+        await notifications.MarkReadAsync(fixture.CandidateUser, received.Id);
+        Assert.Equal(1, (await notifications.ListAsync(h.Owner)).Value.UnreadCount);
+        Assert.True((await new StudioApplicationStatusService(session.Db, new TestClock())
+            .ChangeStatusAsync(h.Owner, fixture.Application, ApplicationStatus.Reviewing)).IsSuccess);
+        var candidate = await notifications.ListAsync(fixture.CandidateUser);
+        Assert.True(candidate.IsSuccess);
+        Assert.Single(candidate.Value.Items, x => x.Kind == "application_status_changed");
+        await notifications.MarkAllReadAsync(fixture.CandidateUser);
+        Assert.Equal(0, (await notifications.ListAsync(fixture.CandidateUser)).Value.UnreadCount);
+        var candidateId = await session.Db.CandidateProfiles.Where(c => c.UserId == fixture.CandidateUser).Select(c => c.Id).SingleAsync();
+        session.Db.CandidateStudioBlocks.Add(new CandidateStudioBlock { CandidateId = candidateId, StudioId = h.Studio, CreatedAt = new TestClock().UtcNow });
+        await session.Db.SaveChangesAsync();
+        Assert.Empty((await notifications.ListAsync(h.Owner)).Value.Items);
+        Assert.Equal(0, (await notifications.ListAsync(h.Owner)).Value.UnreadCount);
+    }
+
+    [PostgresFact]
     public async Task SubscriptionControls_ManualStudioOverrideAndConcurrentSearchQuota()
     {
         await using var h = await DatabaseHarness.Create();
