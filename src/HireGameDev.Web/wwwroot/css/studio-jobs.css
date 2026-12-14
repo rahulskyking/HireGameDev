@@ -114,3 +114,22 @@
 @media(max-width:480px) { .desk-job { grid-template-columns:36px minmax(0,1fr); gap:12px; }.desk-job-index { width:36px; height:36px; }.desk-job-links { grid-column:2; display:flex; justify-items:start; align-items:center; gap:16px; flex-wrap:wrap; }.desk-topline span { display:none; } }
 .desk-manage-hero { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:24px; padding:32px; border-radius:16px; background:#171713; color:#f7f6ee; }.jw .desk-manage-hero h1 { margin:16px 0 10px; font-size:clamp(2rem,4vw,3.3rem); overflow-wrap:anywhere; }.desk-manage-hero p { color:#d2d0c5; margin-bottom:16px; }.desk-manage-hero .jw-badge { color:#171713; background:#f5d900; border-color:#f5d900; }
 .jw-desk a:focus-visible,.jw-desk button:focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
+
+/* Compact, neutral treatment for the studio jobs list only. */
+.studio-jobs-list .desk-hero { min-height:0; padding:26px 28px; align-items:center; border:1px solid var(--border); border-radius:14px; background:var(--surface-elevated); color:var(--text); }
+.studio-jobs-list .desk-hero::after { content:none; }
+.studio-jobs-list .desk-kicker { color:var(--text-muted); }
+.jw.studio-jobs-list .desk-hero h1 { margin:10px 0 8px; font-size:clamp(1.8rem,3vw,2.7rem); line-height:1.1; letter-spacing:-.035em; }
+.studio-jobs-list .desk-hero p,.studio-jobs-list .desk-hero-action { color:var(--text-muted); }
+.studio-jobs-list .desk-primary { background:var(--text); color:var(--surface-elevated); border:1px solid var(--text); }
+.studio-jobs-list .desk-primary:hover { background:var(--text-muted); border-color:var(--text-muted); color:var(--surface-elevated); }
+.studio-jobs-list .desk-layout { grid-template-columns:200px minmax(0,1fr); }
+.studio-jobs-list .desk-content { padding:20px 24px; }
+.studio-jobs-list .desk-section-head { padding-bottom:16px; }
+.jw.studio-jobs-list .desk-section-head h2 { font-size:1.35rem; }
+.studio-jobs-list .desk-job { grid-template-columns:minmax(0,1fr) auto; gap:16px; padding:16px 0; }
+.studio-jobs-list .desk-job-links { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:10px 16px; max-width:340px; }
+.studio-jobs-list .desk-applicants { padding:7px 10px; }
+.studio-jobs-list .desk-empty { padding:40px 20px; }
+@media(max-width:760px) { .studio-jobs-list .desk-layout { grid-template-columns:1fr; } .studio-jobs-list .desk-hero { align-items:flex-start; gap:18px; padding:22px; } }
+@media(max-width:600px) { .studio-jobs-list .desk-job { grid-template-columns:1fr; gap:10px; } .studio-jobs-list .desk-job-links { grid-column:auto; justify-content:flex-start; max-width:none; } .studio-jobs-list .desk-content { padding:18px; } }
