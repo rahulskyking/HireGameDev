@@ -25,6 +25,37 @@ namespace HireGameDev.Infrastructure.Persistence.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("HireGameDev.Domain.Entities.StudioSavedCandidate", b =>
+                {
+                    b.Property<Guid>("StudioId").HasColumnType("uuid").HasColumnName("studio_id");
+                    b.Property<Guid>("CandidateId").HasColumnType("uuid").HasColumnName("candidate_id");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamptz").HasColumnName("created_at");
+                    b.HasKey("StudioId", "CandidateId").HasName("pk_studio_saved_candidates");
+                    b.HasIndex("CandidateId").HasDatabaseName("ix_studio_saved_candidates_candidate");
+                    b.HasIndex("StudioId", "CreatedAt", "CandidateId").IsDescending(false, true, false).HasDatabaseName("ix_studio_saved_candidates_studio_created");
+                    b.ToTable("studio_saved_candidates", (string)null);
+                });
+
+            modelBuilder.Entity("HireGameDev.Domain.Entities.CandidateJobInvitation", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid").HasColumnName("id");
+                    b.Property<Guid>("StudioId").HasColumnType("uuid").HasColumnName("studio_id");
+                    b.Property<Guid>("CandidateId").HasColumnType("uuid").HasColumnName("candidate_id");
+                    b.Property<Guid>("JobId").HasColumnType("uuid").HasColumnName("job_id");
+                    b.Property<Guid?>("SentByUserId").HasColumnType("uuid").HasColumnName("sent_by_user_id");
+                    b.Property<string>("Status").IsRequired().HasColumnType("text").HasColumnName("status");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamptz").HasColumnName("created_at");
+                    b.Property<DateTimeOffset>("UpdatedAt").HasColumnType("timestamptz").HasColumnName("updated_at");
+                    b.Property<uint>("Version").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("xid").HasColumnName("xmin");
+                    b.HasKey("Id").HasName("pk_candidate_job_invitations");
+                    b.HasIndex("CandidateId", "JobId").IsUnique().HasDatabaseName("ux_candidate_job_invitations_candidate_job");
+                    b.HasIndex("CandidateId", "CreatedAt", "Id").IsDescending(false, true, false).HasDatabaseName("ix_candidate_job_invitations_inbox");
+                    b.HasIndex("StudioId", "CreatedAt").HasDatabaseName("ix_candidate_job_invitations_studio_created");
+                    b.HasIndex("JobId").HasDatabaseName("ix_candidate_job_invitations_job_id");
+                    b.HasIndex("SentByUserId").HasDatabaseName("ix_candidate_job_invitations_sent_by_user_id");
+                    b.ToTable("candidate_job_invitations", null, t => t.HasCheckConstraint("ck_candidate_job_invitations_status", "status IN ('pending','interested','declined','withdrawn')"));
+                });
+
             modelBuilder.Entity("HireGameDev.Domain.Entities.JobApplication", b =>
                 {
                     b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid").HasColumnName("id");
@@ -2657,6 +2688,20 @@ namespace HireGameDev.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("HireGameDev.Domain.Entities.StudioSavedCandidate", b =>
+                {
+                    b.HasOne("HireGameDev.Domain.Entities.StudioProfile", null).WithMany().HasForeignKey("StudioId").OnDelete(DeleteBehavior.Cascade).IsRequired().HasConstraintName("fk_studio_saved_candidates_studio_profiles_studio_id");
+                    b.HasOne("HireGameDev.Domain.Entities.CandidateProfile", null).WithMany().HasForeignKey("CandidateId").OnDelete(DeleteBehavior.Cascade).IsRequired().HasConstraintName("fk_studio_saved_candidates_candidate_profiles_candidate_id");
+                });
+
+            modelBuilder.Entity("HireGameDev.Domain.Entities.CandidateJobInvitation", b =>
+                {
+                    b.HasOne("HireGameDev.Domain.Entities.StudioProfile", null).WithMany().HasForeignKey("StudioId").OnDelete(DeleteBehavior.Cascade).IsRequired().HasConstraintName("fk_candidate_job_invitations_studio_profiles_studio_id");
+                    b.HasOne("HireGameDev.Domain.Entities.CandidateProfile", null).WithMany().HasForeignKey("CandidateId").OnDelete(DeleteBehavior.Cascade).IsRequired().HasConstraintName("fk_candidate_job_invitations_candidate_profiles_candidate_id");
+                    b.HasOne("HireGameDev.Domain.Entities.Job", null).WithMany().HasForeignKey("JobId").OnDelete(DeleteBehavior.Cascade).IsRequired().HasConstraintName("fk_candidate_job_invitations_jobs_job_id");
+                    b.HasOne("HireGameDev.Infrastructure.Identity.ApplicationUser", null).WithMany().HasForeignKey("SentByUserId").OnDelete(DeleteBehavior.SetNull).HasConstraintName("fk_candidate_job_invitations_users_sent_by_user_id");
                 });
 
             modelBuilder.Entity("HireGameDev.Domain.Entities.CandidateProfile", b =>

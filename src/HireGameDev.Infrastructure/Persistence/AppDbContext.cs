@@ -57,6 +57,10 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser, Applicatio
 
     public DbSet<CandidateSavedJob> CandidateSavedJobs => Set<CandidateSavedJob>();
 
+    public DbSet<StudioSavedCandidate> StudioSavedCandidates => Set<StudioSavedCandidate>();
+
+    public DbSet<CandidateJobInvitation> CandidateJobInvitations => Set<CandidateJobInvitation>();
+
     public DbSet<CandidateStudioBlock> CandidateStudioBlocks => Set<CandidateStudioBlock>();
 
     public DbSet<StudioProfile> StudioProfiles => Set<StudioProfile>();
