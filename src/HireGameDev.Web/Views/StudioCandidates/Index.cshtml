@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/candidate-discovery.css" asp-append-version="true" />
 }
-<div class="jb candidate-discovery">
+<div class="jb candidate-discovery candidate-discovery--browse">
     <div class="candidate-discovery-nav"><a asp-controller="Studio" asp-action="EditProfile" asp-route-studioId="@Model.Studio.StudioId">← Studio workspace</a><div class="candidate-discovery-nav-actions"><a asp-controller="StudioSavedCandidates" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Saved candidates</a><a asp-controller="StudioJobs" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">View jobs →</a></div></div>
     <header class="jb-hero"><div><span class="jb-eyebrow">@Model.Studio.Name · CANDIDATE DISCOVERY</span><h1>Find your next teammate.</h1><p>Browse discoverable profiles and find people with the skills your team needs.</p></div></header>
     @if (TempData["SavedCandidateMessage"] is string savedMessage) { <div class="c-alert c-alert--info" role="status">@savedMessage</div> }
@@ -56,11 +56,14 @@
             {
                 @foreach (var candidate in Model.Results.Items)
                 {
-                    <article class="jb-job candidate-discovery-card">
-                        <div class="jb-job-top"><div class="jb-studio"><span class="jb-monogram" aria-hidden="true">@(string.IsNullOrWhiteSpace(candidate.Name) ? "C" : candidate.Name.Trim().Substring(0, 1).ToUpperInvariant())</span><div><span class="jb-muted">@candidate.Category</span><span class="jb-verified">@(candidate.Availability == CandidateAvailability.ActivelyLooking ? "Actively looking" : "Open to offers")</span></div></div></div>
-                        <div><h2><a asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl">@candidate.Name</a></h2><p class="jb-job-preview">@candidate.Headline</p></div>
-                        <div class="jb-tags"><span>@candidate.Seniority</span><span>@candidate.YearsExperience.ToString("0.#") years of experience</span>@if (!string.IsNullOrWhiteSpace(candidate.City)) { <span>@candidate.City</span> }@if (candidate.OpenToRemote) { <span>Open to remote</span> }</div>
-                        <footer><span class="jb-muted">Live profile</span><a asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl" aria-label="View profile of @candidate.Name">View profile →</a></footer>
+                    <article class="candidate-result">
+                        <span class="candidate-result-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(candidate.Name) ? "C" : candidate.Name.Trim().Substring(0, 1).ToUpperInvariant())</span>
+                        <div class="candidate-result-body">
+                            <div class="candidate-result-heading"><h3><a asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl">@candidate.Name</a></h3><span class="candidate-result-availability">@(candidate.Availability == CandidateAvailability.ActivelyLooking ? "Actively looking" : "Open to offers")</span></div>
+                            @if (!string.IsNullOrWhiteSpace(candidate.Headline)) { <p class="candidate-result-headline">@candidate.Headline</p> }
+                            <ul class="candidate-result-facts" aria-label="Candidate details"><li>@candidate.Category</li><li>@candidate.Seniority</li><li>@candidate.YearsExperience.ToString("0.#") years of experience</li>@if (!string.IsNullOrWhiteSpace(candidate.City)) { <li>@candidate.City</li> }@if (candidate.OpenToRemote) { <li>Open to remote</li> }</ul>
+                        </div>
+                        <a class="candidate-result-link" asp-action="Detail" asp-route-candidateId="@candidate.Id" asp-route-studioId="@Model.Studio.StudioId" asp-route-returnUrl="@returnUrl" aria-label="View profile of @candidate.Name">View profile <span aria-hidden="true">→</span></a>
                     </article>
                 }
             }
