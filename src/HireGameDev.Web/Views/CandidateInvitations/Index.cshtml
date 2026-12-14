@@ -2,19 +2,29 @@
 @using HireGameDev.Domain.Rules
 @model IReadOnlyList<CandidateInvitationItem>
 @{ ViewData["Title"] = "Job invitations"; }
-@section Styles { <meta name="robots" content="noindex, nofollow" /><link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" /> }
-<div class="jb">
+@section Styles { <meta name="robots" content="noindex, nofollow" /><link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/invitations.css" asp-append-version="true" /> }
+<div class="jb invite-page">
     <partial name="_CandidateJobsNav" />
-    <header class="jb-hero"><div><span class="jb-eyebrow">YOUR JOBS</span><h1>Job invitations.</h1><p>Studios have invited you to consider these roles. You decide whether to apply.</p></div></header>
+    <header class="jb-hero"><div><span class="jb-eyebrow">YOUR JOBS</span><h1>Job invitations</h1><p>Review invitations from studios and decide whether to apply.</p></div></header>
     @if (TempData["InvitationMessage"] is string message) { <div class="c-alert c-alert--info" role="status">@message</div> }
-    <section class="jb-stack" aria-labelledby="invitations-heading"><div class="jb-results-head"><h2 id="invitations-heading">Invitations</h2></div>
-        <p class="jb-muted">Expressing interest doesn’t apply for the job or share your contact details. Blocked studios aren’t shown.</p>
-        @if (Model.Count == 0) { <section class="jb-panel jb-empty"><h2>No invitations yet.</h2><p>Invitations from studios will appear here.</p></section> }
+    <section class="jb-stack" aria-labelledby="invitations-heading">
+        <div class="jb-results-head"><h2 id="invitations-heading">Your invitations</h2><span class="jb-muted">@Model.Count @(Model.Count == 1 ? "invitation" : "invitations")@(Model.Count == 200 ? " shown" : "")</span></div>
+        <p class="jb-muted">A response doesn’t apply for the job or share your contact details. Blocked studios aren’t shown.</p>
+        @if (Model.Count == 0) { <section class="jb-panel jb-empty"><h2>No invitations yet</h2><p>Invitations from studios will appear here.</p></section> }
         @foreach (var item in Model)
         {
-            <article class="jb-job"><div class="jb-studio"><span class="jb-monogram" aria-hidden="true">@(string.IsNullOrWhiteSpace(item.StudioName) ? "S" : item.StudioName.Trim().Substring(0, 1).ToUpperInvariant())</span><div><strong>@item.StudioName</strong><span class="jb-verified">@item.Status · @item.SentAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</span></div></div><h2>@item.JobTitle</h2>
-                @if (item.JobAvailable) { <a asp-controller="PublicJobs" asp-action="Detail" asp-route-slug="@item.JobSlug">View job and apply →</a> } else { <p class="jb-muted">This job is no longer accepting applications.</p> }
-                @if (item.Status == CandidateInvitationStatus.Pending) { <footer><form asp-action="Respond" asp-route-id="@item.Id" method="post"><input type="hidden" name="response" value="Declined" /><button type="submit" class="c-btn c-btn--secondary">Decline</button></form>@if (item.JobAvailable) { <form asp-action="Respond" asp-route-id="@item.Id" method="post"><input type="hidden" name="response" value="Interested" /><button type="submit" class="c-btn c-btn--primary">I’m interested</button></form> }</footer> }
+            var statusLabel = item.Status switch { CandidateInvitationStatus.Pending => "Awaiting response", CandidateInvitationStatus.Interested => "Interested", CandidateInvitationStatus.Declined => "Declined", CandidateInvitationStatus.Withdrawn => "Withdrawn", _ => "Unavailable" };
+            <article class="jb-job invite-card" aria-labelledby="invitation-@item.Id">
+                <div class="invite-card-top"><div class="jb-studio"><span class="jb-monogram" aria-hidden="true">@(string.IsNullOrWhiteSpace(item.StudioName) ? "S" : item.StudioName.Trim().Substring(0, 1).ToUpperInvariant())</span><div><strong>@item.StudioName</strong><p class="jb-muted">Invited @item.SentAt.ToUniversalTime().ToString("dd MMM yyyy") · UTC</p></div></div><span class="c-badge @(item.Status == CandidateInvitationStatus.Pending ? "c-badge--accent" : "c-badge--neutral")">@statusLabel</span></div>
+                <div><h2 id="invitation-@item.Id">@item.JobTitle</h2>
+                    @if (!item.JobAvailable) { <p class="jb-muted">This job is no longer accepting applications.</p> }
+                    else if (item.Status == CandidateInvitationStatus.Interested) { <p class="jb-muted">Your interest was shared with the studio. Apply separately to be considered.</p> }
+                    else if (item.Status == CandidateInvitationStatus.Pending) { <p class="jb-muted">The studio will see your response. It can’t be changed here after you respond.</p> }
+                </div>
+                <footer class="invite-card-actions">
+                    @if (item.JobAvailable) { <a class="invite-view-link" asp-controller="PublicJobs" asp-action="Detail" asp-route-slug="@item.JobSlug" aria-label="View @item.JobTitle at @item.StudioName">View job →</a> }
+                    @if (item.Status == CandidateInvitationStatus.Pending) { <div class="invite-response-actions"><form asp-action="Respond" asp-route-id="@item.Id" method="post"><input type="hidden" name="response" value="Declined" /><button type="submit" class="c-btn c-btn--secondary c-btn--sm" aria-label="Decline invitation for @item.JobTitle at @item.StudioName">Decline</button></form>@if (item.JobAvailable) { <form asp-action="Respond" asp-route-id="@item.Id" method="post"><input type="hidden" name="response" value="Interested" /><button type="submit" class="c-btn c-btn--primary c-btn--sm" aria-label="Express interest in @item.JobTitle at @item.StudioName">I’m interested</button></form> }</div> }
+                </footer>
             </article>
         }
         @if (Model.Count == 200) { <p class="jb-muted">Showing your 200 most recent invitations.</p> }
