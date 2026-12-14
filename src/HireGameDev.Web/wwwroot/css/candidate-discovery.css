@@ -10,3 +10,20 @@
 .candidate-suggestions-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
 
 .candidate-discovery-nav-actions { display:flex; flex-wrap:wrap; gap:16px; }
+
+/* Saved profiles use a compact list while keeping discovery styles unchanged. */
+.saved-candidates { gap:24px; }
+.saved-candidates .jb-hero { padding:28px 0 24px; }
+.saved-candidates .jb-hero h1 { margin:10px 0; font-size:clamp(1.8rem,3vw,2.7rem); letter-spacing:-.035em; }
+.saved-candidates .jb-stack { gap:14px; }
+.saved-candidates .jb-results-head { margin-bottom:4px; }
+.saved-candidates .jb-results-head p { margin-top:4px; }
+.saved-candidate-card { gap:14px; padding:20px; }
+.saved-candidate-main { display:flex; align-items:flex-start; gap:12px; min-width:0; }
+.saved-candidate-identity { min-width:0; }
+.saved-candidate-card h2 { font-size:1.1rem; }
+.saved-candidate-card .jb-job-preview { color:var(--text-muted); font-size:.88rem; }
+.saved-candidate-availability { color:var(--success-ink); font-size:.75rem; margin-top:4px !important; }
+.saved-candidate-card footer { padding-top:12px; }
+.saved-candidate-card footer form { margin:0; }
+@media(max-width:500px) { .saved-candidate-card { padding:16px; } .saved-candidates .jb-hero { padding:20px 0; } }
