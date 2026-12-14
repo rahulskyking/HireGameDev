@@ -154,3 +154,19 @@
 .job-manage-description { border-top:1px solid var(--border); }
 .job-manage-description p { padding-top:4px; }
 @media(max-width:800px) { .job-manage-controls,.job-manage-details { grid-column:auto; grid-row:auto; } .job-manage .desk-manage-hero { padding:20px; } }
+
+/* Editor navigation and spacing are scoped to the job form. */
+.job-editor-page { gap:18px; }
+.job-editor-page .jw-heading { gap:6px; }
+.job-editor-page .jw-grid,.job-editor-page .jw-stack { gap:16px; }
+.job-editor-page .jw-panel { gap:16px; }
+.job-editor-page .jw-panel-head { padding-bottom:12px; }
+.job-editor-page .jw-fields { gap:16px; }
+.job-editor-page .jw-step { background:var(--surface-2); color:var(--text); }
+.job-editor-page section[id] { scroll-margin-top:20px; }
+.job-editor-sections { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:.8rem; }
+.job-editor-sections span { color:var(--text-muted); margin-right:4px; }
+.job-editor-sections a { color:var(--text); text-decoration:none; padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface-elevated); }
+.job-editor-sections a:hover { border-color:var(--border-strong); text-decoration:underline; }
+.job-editor-page .jw-footer { gap:12px; }
+@media(max-width:520px) { .job-editor-page .jw-footer .jw-actions { width:100%; } .job-editor-page .jw-footer .jw-actions .c-btn { flex:1 1 auto; } }

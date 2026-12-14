@@ -1,15 +1,16 @@
 @model HireGameDev.Web.Models.Jobs.JobEditorModel
 @{ ViewData["Title"] = Model.JobId.HasValue ? "Edit job" : "Create a job"; }
 @section Styles { <link rel="stylesheet" href="~/css/studio-jobs.css" asp-append-version="true" /> }
-<div class="jw">
+<div class="jw job-editor-page">
 <a asp-action="Index" asp-route-studioId="@Model.StudioId" class="jw-help">← All jobs</a>
-<header class="jw-header"><div class="jw-heading"><span class="jw-eyebrow">Hiring workspace / Job editor</span><h1>@ViewData["Title"]</h1><p class="jw-muted">Tell the right developers what they’ll build with you.</p></div><span class="jw-badge">@(Model.JobId.HasValue ? "Autosave enabled after changes" : "Save once to enable autosave")</span></header>
+<header class="jw-header"><div class="jw-heading"><span class="jw-eyebrow">Hiring workspace / Job editor</span><h1>@ViewData["Title"]</h1><p class="jw-muted">Add the role details, then preview and publish when ready.</p></div><span class="jw-badge">@(Model.JobId.HasValue ? "Autosave enabled after changes" : "Save once to enable autosave")</span></header>
 @if (TempData["StatusMessage"] is string message) { <div class="jw-notice jw-notice--success" role="status">@message</div> }
 <div class="jw-validation"><div asp-validation-summary="All" class="jw-notice jw-notice--error" role="alert"></div></div>
 <form asp-action="Save" method="post" class="jw-stack" id="job-editor" data-autosave-url="@Url.Action("Autosave", "StudioJobs")" data-unsaved="@(Model.HasUnsavedChanges ? "true" : "false")" data-autosave-stopped="@(Model.AutosaveStopped ? "true" : "false")">
 <input asp-for="StudioId" type="hidden" /><input asp-for="JobId" type="hidden" /><input asp-for="Version" type="hidden" />
+<nav class="job-editor-sections" aria-label="Job editor sections"><span>Jump to</span><a href="#job-role">Role</a><a href="#job-location">Location</a><a href="#job-compensation">Compensation</a><a href="#job-skills">Skills</a><a href="#job-description">Description</a></nav>
 <div class="jw-grid"><div class="jw-stack">
-<section class="jw-panel"><div class="jw-panel-head"><h2><span class="jw-step">01</span>The role</h2><p>A clear title and realistic experience range help the right people find you.</p></div><div class="jw-fields">
+<section class="jw-panel" id="job-role"><div class="jw-panel-head"><h2><span class="jw-step">01</span>The role</h2><p>A clear title and realistic experience range help the right people find you.</p></div><div class="jw-fields">
 <div class="jw-field jw-wide"><label asp-for="Content.Title">Job title</label><input class="c-input" asp-for="Content.Title" maxlength="100" placeholder="e.g. Unity Gameplay Developer" /><span asp-validation-for="Content.Title"></span><small>5–100 characters. No salary, contact details or ALL CAPS titles.</small></div>
 <div class="jw-field"><label asp-for="Content.Category">Discipline</label><select class="c-select" asp-for="Content.Category" asp-items="Html.GetEnumSelectList<DisciplineCategory>()"><option value="">Select an option</option></select></div>
 <div class="jw-field"><label asp-for="Content.JobType">Employment type</label><select class="c-select" asp-for="Content.JobType" asp-items="Html.GetEnumSelectList<JobType>()"><option value="">Select an option</option></select></div>
@@ -18,14 +19,14 @@
 <div class="jw-field "><label asp-for="Content.MinYears">Minimum experience (years)</label><input class="c-input" asp-for="Content.MinYears" type="number" step="0.1" min="0" max="99.9" placeholder="e.g. 1" /><span asp-validation-for="Content.MinYears"></span></div>
 <div class="jw-field "><label asp-for="Content.MaxYears">Maximum experience (optional)</label><input class="c-input" asp-for="Content.MaxYears" type="number" step="0.1" min="0" max="99.9" placeholder="No maximum" /><span asp-validation-for="Content.MaxYears"></span></div>
 </div></section>
-<section class="jw-panel"><div class="jw-panel-head"><h2><span class="jw-step">02</span>Location &amp; flexibility</h2><p>Set expectations before the first conversation.</p></div><div class="jw-fields">
+<section class="jw-panel" id="job-location"><div class="jw-panel-head"><h2><span class="jw-step">02</span>Location &amp; flexibility</h2><p>Set expectations before the first conversation.</p></div><div class="jw-fields">
 <div class="jw-field"><label asp-for="Content.WorkMode">Work arrangement</label><select class="c-select" asp-for="Content.WorkMode" asp-items="Html.GetEnumSelectList<JobWorkMode>()" data-remote-value="@((int)JobWorkMode.Remote)"><option value="">Select an option</option></select></div>
 <div class="jw-field"><label asp-for="Content.CityId">Office city</label><select class="c-select" asp-for="Content.CityId"><option value="">Select a city</option>
 @foreach (var city in Model.Cities) { <option value="@city.Id">@city.Name, @city.StateCode</option> }
 </select><small>Required for onsite / hybrid. Leave blank for Remote.</small></div>
 <label class="jw-check"><input asp-for="Content.RelocationAssistance" /> Relocation assistance available</label>
 </div></section>
-<section class="jw-panel"><div class="jw-panel-head"><h2><span class="jw-step">03</span>Compensation &amp; hiring</h2><p>Transparent pay is required to publish. Keep the range focused on this role.</p></div><div class="jw-fields">
+<section class="jw-panel" id="job-compensation"><div class="jw-panel-head"><h2><span class="jw-step">03</span>Compensation &amp; hiring</h2><p>Transparent pay is required to publish. Keep the range focused on this role.</p></div><div class="jw-fields">
 <div class="jw-field"><label asp-for="Content.PayUnit">Salary unit</label><select class="c-select" asp-for="Content.PayUnit" asp-items="Html.GetEnumSelectList<JobPayUnit>()"><option value="">Select an option</option></select><small>LPA for full-time / part-time. Monthly INR for contracts / internships.</small></div>
 <div class="jw-field "><label asp-for="Content.Openings">Number of openings</label><input class="c-input" asp-for="Content.Openings" type="number" step="1" min="1" max="50" /><span asp-validation-for="Content.Openings"></span></div>
 <div class="jw-field "><label asp-for="Content.SalaryMin">Minimum salary</label><input class="c-input" asp-for="Content.SalaryMin" type="number" step="0.01" min="0.01" placeholder="e.g. 10" /><span asp-validation-for="Content.SalaryMin"></span></div>
@@ -61,12 +62,12 @@
 </div>
 }</div></details>
 </section>
-<section class="jw-panel"><div class="jw-panel-head"><h2><span class="jw-step">05</span>Describe the opportunity</h2><p>What will they build? Who will they work with? What does success look like?</p></div>
+<section class="jw-panel" id="job-description"><div class="jw-panel-head"><h2><span class="jw-step">05</span>Describe the opportunity</h2><p>What will they build? Who will they work with? What does success look like?</p></div>
 <div class="jw-field"><label asp-for="Content.Description">Job description</label><textarea class="c-input" asp-for="Content.Description" rows="14" maxlength="8000" placeholder="About the role&#10;&#10;What you’ll do&#10;&#10;What you’ll bring&#10;&#10;Team &amp; benefits"></textarea><span asp-validation-for="Content.Description"></span><small>100–8,000 characters to publish. Plain text only. Do not include contact details or application links.</small></div>
 </section>
 </div><aside class="jw-stack" aria-label="Saving and publishing guidance">
-<section class="jw-panel"><span class="jw-eyebrow">Good to know</span><h2>Your draft, your pace.</h2><p class="jw-help">Save incomplete details now. Nothing goes live until you explicitly publish a saved job.</p><hr /><h2>Before publishing</h2><ul class="jw-help"><li>Verified, non-suspended Studio</li><li>Complete role, location &amp; salary</li><li>3–12 skills; at least one required</li><li>Clear description without contact details</li></ul><p class="jw-help">Warnings are suggestions, not approval gates. Publication limits and duplicate checks still apply.</p></section>
-<div class="jw-note"><strong>Save safely.</strong><p>After the first manual save, changed content is saved every 30 seconds. Conflicts or errors stop autosave; your current text stays here. Manual Save always works without JavaScript.</p><noscript><p>JavaScript is off. Use the Save button to keep your changes.</p></noscript></div>
+<section class="jw-panel"><h2>Before publishing</h2><p class="jw-help">You can save an incomplete draft. Nothing goes live until you publish it.</p><ul class="jw-help"><li>Verified, non-suspended Studio</li><li>Complete role, location &amp; salary</li><li>3–12 skills; at least one required</li><li>Clear description without contact details</li></ul><p class="jw-help">Warnings are suggestions, not approval gates. Publication limits and duplicate checks still apply.</p></section>
+<div class="jw-note"><strong>Save safely.</strong><p>After the first manual save, changed content is saved every 30 seconds. Conflicts or errors stop autosave; your current text stays here. Use Save to save manually, including when JavaScript is off.</p><noscript><p>JavaScript is off. Use the Save button to keep your changes.</p></noscript></div>
 </aside></div>
 <footer class="jw-panel jw-footer"><div class="jw-row"><div><p id="job-save-status" class="jw-help" role="status" aria-live="polite">@(Model.HasUnsavedChanges ? "Unsaved changes — review the error above." : Model.JobId.HasValue ? "Saved. Autosave runs after changes." : "New draft — save manually to begin.")</p><a id="job-reload" href="" hidden>Reload saved version (discards unsaved changes)</a></div><div class="jw-actions"><button class="c-btn c-btn--secondary" type="submit">@(Model.JobId.HasValue ? "Save changes" : "Save draft")</button><button class="c-btn c-btn--primary" type="submit" name="destination" value="preview">Save &amp; preview →</button></div></div></footer>
 </form>
