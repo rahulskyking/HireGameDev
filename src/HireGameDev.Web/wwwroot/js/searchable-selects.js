@@ -7,7 +7,7 @@
     const name = label?.textContent.trim() || select.getAttribute('aria-label') || 'options';
     const wrapper = document.createElement('div'); wrapper.className = 'searchable-select';
     const details = document.createElement('details');
-    const summary = document.createElement('summary');
+    const summary = document.createElement('summary'); summary.className = 'c-select';
     const menu = document.createElement('div'); menu.className = 'searchable-select-menu';
     const search = document.createElement('input'); search.type = 'search'; search.className = 'c-input'; search.autocomplete = 'off';
     search.placeholder = `Search ${name.toLowerCase()}`; search.setAttribute('aria-label', `Search ${name.toLowerCase()} options`);

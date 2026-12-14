@@ -1785,10 +1785,11 @@
 /* Search inside long dropdowns; retain the native select for form submission. */
 .searchable-select-native { position:absolute !important; width:1px !important; height:1px !important; padding:0 !important; margin:0 !important; border:0 !important; opacity:0 !important; pointer-events:none; }
 .searchable-select { position:relative; min-width:0; }
-.searchable-select details { border:1px solid var(--control-border); border-radius:var(--radius-sm); background:var(--control-bg); }
-.searchable-select summary { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:9px 12px; cursor:pointer; overflow-wrap:anywhere; }
-.searchable-select summary::after { content:'⌄'; flex:none; }
-.searchable-select summary[aria-disabled='true'] { cursor:not-allowed; color:var(--disabled-text); background:var(--disabled-bg); }
+.searchable-select details { border:0; background:transparent; }
+.searchable-select.searchable-select details > summary { display:block; list-style:none; min-height:42px; padding:9px 36px 9px 12px; font-family:var(--font-body); font-size:15px; font-weight:400; line-height:1.4; cursor:pointer; overflow-wrap:anywhere; }
+.searchable-select summary::-webkit-details-marker { display:none; }
+.searchable-select summary::marker { content:''; }
+.searchable-select.searchable-select summary[aria-disabled='true'] { cursor:not-allowed; color:var(--disabled-text); background-color:var(--disabled-bg); border-color:var(--disabled-border); border-style:dashed; }
 .searchable-select-menu { position:absolute; z-index:25; top:calc(100% + 4px); left:0; right:0; min-width:min(200px, 100%); display:grid; gap:8px; padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-elevated); box-shadow:var(--shadow-md); }
 .searchable-select-options { display:grid; max-height:200px; overflow-y:auto; }
 .searchable-select-options button { text-align:left; padding:9px; border:0; border-radius:6px; background:transparent; color:var(--text); font:inherit; cursor:pointer; }
