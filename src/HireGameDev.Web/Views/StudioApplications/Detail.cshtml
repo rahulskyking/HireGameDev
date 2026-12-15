@@ -10,7 +10,7 @@
     var initial = string.IsNullOrWhiteSpace(candidate.FullName) ? "A" : candidate.FullName.Trim().Substring(0, 1).ToUpperInvariant();
 }
 @section Styles { <link rel="stylesheet" href="~/css/applications.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/applicant-review.css" asp-append-version="true" /> }
-<div class="ar">
+<div class="ar ui-refresh">
     <div class="ar-breadcrumb"><a asp-action="Index" asp-route-jobId="@application.JobId" asp-route-studioId="@Model.StudioId" asp-route-page="@Model.Page" asp-route-applicationStatus="@Model.Status">← Back to applicants</a><span>Applicant snapshot</span></div>
     @if (TempData["ApplicationMessage"] is string message) { <div class="ar-notice" role="status">@message</div> }
     <header class="ar-profile">

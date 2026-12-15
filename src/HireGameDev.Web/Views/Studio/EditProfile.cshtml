@@ -16,7 +16,7 @@
     };
 }
 
-<div class="p-sg-stack">
+<div class="p-sg-stack ui-refresh">
     <partial name="_WorkspaceNav" model="@(new StudioWorkspaceNavViewModel(s.Id, "profile", Model.OwnedActiveStudio, Model.Memberships))" />
 
     @if (TempData["StatusMessage"] is string statusMessage && !string.IsNullOrWhiteSpace(statusMessage))
@@ -143,7 +143,7 @@
                             <span class="c-alert__title">
                                 @(s.VerificationStatus switch
                                 {
-                                    StudioVerificationStatus.Pending => "Verification Request Under Review (24–48h SLA)",
+                                    StudioVerificationStatus.Pending => "Verification request under review",
                                     StudioVerificationStatus.Rejected => "Action Needed to Complete Studio Verification",
                                     _ => "Verify Your Studio to Unlock Public Visibility & Job Publishing"
                                 })
@@ -202,6 +202,7 @@
     </section>
 
     <form asp-controller="Studio" asp-action="EditProfile" method="post" class="p-sg-stack" novalidate>
+        <nav class="ui-section-nav" aria-label="Studio profile sections"><span>Jump to</span><a href="#studio-identity-heading">Studio details</a><a href="#studio-about-heading">About</a><a href="#studio-stack-heading">Games and tools</a><a href="#studio-titles-heading">Titles</a></nav>
         <partial name="_StudioFormFields" model="Model" />
 
         @if (s.CanEditProfile)
@@ -212,7 +213,7 @@
                         Last updated @s.UpdatedAt.ToString("dd MMM yyyy, HH:mm 'UTC'")
                     </span>
                     <button type="submit" class="c-btn c-btn--primary c-btn--lg">
-                        Save Studio Profile
+                        Save profile
                     </button>
                 </div>
             </div>

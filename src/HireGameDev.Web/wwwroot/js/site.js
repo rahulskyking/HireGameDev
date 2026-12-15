@@ -994,7 +994,7 @@
 
     if (badge) {
       var visible = hasValidValue && checkbox.checked;
-      badge.textContent = visible ? 'Visible to verified studios' : 'Current CTC: hidden';
+      badge.textContent = visible ? 'Included in future application snapshots' : 'Not included in future snapshots';
       badge.classList.toggle('c-badge--info', visible);
       badge.classList.toggle('c-badge--neutral', !visible);
     }

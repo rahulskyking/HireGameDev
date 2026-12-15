@@ -3,16 +3,17 @@
     ViewData["Title"] = "Game Developer Jobs";
     var studioUrl = ViewData["StudioUrl"] as string ?? "/";
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isCandidate = isAuthenticated && string.Equals(User.FindFirst(HireGameDevClaimTypes.AccountType)?.Value, HireGameDevRoleNames.Candidate, StringComparison.OrdinalIgnoreCase);
 }
 
-<div class="p-sg-stack">
-    <section class="p-hero" style="padding-bottom: 0;">
+<div class="p-sg-stack ui-refresh">
+    <section class="p-hero">
         <div class="p-hero__eyebrow">
             <span class="p-hero__dot" aria-hidden="true"></span>
-            <span>Candidate &amp; Public Job Board &middot; jobs.hiregamedev.com</span>
+            <span>GAME DEVELOPER JOBS</span>
         </div>
 
-        <h1>Explore game development roles.</h1>
+        <h1>Explore game development roles</h1>
         <p class="p-hero__lead">
             Explore roles from verified Studios, with salary details, skills and work mode.
         </p>
@@ -30,15 +31,19 @@
         </p>
         <div class="c-btn-group">
             <a asp-controller="PublicJobs" asp-action="Index" class="c-btn c-btn--secondary">Browse jobs</a>
-            @if (isAuthenticated)
+            @if (isCandidate)
             {
-                <a asp-controller="Candidate" asp-action="Profile" class="c-btn c-btn--primary">Developer Profile &amp; Onboarding</a>
-                <a asp-controller="Account" asp-action="Manage" class="c-btn c-btn--secondary">Account Settings</a>
+                <a asp-controller="Candidate" asp-action="Profile" class="c-btn c-btn--primary">Your profile</a>
+                <a asp-controller="Account" asp-action="Manage" class="c-btn c-btn--secondary">Account settings</a>
+            }
+            else if (isAuthenticated)
+            {
+                <a asp-controller="Account" asp-action="Manage" class="c-btn c-btn--secondary">Account settings</a>
             }
             else
             {
-                <a asp-controller="Account" asp-action="Register" class="c-btn c-btn--primary">Create Developer Account</a>
-                <a asp-controller="Account" asp-action="Login" class="c-btn c-btn--secondary">Sign In</a>
+                <a asp-controller="Account" asp-action="Register" class="c-btn c-btn--primary">Create account</a>
+                <a asp-controller="Account" asp-action="Login" class="c-btn c-btn--secondary">Sign in</a>
             }
             <a href="@studioUrl" class="c-btn c-btn--ghost">Hiring for a studio? &rarr;</a>
         </div>

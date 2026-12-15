@@ -6,8 +6,7 @@
 
     var isStudioDiscoverable = CandidateProfileRules.IsDiscoverableByStudios(p.IsDiscoverable, c.TotalScore)
         && p.Availability != CandidateAvailability.NotLooking;
-    var showCurrentCtcToStudio = CandidateProfileRules.ShouldDisplayCurrentCtcToStudio(p.CurrentCtcLpa, p.ShowCurrentCtc);
-    var isPhoneVisibleToStudio = CandidateProfileRules.IsPhoneVisibleToStudio(isShortlisted: false);
+    var visibleTitles = Model.PublicProof.ShippedTitles.Where(title => !title.IsNda).ToArray();
 
     var availabilityBadge = p.Availability switch
     {
@@ -23,7 +22,7 @@
     var workspaceNav = new CandidateWorkspaceNavViewModel("preview", c.TotalScore, Model.BlockedStudiosCount);
 }
 
-<div class="p-sg-stack">
+<div class="p-sg-stack ui-refresh">
     <partial name="_WorkspaceNav" model="workspaceNav" />
 
     <!-- Studio-Perspective Context Banner -->
@@ -51,15 +50,15 @@
                         }
                     </span>
                     <p style="margin: 4px 0 0 0;">
-                        This preview shows information intended for verified studios. Available Studio views may show a smaller selection; eligibility also depends on the job and your privacy settings.
-                        Phone and direct email remain locked until you are shortlisted, NDA credits stay redacted,
+                        This is a preview, not an application. Studio discovery views may show a smaller selection. Contact details, compensation and confidential game credits are not shown in discovery. Application snapshots have separate sharing rules.
+
                         @if (Model.BlockedStudiosCount > 0)
                         {
-                            <span>and <strong>@Model.BlockedStudiosCount blocked @(Model.BlockedStudiosCount == 1 ? "studio" : "studios")</strong> cannot discover or open this profile.</span>
+                            <span><strong>@Model.BlockedStudiosCount blocked @(Model.BlockedStudiosCount == 1 ? "studio" : "studios")</strong> cannot discover or open this profile.</span>
                         }
                         else
                         {
-                            <span>and you can hide your profile from specific employers anytime in Privacy &amp; Settings.</span>
+                            <span>You can hide your profile from specific studios in Privacy &amp; Settings.</span>
                         }
                     </p>
                 </div>
@@ -126,70 +125,7 @@
 
         <hr />
 
-        <!-- Explicit Studio Lock Indicators (Blueprint Page 33 verbatim) -->
-        <div class="p-sg-grid-3">
-            <div>
-                <span class="c-label">Expected Compensation &amp; Notice</span>
-                <div class="c-badge-row" style="margin-top: 6px; gap: 6px;">
-                    @if (p.ExpectedCtcLpa.HasValue)
-                    {
-                        <span class="c-comp-pill">&#8377; @p.ExpectedCtcLpa.Value.ToString("0.##") LPA</span>
-                    }
-                    else
-                    {
-                        <span class="c-badge c-badge--neutral">Expected CTC not specified</span>
-                    }
-                    <span class="c-badge c-badge--neutral">
-                        @(p.NoticePeriodDays.HasValue
-                            ? (p.NoticePeriodDays.Value == 0 ? "Immediate joiner" : $"{p.NoticePeriodDays.Value}d notice")
-                            : "Notice not specified")
-                    </span>
-                </div>
-            </div>
-
-            <div>
-                <span class="c-label">Current Compensation</span>
-                <div style="margin-top: 6px;">
-                    @if (showCurrentCtcToStudio)
-                    {
-                        <span class="c-comp-pill">&#8377; @p.CurrentCtcLpa!.Value.ToString("0.##") LPA</span>
-                    }
-                    else
-                    {
-                        <span class="c-lock-pill">
-                            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="3" y="7" width="10" height="7" rx="1.5" />
-                                <path d="M5 7V5a3 3 0 0 1 6 0v2" />
-                            </svg>
-                            <span>Current CTC: hidden</span>
-                        </span>
-                    }
-                </div>
-            </div>
-
-            <div>
-                <span class="c-label">Direct Contact</span>
-                <div class="c-badge-row" style="margin-top: 6px; gap: 6px;">
-                    @if (!isPhoneVisibleToStudio)
-                    {
-                        <span class="c-lock-pill">
-                            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="3" y="7" width="10" height="7" rx="1.5" />
-                                <path d="M5 7V5a3 3 0 0 1 6 0v2" />
-                            </svg>
-                            <span>Phone: hidden until shortlist</span>
-                        </span>
-                    }
-                    <span class="c-lock-pill">
-                        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="7" width="10" height="7" rx="1.5" />
-                            <path d="M5 7V5a3 3 0 0 1 6 0v2" />
-                        </svg>
-                        <span>Email: hidden until shortlist</span>
-                    </span>
-                </div>
-            </div>
-        </div>
+        <p class="c-hint">Contact details and compensation are not shown in studio discovery. If you apply, the submitted snapshot has separate sharing rules; a supplied phone number becomes available after shortlist or hire.</p>
     </section>
 
     <!-- Studio-Facing Skills & Evidence Matrix -->
@@ -242,19 +178,19 @@
         <section class="c-card" aria-labelledby="studio-preview-shipped-heading">
             <div class="c-card__header">
                 <div>
-                    <h2 id="studio-preview-shipped-heading" style="font-size: 20px; margin-bottom: 4px;">Shipped Game Credits (@Model.PublicProof.ShippedTitles.Count)</h2>
-                    <p class="c-hint">Shipped commercial, indie, and NDA-protected game projects.</p>
+                    <h2 id="studio-preview-shipped-heading" style="font-size: 20px; margin-bottom: 4px;">Shipped Game Credits (@visibleTitles.Length)</h2>
+                    <p class="c-hint">Public game credits. Confidential credits are not shown in discovery.</p>
                 </div>
             </div>
 
-            @if (Model.PublicProof.ShippedTitles.Count == 0)
+            @if (visibleTitles.Length == 0)
             {
                 <p class="c-hint" style="margin: 0;">No shipped credits listed yet.</p>
             }
             else
             {
                 <div class="p-sg-stack">
-                    @foreach (var pubTitle in Model.PublicProof.ShippedTitles)
+                    @foreach (var pubTitle in visibleTitles)
                     {
                         string? resolvedStoreHref = !pubTitle.IsNda &&
                                                     !string.IsNullOrWhiteSpace(pubTitle.PublicStoreUrl) &&

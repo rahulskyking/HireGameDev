@@ -2,7 +2,7 @@
 @model HireGameDev.Web.Controllers.ErasureDetailsPage
 @{ ViewData["Title"] = "Deletion request"; }
 @section Styles { <link rel="stylesheet" href="~/css/privacy-requests.css" asp-append-version="true" /> }
-<div class="privacy-page">
+<div class="privacy-page ui-refresh">
     <a class="privacy-back" asp-action="Review">← All requests</a>
     <header class="privacy-heading">
         <span class="privacy-badge">@(Model.Fulfilled ? "Marked completed" : Model.Reviewed ? "In progress" : "Awaiting review")</span>

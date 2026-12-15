@@ -14,14 +14,14 @@
 
     var subtitle = Model.IsPortalRoleLocked
         ? (isStudioPortal
-            ? "Register with your company domain or personal email. One identity can also enable a Candidate profile later."
+            ? "Register with your company or personal email to create a studio account."
             : "Showcase your skills, experience and shipped work.")
         : "Choose whether you are joining as a Game Developer or a Game Studio first.";
 
     ViewData["Title"] = heading;
 }
 
-<section class="l-auth l-auth--wide" aria-labelledby="register-heading">
+<section class="l-auth l-auth--wide ui-refresh" aria-labelledby="register-heading">
     <div class="c-auth-card">
         <header class="c-auth-card__header">
             <span class="c-auth-card__eyebrow">@eyebrow</span>
@@ -59,7 +59,7 @@
                         {
                             <span class="c-alert__title">Joining as a Game Developer (Candidate)</span>
                             <p>
-                                Always free for candidates, with gated contact privacy until shortlist.
+                                Build a profile and choose whether studios can discover you.
                                 Hiring for a studio? <a href="@Model.AlternatePortalUrl">Switch to Studio sign-up</a>.
                             </p>
                         }

@@ -1,7 +1,7 @@
 @model HireGameDev.Web.Controllers.ErasureReviewPage
 @{ ViewData["Title"] = "Deletion requests"; }
 @section Styles { <link rel="stylesheet" href="~/css/privacy-requests.css" asp-append-version="true" /> }
-<div class="privacy-page">
+<div class="privacy-page ui-refresh">
     <a class="privacy-back" asp-controller="Admin" asp-action="Index">← Admin console</a>
     <header class="privacy-heading"><span class="privacy-eyebrow">Privacy</span><h1>Deletion requests</h1><p>Review requests and handle deletion manually. <a asp-action="Process">View checklist</a></p></header>
     <nav class="privacy-tabs" aria-label="Request status">

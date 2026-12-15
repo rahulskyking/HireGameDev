@@ -1,7 +1,7 @@
 @model HireGameDev.Web.Controllers.PlanAdminPage
 @{ ViewData["Title"] = "Plans & entitlements"; }
 @section Styles { <link rel="stylesheet" href="~/css/plan-admin.css" asp-append-version="true" /> }
-<div class="plans">
+<div class="plans ui-refresh">
     <a class="plans-back" asp-controller="Admin" asp-action="Index">← Back to admin console</a>
     <partial name="_PlansNavigation" />
     <header class="plans-header">

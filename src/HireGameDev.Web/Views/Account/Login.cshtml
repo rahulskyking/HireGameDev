@@ -18,14 +18,14 @@
     var subtitle = Model.Portal switch
     {
         PortalSite.Studio => "Manage your studio profile, verification status, job listings, and applicant pipeline.",
-        PortalSite.Jobs => "Access your developer profile, shipped credits, applications, and job alerts.",
-        _ => "One verified identity works across Candidate, Studio, and Admin workspaces."
+        PortalSite.Jobs => "Access your developer profile, invitations and applications.",
+        _ => "Sign in to your account."
     };
 
     ViewData["Title"] = heading;
 }
 
-<section class="l-auth" aria-labelledby="login-heading">
+<section class="l-auth ui-refresh" aria-labelledby="login-heading">
     <div class="c-auth-card">
         <header class="c-auth-card__header">
             <span class="c-auth-card__eyebrow">@eyebrow</span>

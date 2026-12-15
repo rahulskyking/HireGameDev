@@ -5,7 +5,7 @@
     var savedMessage = TempData["CatalogMessage"] as string;
 }
 @section Styles { <link rel="stylesheet" href="~/css/plan-admin.css" asp-append-version="true" /> }
-<div class="plans" id="top">
+<div class="plans ui-refresh" id="top">
     <a class="plans-back" asp-action="Index">← Back to plans &amp; entitlements</a>
     <partial name="_PlansNavigation" />
     <header class="plans-header"><div><p class="plans-eyebrow">ADMINISTRATION <span>/</span> PLAN CONFIGURATION</p><h1>Configure the tiers<span>.</span></h1><p>Choose a tier, then open any setting to edit its value.</p></div><div class="plans-header-meta"><span class="plans-chip">ADMIN CONTROLS</span></div></header>

@@ -1,6 +1,6 @@
 @model HireGameDev.Web.Controllers.FeaturedJobsAdminPage
 @{ ViewData["Title"] = "Featured job placements"; }
-<section class="p-sg-stack">
+<section class="p-sg-stack ui-refresh">
     <a asp-controller="Admin" asp-action="Index">← Admin console</a>
     <header><h1>Featured job placements</h1><p>Manually schedule a Premium Studio's eligible job for up to 30 days. One clearly labelled placement may appear on the unfiltered first jobs page; it does not change match scores or organic ranking. This is not a billing system.</p></header>
     @if (TempData["PlacementMessage"] is string message) { <p role="status">@message</p> }

@@ -5,11 +5,11 @@
     var c = Model.StudioCounts;
 }
 
-<div class="p-sg-stack">
+<div class="p-sg-stack ui-refresh">
     <header class="p-sg-section">
         <div class="c-badge-row">
-            <span class="c-badge c-badge--accent">Admin Console &middot; hiregamedev.com/Admin</span>
-            <span class="c-badge c-badge--success">Audit-Reason Enforced (ADR-010)</span>
+            <span class="c-badge c-badge--accent">ADMIN</span>
+            <span class="c-badge c-badge--success">Audit reasons required</span>
             @if (Model.PastSlaPendingCount > 0)
             {
                 <span class="c-badge c-badge--danger">@Model.PastSlaPendingCount Pending Over 24h SLA</span>
@@ -58,10 +58,10 @@
         <section class="c-card" aria-labelledby="admin-jobs-heading">
             <div class="c-card__header">
                 <h2 id="admin-jobs-heading" style="margin: 0; font-size: 19px;">Job Moderation</h2>
-                <span class="c-badge c-badge--neutral">Phase 2 &middot; M2.5</span>
+                <span class="c-badge c-badge--neutral">Not available</span>
             </div>
             <p class="u-muted" style="margin: 0;">
-                Flagged structured job listings, compensation range checks, and studio responsiveness enforcement mount here in Phase 2.
+                Job moderation tools are not available here yet.
             </p>
         </section>
 
@@ -69,10 +69,10 @@
         <section class="c-card" aria-labelledby="admin-settings-heading">
             <div class="c-card__header">
                 <h2 id="admin-settings-heading" style="margin: 0; font-size: 19px;">Settings &amp; Trust Reports</h2>
-                <span class="c-badge c-badge--neutral">Phase 4 &middot; M4.5</span>
+                <span class="c-badge c-badge--neutral">Not available</span>
             </div>
             <p class="u-muted" style="margin: 0;">
-                Runtime <code>app_settings</code> thresholds, taxonomy CSV import/export, and candidate/studio abuse reports mount here in Phase 4.
+                Additional trust reporting tools are not available here yet.
             </p>
         </section>
     </div>

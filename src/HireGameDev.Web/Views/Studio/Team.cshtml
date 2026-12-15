@@ -4,7 +4,7 @@
     ViewData["Title"] = $"{team.StudioName} · Team & Roles";
 }
 
-<div class="p-sg-stack">
+<div class="p-sg-stack ui-refresh">
     <partial name="_WorkspaceNav" model="@(new StudioWorkspaceNavViewModel(team.StudioId, "team", Model.OwnedActiveStudio, Model.Memberships))" />
 
     @if (TempData["StatusMessage"] is string statusMessage && !string.IsNullOrWhiteSpace(statusMessage))
@@ -35,7 +35,7 @@
     <header class="p-sg-section">
         <div class="p-hero__eyebrow">
             <span class="p-hero__dot" aria-hidden="true"></span>
-            <span>Studio Workspace RBAC</span>
+            <span>STUDIO WORKSPACE</span>
         </div>
         <h1>@team.StudioName &middot; Team</h1>
         <p class="u-muted">
@@ -43,7 +43,7 @@
         </p>
     </header>
 
-    <div class="p-sg-grid-3">
+    <details class="ui-disclosure"><summary>Roles and permissions</summary><div class="p-sg-grid-3">
         <div class="c-card" style="padding: 16px;">
             <strong style="font-size: 14px;">Owner</strong>
             <p class="c-hint" style="margin: 6px 0 0 0;">Full control: studio profile, logo, URL slug (pre-verification), verification submission, and team membership.</p>
@@ -56,14 +56,14 @@
             <strong style="font-size: 14px;">Viewer</strong>
             <p class="c-hint" style="margin: 6px 0 0 0;">Read-only workspace access and preview access to unpublished studio pages (ideal for leads &amp; interviewers).</p>
         </div>
-    </div>
+    </div></details>
 
     @if (team.CanManageTeam)
     {
         <section class="c-card" aria-labelledby="add-teammate-heading">
             <div class="c-card__header">
                 <div>
-                    <h2 id="add-teammate-heading" style="font-size: 20px; margin: 0;">Add Teammate</h2>
+                    <h2 id="add-teammate-heading" style="font-size: 20px; margin: 0;">Add teammate</h2>
                     <p class="c-hint" style="margin: 4px 0 0 0;">
                         Add an existing active Studio account by its verified email address. The owner occupies one seat.
                     </p>

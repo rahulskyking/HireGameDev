@@ -9,7 +9,7 @@
     var workspaceNav = new CandidateWorkspaceNavViewModel("settings", c.TotalScore, Model.BlockedStudios.Count);
 }
 
-<div class="p-sg-stack">
+<div class="p-sg-stack ui-refresh">
     <partial name="_WorkspaceNav" model="workspaceNav" />
 
     @if (TempData["StatusMessage"] is string statusMessage && !string.IsNullOrWhiteSpace(statusMessage))
@@ -93,7 +93,7 @@
         <div class="c-card__header" style="align-items: flex-start; gap: 12px; flex-wrap: wrap;">
             <div>
                 <h1 id="privacy-settings-heading" style="font-size: 22px; margin: 0 0 4px 0;">Discoverability &amp; Compensation Privacy</h1>
-                <p class="c-hint">Control who can find your profile, signal your availability, and choose whether Current CTC stays locked.</p>
+                <p class="c-hint">Control whether studios can discover your profile and what is included when you apply.</p>
             </div>
             <a asp-controller="Candidate" asp-action="Preview" class="c-btn c-btn--secondary c-btn--sm">
                 Preview as Studio
@@ -107,8 +107,7 @@
                     <span>
                         <strong style="display: block; color: var(--text);">Allow verified studios to discover my profile in talent search</strong>
                         <span class="c-hint" style="display: block; margin-top: 4px;">
-                            When on (and your profile is &ge; 70% complete), verified game studios can view your skills, experience, non-NDA credits, and expected CTC.
-                            <strong>Phone and direct email stay hidden until shortlist</strong>, NDA projects remain redacted, and blocked studios below never see you.
+                            When on, eligible verified studios can view your discoverable profile, including skills and public work. Contact details, compensation and confidential credits are not shown in discovery. Availability and the 70% completeness requirement also apply; blocked studios cannot discover your profile.
                         </span>
                     </span>
                 </label>
@@ -130,7 +129,7 @@
                         <label asp-for="PrivacyForm.CurrentCtcLpa" class="c-label" style="margin: 0;">Current CTC (&#8377; LPA, optional)</label>
                         <span class="c-badge @(f.CurrentCtcLpa.HasValue && f.ShowCurrentCtc ? "c-badge--info" : "c-badge--neutral")"
                               data-current-ctc-status-badge>
-                            @(f.CurrentCtcLpa.HasValue && f.ShowCurrentCtc ? "Visible to verified studios" : "Current CTC: hidden")
+                            @(f.CurrentCtcLpa.HasValue && f.ShowCurrentCtc ? "Included in future application snapshots" : "Not included in future snapshots")
                         </span>
                     </div>
                     <input asp-for="PrivacyForm.CurrentCtcLpa"
@@ -147,7 +146,7 @@
                         <input asp-for="PrivacyForm.ShowCurrentCtc"
                                type="checkbox"
                                data-show-current-ctc-check />
-                        <span>Show my Current CTC on studio views (leave unchecked to display <code>Current CTC: hidden</code>)</span>
+                        <span>Include my current compensation in future application snapshots. This does not change applications already submitted.</span>
                     </label>
                 </div>
             </div>

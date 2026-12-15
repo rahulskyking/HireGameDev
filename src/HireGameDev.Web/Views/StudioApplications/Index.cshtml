@@ -1,9 +1,9 @@
 @model HireGameDev.Web.Models.Applications.ApplicantListPage
 @{ ViewData["Title"] = "Applicants"; }
 @section Styles { <link rel="stylesheet" href="~/css/applications.css" asp-append-version="true" /> }
-<div class="ap ap-desk">
+<div class="ap ap-desk ui-refresh">
     <div class="ap-topline">@if (Model.StudioId.HasValue) { <a asp-controller="StudioJobs" asp-action="Manage" asp-route-id="@Model.JobId" asp-route-studioId="@Model.StudioId">← Back to job</a> } else { <a asp-controller="StudioJobs" asp-action="Index">← Back to jobs</a> }<span>HIRING / APPLICANTS</span></div>
-    <header class="ap-hero"><div><span class="ap-hero-kicker">● &nbsp; HIRING WORKSPACE</span><h1>Meet your<br /><em>applicants.</em></h1><p>Get to know the people interested in this role. Review their submitted profile and keep their status up to date.</p></div><div class="ap-hero-aside"><span>YOUR WORKFLOW</span><strong>Review with<br />intention. ↗</strong><p>Applications for this job, in one place.</p></div></header>
+    <header class="ap-hero"><div><span class="ap-hero-kicker">HIRING WORKSPACE</span><h1>Applicants</h1><p>Review submitted profiles and keep application statuses up to date.</p></div><div class="ap-hero-aside"><span>YOUR WORKFLOW</span><strong>Review with<br />intention. ↗</strong><p>Applications for this job, in one place.</p></div></header>
     <div class="ap-workspace">
         <aside class="ap-rail"><span class="ap-rail-label">REFINE YOUR VIEW</span><h2>By status</h2><p>Choose a stage to focus on.</p>
             <form asp-action="Index" asp-route-jobId="@Model.JobId" method="get" class="ap-filter ap-filter--rail"><input type="hidden" name="studioId" value="@Model.StudioId" /><label for="applicationStatus">Application status</label><select id="applicationStatus" name="applicationStatus"><option value="">All statuses</option>@foreach (var value in new[] { ApplicationStatus.Submitted, ApplicationStatus.Reviewing, ApplicationStatus.Shortlisted, ApplicationStatus.Rejected, ApplicationStatus.Hired }) { <option value="@value" selected="@(Model.Status == value)">@value</option> }</select><button class="c-btn c-btn--secondary" type="submit">Apply filter</button></form>

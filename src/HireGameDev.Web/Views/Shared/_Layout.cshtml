@@ -71,6 +71,7 @@
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/ui-refresh.css" asp-append-version="true" />
 </head>
 <body class="@(hasCandidateBottomNav ? "has-bottom-nav" : null)">
     <a class="c-skip-link" href="#main-content">Skip to main content</a>
@@ -301,7 +302,7 @@
             <nav class="c-footer__links" aria-label="Legal">
                 <a href="/Legal/Terms">Terms</a>
                 <a href="/Legal/Privacy">Privacy</a>
-                <a href="/Legal/Grievance">DPDP Grievance</a>
+                <a href="/Legal/Grievance">Privacy contact</a>
                 <span>&copy; @DateTime.UtcNow.Year</span>
             </nav>
         </div>

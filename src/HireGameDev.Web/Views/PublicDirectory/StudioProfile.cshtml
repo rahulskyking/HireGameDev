@@ -35,7 +35,7 @@
     }
 }
 
-<div class="p-sg-stack">
+<div class="p-sg-stack ui-refresh">
     @if (s.IsPreviewMode)
     {
         <div class="c-alert c-alert--info" role="status">
@@ -286,14 +286,9 @@
         </section>
     }
 
-    <!-- Open Roles Section (Populates in M2.1) -->
     <section class="c-card" aria-labelledby="studio-open-roles-heading">
-        <div class="c-card__header">
-            <h2 id="studio-open-roles-heading" style="font-size: 20px; margin: 0;">Open Roles at @s.Name</h2>
-            <span class="c-badge c-badge--neutral">0 active roles</span>
-        </div>
-        <p class="c-hint" style="margin: 0;">
-            @s.Name does not have active job postings right now. Structured salary-transparent roles publish here once posted in Phase 2 (<code>M2.1</code>).
-        </p>
+        <h2 id="studio-open-roles-heading">Jobs at @s.Name</h2>
+        <p class="c-hint">See any currently available roles from this studio.</p>
+        <div><a href="@studioJobsUrl" class="c-btn c-btn--secondary c-btn--sm">View jobs →</a></div>
     </section>
 </div>

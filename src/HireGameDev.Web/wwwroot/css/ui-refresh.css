@@ -1,0 +1,60 @@
+/* A shared, restrained finish for workspace, account and supporting pages. */
+.ui-refresh { min-width:0; }
+.ui-refresh.p-sg-stack { gap:20px; }
+.ui-refresh > .p-sg-section { gap:10px; padding:12px 0 18px; border-bottom:1px solid var(--border); }
+.ui-refresh > .p-sg-section h1,.ui-refresh > .p-hero h1 { margin:0; font-size:clamp(1.8rem,3vw,2.7rem); line-height:1.15; letter-spacing:-.035em; overflow-wrap:anywhere; }
+.ui-refresh .p-hero__eyebrow,.ui-refresh .c-auth-card__eyebrow { color:var(--text-muted); font-family:var(--font-body); font-size:.7rem; letter-spacing:.1em; }
+.ui-refresh .p-hero__dot { background:var(--text-muted); }
+.ui-refresh > .p-hero { padding:20px 0 24px; border-bottom:1px solid var(--border); }
+.ui-refresh > .p-hero .p-hero__lead { margin-top:12px; font-size:1rem; }
+.ui-refresh .c-card { background:var(--surface-elevated); box-shadow:none; min-width:0; }
+.ui-refresh .c-card__header { flex-wrap:wrap; }
+.ui-refresh .c-card h1,.ui-refresh .c-card h2,.ui-refresh .c-card h3,.ui-refresh .c-card p { overflow-wrap:anywhere; }
+.ui-refresh .c-card__header h2 { letter-spacing:-.02em; }
+.ui-refresh .c-btn-group,.ui-refresh .p-sg-row { flex-wrap:wrap; }
+.ui-refresh .c-auth-card { background:var(--surface-elevated); box-shadow:none; gap:20px; }
+.ui-refresh .c-auth-card__title { letter-spacing:-.035em; }
+.ui-refresh.l-auth { padding-block:20px 48px; }
+.ui-refresh > .jb-hero { padding:28px 0 24px; }
+.ui-refresh > .jb-hero h1 { margin:10px 0; font-size:clamp(1.8rem,3vw,2.7rem); letter-spacing:-.035em; }
+.ui-refresh.jb > .jb-stack { gap:14px; }
+.ui-refresh.jb .jb-job { gap:14px; padding:20px; }
+.ui-refresh.ap-desk .ap-hero { min-height:0; padding:26px 28px; border:1px solid var(--border); border-radius:14px; background:var(--surface-elevated); color:var(--text); }
+.ui-refresh.ap-desk .ap-hero::after { content:none; }
+.ui-refresh.ap-desk .ap-hero-kicker,.ui-refresh.ap-desk .ap-hero p { color:var(--text-muted); }
+.ui-refresh.ap-desk .ap-hero h1 { margin:10px 0 8px; font-size:clamp(1.8rem,3vw,2.7rem); line-height:1.15; letter-spacing:-.035em; }
+.ui-refresh.ap-desk .ap-hero h1 em { color:inherit; }
+.ui-refresh.ap-desk .ap-hero-aside { display:none; }
+.ui-refresh.ap-desk .ap-board { padding:20px 24px; }
+.ui-refresh.ap-desk .ap-person { padding:16px 0; }
+.ui-refresh.ap-desk .ap-board-mark,.ui-refresh.ap-desk .ap-empty-mark { display:none; }
+.ui-refresh.plans,.ui-refresh.privacy-page,.ui-refresh.jw,.ui-refresh.ap,.ui-refresh.ar { min-width:0; }
+.ui-refresh code { overflow-wrap:anywhere; }
+@media(max-width:700px) {
+  .ui-refresh.p-sg-stack { gap:16px; }
+  .ui-refresh .c-card,.ui-refresh .c-auth-card { padding:20px; }
+  .ui-refresh.ap-desk .ap-hero { padding:22px; }
+  .ui-refresh.ap-desk .ap-board { padding:18px; }
+  .ui-refresh .c-btn-group { gap:8px; }
+}
+.ui-section-nav { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:.8rem; }
+.ui-section-nav span { color:var(--text-muted); margin-right:4px; }
+.ui-section-nav a { padding:7px 10px; color:var(--text); text-decoration:none; border:1px solid var(--border); border-radius:8px; background:var(--surface-elevated); }
+.ui-section-nav a:hover { border-color:var(--border-strong); text-decoration:underline; }
+.ui-disclosure { border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-elevated); padding:0 16px 16px; }
+.ui-disclosure > summary { padding:14px 0; cursor:pointer; font-weight:600; }
+.ui-disclosure:not([open]) { padding-bottom:0; }
+.ui-match-reasons { color:var(--text-muted); font-size:.85rem; }
+.ui-match-reasons summary { color:var(--text); cursor:pointer; font-weight:600; }
+.ui-match-reasons ul { margin:8px 0 0; padding-left:20px; }
+.ui-refresh.plans { gap:24px; padding:20px 0 48px; }
+.ui-refresh.plans .plans-header { padding:12px 0 18px; }
+.ui-refresh.plans .plans-header h1 { margin:8px 0; font-size:clamp(1.8rem,3vw,2.7rem); line-height:1.15; letter-spacing:-.035em; }
+.ui-refresh.plans .plans-panel { border-color:var(--border); background:var(--surface-elevated); }
+.ui-refresh.plans .plans-tier:hover { transform:none; }
+.ui-refresh.privacy-page .privacy-card { background:var(--surface-elevated); }
+.ui-refresh.privacy-page h1 { font-size:clamp(1.8rem,3vw,2.4rem); }
+.ui-refresh.jw .jw-grid,.ui-refresh.jw .jw-stack { gap:18px; }
+.ui-refresh.ap:not(.ap-desk) { gap:18px; }
+.ui-refresh .c-auth-card__subtitle,.ui-refresh > .p-sg-section > p { line-height:1.6; }
+@media(max-width:700px) { .ui-refresh.plans { padding:16px 0 40px; } .ui-refresh.privacy-page .privacy-card { padding:20px; } }

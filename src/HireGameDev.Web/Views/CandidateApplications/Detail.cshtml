@@ -3,7 +3,7 @@
 @model CandidateApplicationDetail
 @{ ViewData["Title"] = "Application details"; }
 @section Styles { <link rel="stylesheet" href="~/css/applications.css" asp-append-version="true" /> }
-<div class="ap ap-application-detail">
+<div class="ap ap-application-detail ui-refresh">
     <a class="ap-back" asp-action="Index">← My applications</a>
     <header class="ap-application-detail-header"><div><span class="ap-label">APPLICATION</span><h1>@Model.JobTitle</h1><p>@Model.StudioName</p></div><span class="ap-status" data-status="@Model.Status">@Model.Status</span></header>
     @if (TempData["ApplicationMessage"] is string message) { <p class="ap-note" role="status">@message</p> }
