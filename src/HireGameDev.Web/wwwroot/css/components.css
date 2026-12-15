@@ -6,11 +6,6 @@
 
 /* --------------------------------------------------------------------------
    1. Buttons (.c-btn)
-      WCAG Contrast:
-      - Primary:   12.65:1 (Light) · 15.52:1 (Dark)  [AAA]
-      - Secondary: 17.17:1 (Light) · 14.97:1 (Dark)  [AAA]
-      - Danger:     5.77:1 (Light) ·  7.09:1 (Dark)  [AA / AAA]
-      - Disabled:   4.61:1 (Light) ·  4.71:1 (Dark)  [AA legible + dashed border]
    -------------------------------------------------------------------------- */
 .c-btn {
   display: inline-flex;
@@ -201,7 +196,7 @@
 .c-input::placeholder,
 .c-textarea::placeholder {
   color: var(--text-muted);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .c-input:hover:not(:disabled),
@@ -536,7 +531,6 @@
 /* --------------------------------------------------------------------------
    5. Status & Trust Badges (.c-badge)
       Never color-only: every badge pairs border + icon + AA/AAA --*-ink text.
-      Light ratios: 5.18:1 – 6.09:1 · Dark ratios: 5.56:1 – 9.64:1
    -------------------------------------------------------------------------- */
 .c-badge-row {
   display: flex;

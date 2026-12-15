@@ -7,20 +7,20 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Cool neutral surfaces give white cards a distinct, subtle edge. */
-  --bg: #f5f7fa;
-  --surface: #f1f4f8;
-  --surface-2: #e8edf3;
-  --surface-elevated: #ffffff;
-  --text: #182230;
-  --text-muted: #465465;
-  --border: #d8e0e8;
-  --border-strong: #b7c3d1;
+  /* White background, neutral cards and fixed text colors. */
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --surface-2: #eceef1;
+  --surface-elevated: #f6f7f9;
+  --text: #20252d;
+  --text-muted: #49525e;
+  --border: #68717b;
+  --border-strong: #68717b;
 
   /* Controls retain a visible boundary against both white and tinted surfaces. */
   --control-bg: #ffffff;
-  --control-border: #778697;
-  --control-border-hover: #465465;
+  --control-border: #68717b;
+  --control-border-hover: #49525e;
 
   /* Disabled Controls (Unmistakably inactive surface + >= 4.5:1 legible label)
      #6e6b63 on #efefe9 = 4.61:1 */
@@ -31,13 +31,13 @@
   /* Yellow actions with dark text and a deeper ink for text on light surfaces. */
   --accent: #ffe600;
   --accent-hover: #fff04d;
-  --on-accent: #182230;
+  --on-accent: #20252d;
   --primary-border: #9a7600;
   --primary-border-hover: #9a7600;
   --accent-ink: #755900;
-  --accent-subtle: rgba(255, 229, 138, 0.28);
-  --accent-border: rgba(148, 112, 0, 0.36);
-  --focus-ring: #182230;
+  --accent-subtle: #fff8da;
+  --accent-border: #a78a30;
+  --focus-ring: #20252d;
 
   /* Home illustration follows the theme rather than a fixed dark panel. */
   --art-bg: #faf7e8;
@@ -53,26 +53,26 @@
   /* Semantic status uses separate colors for fills and readable text. */
   --success: #1f8a4c;
   --success-ink: #146c3b;
-  --success-subtle: rgba(20, 108, 59, 0.10);
-  --success-border: rgba(20, 108, 59, 0.30);
+  --success-subtle: #e7f0e9;
+  --success-border: #92b9a2;
 
   --warning: #b76e00;
   --warning-ink: #8a5000;
-  --warning-subtle: rgba(183, 110, 0, 0.12);
-  --warning-border: rgba(138, 80, 0, 0.32);
+  --warning-subtle: #f7eddc;
+  --warning-border: #bd9b6f;
 
   --danger: #c93a3a;
   --danger-solid: #be2f2f;
   --danger-solid-hover: #a32626;
-  --on-danger: #ffffff;
+  --on-danger: #f7f7f7;
   --danger-ink: #ab2626;
-  --danger-subtle: rgba(201, 58, 58, 0.10);
-  --danger-border: rgba(171, 38, 38, 0.30);
+  --danger-subtle: #fae9e9;
+  --danger-border: #d99e9e;
 
   --info: #2b6cb0;
   --info-ink: #1d5694;
-  --info-subtle: rgba(43, 108, 176, 0.10);
-  --info-border: rgba(29, 86, 148, 0.30);
+  --info-subtle: #e8f0f8;
+  --info-border: #93aecb;
 
   /* Elevation & Overlay */
   --shadow-sm: 0 1px 2px rgba(24, 34, 48, 0.05);
@@ -112,157 +112,144 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Surfaces & Text — Obsidian Dark
-     --text (#f4f3ee) on --bg (#0b0b0c)        = 17.71:1 (AAA)
-     --text (#f4f3ee) on --surface-2 (#1e1e21) = 14.97:1 (AAA)
-     --text-muted (#a3a199) on --bg (#0b0b0c)  =  7.60:1 (AAA)
-     --text-muted (#a3a199) on --surface-2     =  6.43:1 (AA) */
-  --bg: #0b0b0c;
-  --surface: #151517;
-  --surface-2: #1e1e21;
-  --surface-elevated: #1b1b1f;
-  --text: #f4f3ee;
-  --text-muted: #a3a199;
-  --border: #2a2a2e;
-  --border-strong: #3d3d44;
+  /* Fixed dark surfaces and readable text. */
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --surface-2: #262626;
+  --surface-elevated: #1e1e1e;
+  --text: #e0e0e0;
+  --text-muted: #b5b5b5;
+  --border: #888888;
+  --border-strong: #888888;
 
-  /* Interactive Control Border (WCAG 1.4.11 >= 3.0:1)
-     #6e6d76 on #0b0b0c = 3.85:1 · on #151517 = 3.57:1 */
-  --control-bg: #111113;
-  --control-border: #6e6d76;
-  --control-border-hover: #a3a199;
+  /* Controls retain a visible boundary against dark surfaces. */
+  --control-bg: #1e1e1e;
+  --control-border: #888888;
+  --control-border-hover: #b5b5b5;
 
   /* Disabled Controls (#85837c on #17171a = 4.71:1) */
   --disabled-bg: #17171a;
   --disabled-text: #85837c;
   --disabled-border: #303036;
 
-  /* Brand Accent (Neon Yellow on Obsidian)
-     --on-accent (#0b0b0c) on --accent (#ffe600)       = 15.52:1 (AAA)
-     --on-accent (#0b0b0c) on --accent-hover (#fff04d) = 16.70:1 (AAA)
-     --accent-ink (#ffe600) on --accent-subtle         =  9.64:1 (AAA) */
-  --accent: #ffe600;
-  --accent-hover: #fff04d;
-  --on-accent: #0b0b0c;
-  --primary-border: #ffe600;
-  --primary-border-hover: #fff04d;
-  --accent-ink: #ffe600;
-  --accent-subtle: rgba(255, 230, 0, 0.12);
-  --accent-border: rgba(255, 230, 0, 0.34);
-  --focus-ring: #ffe600;
+  /* Desaturated yellow for dark-mode accents and actions. */
+  --accent: #dcc677;
+  --accent-hover: #ebd999;
+  --on-accent: #20252d;
+  --primary-border: #dcc677;
+  --primary-border-hover: #ebd999;
+  --accent-ink: #dcc677;
+  --accent-subtle: #383326;
+  --accent-border: #8c8058;
+  --focus-ring: #dcc677;
 
   --art-bg: #1d1e1a;
   --art-grid: #ffffff0a;
-  --art-ink: #f5d900;
-  --art-orbit: #f5d90040;
-  --art-line: #ffffff35;
-  --art-inner-line: #ffffff26;
+  --art-ink: #dcc677;
+  --art-orbit: #756a45;
+  --art-line: #5b5541;
+  --art-inner-line: #4e4a3b;
   --art-icon-bg: #292a24;
   --art-highlight: rgba(255, 255, 255, 0.20);
   --art-edge: rgba(255, 255, 255, 0.07);
 
-  /* Semantic Status — Obsidian Dark
-     --success-ink (#4ce09a) on --success-subtle = 7.42:1 (AAA)
-     --warning-ink (#ffc164) on --warning-subtle = 7.57:1 (AAA)
-     --danger-ink  (#ff8080) on --danger-subtle  = 5.56:1 (AA)
-     --info-ink    (#7ec0ff) on --info-subtle    = 6.62:1 (AA)
-     --on-danger   (#0b0b0c) on --danger-solid   = 7.09:1 (AAA) */
+  /* Fixed status fills and text colors. */
   --success: #3dd68c;
   --success-ink: #4ce09a;
-  --success-subtle: rgba(61, 214, 140, 0.14);
-  --success-border: rgba(76, 224, 154, 0.34);
+  --success-subtle: #24392d;
+  --success-border: #3e6a50;
 
   --warning: #ffb84d;
   --warning-ink: #ffc164;
-  --warning-subtle: rgba(255, 184, 77, 0.14);
-  --warning-border: rgba(255, 193, 100, 0.34);
+  --warning-subtle: #3c3222;
+  --warning-border: #7d6742;
 
   --danger: #ff6b6b;
   --danger-solid: #ff6b6b;
   --danger-solid-hover: #ff8585;
-  --on-danger: #0b0b0c;
+  --on-danger: #20252d;
   --danger-ink: #ff8080;
-  --danger-subtle: rgba(255, 107, 107, 0.14);
-  --danger-border: rgba(255, 128, 128, 0.36);
+  --danger-subtle: #3e2929;
+  --danger-border: #805050;
 
   --info: #6cb4ff;
   --info-ink: #7ec0ff;
-  --info-subtle: rgba(108, 180, 255, 0.14);
-  --info-border: rgba(126, 192, 255, 0.34);
+  --info-subtle: #293545;
+  --info-border: #506b85;
 
   --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
   --overlay-scrim: rgba(0, 0, 0, 0.72);
-  --backdrop-glass: rgba(11, 11, 12, 0.88);
+  --backdrop-glass: rgba(18, 18, 18, 0.94);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
     color-scheme: dark;
 
-    --bg: #0b0b0c;
-    --surface: #151517;
-    --surface-2: #1e1e21;
-    --surface-elevated: #1b1b1f;
-    --text: #f4f3ee;
-    --text-muted: #a3a199;
-    --border: #2a2a2e;
-    --border-strong: #3d3d44;
+    --bg: #121212;
+    --surface: #1e1e1e;
+    --surface-2: #262626;
+    --surface-elevated: #1e1e1e;
+    --text: #e0e0e0;
+    --text-muted: #b5b5b5;
+    --border: #888888;
+    --border-strong: #888888;
 
-    --control-bg: #111113;
-    --control-border: #6e6d76;
-    --control-border-hover: #a3a199;
+    --control-bg: #1e1e1e;
+    --control-border: #888888;
+    --control-border-hover: #b5b5b5;
 
     --disabled-bg: #17171a;
     --disabled-text: #85837c;
     --disabled-border: #303036;
 
-    --accent: #ffe600;
-    --accent-hover: #fff04d;
-    --on-accent: #0b0b0c;
-    --primary-border: #ffe600;
-    --primary-border-hover: #fff04d;
-    --accent-ink: #ffe600;
-    --accent-subtle: rgba(255, 230, 0, 0.12);
-    --accent-border: rgba(255, 230, 0, 0.34);
-    --focus-ring: #ffe600;
+    --accent: #dcc677;
+    --accent-hover: #ebd999;
+    --on-accent: #20252d;
+    --primary-border: #dcc677;
+    --primary-border-hover: #ebd999;
+    --accent-ink: #dcc677;
+    --accent-subtle: #383326;
+    --accent-border: #8c8058;
+    --focus-ring: #dcc677;
 
     --art-bg: #1d1e1a;
     --art-grid: #ffffff0a;
-    --art-ink: #f5d900;
-    --art-orbit: #f5d90040;
-    --art-line: #ffffff35;
-    --art-inner-line: #ffffff26;
+    --art-ink: #dcc677;
+    --art-orbit: #756a45;
+    --art-line: #5b5541;
+    --art-inner-line: #4e4a3b;
     --art-icon-bg: #292a24;
     --art-highlight: rgba(255, 255, 255, 0.20);
     --art-edge: rgba(255, 255, 255, 0.07);
 
     --success: #3dd68c;
     --success-ink: #4ce09a;
-    --success-subtle: rgba(61, 214, 140, 0.14);
-    --success-border: rgba(76, 224, 154, 0.34);
+    --success-subtle: #24392d;
+    --success-border: #3e6a50;
 
     --warning: #ffb84d;
     --warning-ink: #ffc164;
-    --warning-subtle: rgba(255, 184, 77, 0.14);
-    --warning-border: rgba(255, 193, 100, 0.34);
+    --warning-subtle: #3c3222;
+    --warning-border: #7d6742;
 
     --danger: #ff6b6b;
     --danger-solid: #ff6b6b;
     --danger-solid-hover: #ff8585;
-    --on-danger: #0b0b0c;
+    --on-danger: #20252d;
     --danger-ink: #ff8080;
-    --danger-subtle: rgba(255, 107, 107, 0.14);
-    --danger-border: rgba(255, 128, 128, 0.36);
+    --danger-subtle: #3e2929;
+    --danger-border: #805050;
 
     --info: #6cb4ff;
     --info-ink: #7ec0ff;
-    --info-subtle: rgba(108, 180, 255, 0.14);
-    --info-border: rgba(126, 192, 255, 0.34);
+    --info-subtle: #293545;
+    --info-border: #506b85;
 
     --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
     --overlay-scrim: rgba(0, 0, 0, 0.72);
-    --backdrop-glass: rgba(11, 11, 12, 0.88);
+    --backdrop-glass: rgba(18, 18, 18, 0.94);
   }
 }
