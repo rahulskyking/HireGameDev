@@ -85,6 +85,29 @@ window.initJobFilterLayout = () => {
   closeButton.addEventListener('click', () => close());
   cancelButton?.addEventListener('click', () => close());
   backdrop.addEventListener('click', () => close());
+  // Keep dropdown menus inside the scrollable dialog, flipping them above a
+  // control near the bottom rather than expanding the filter grid.
+  const fields = panel.querySelector('.jb-filter-fields');
+  function positionMenu(details) {
+    if (!fields || !details.open) return;
+    const menu = details.querySelector(':scope > .searchable-select-menu, :scope > .jb-skill-menu');
+    const trigger = details.querySelector(':scope > summary');
+    if (!menu || !trigger) return;
+    const bounds = fields.getBoundingClientRect();
+    const anchor = trigger.getBoundingClientRect();
+    const below = Math.max(0, bounds.bottom - anchor.bottom - 8);
+    const above = Math.max(0, anchor.top - bounds.top - 8);
+    const openUp = below < 220 && above > below;
+    details.classList.toggle('jb-menu-up', openUp);
+    menu.style.setProperty('--jb-menu-max-height', `${Math.max(80, Math.min(260, openUp ? above : below))}px`);
+  }
+  panel.addEventListener('toggle', event => {
+    if (event.target instanceof HTMLDetailsElement && event.target !== filters) positionMenu(event.target);
+  }, true);
+  fields?.addEventListener('scroll', () => {
+    fields.querySelectorAll('details[open]').forEach(positionMenu);
+  }, { passive: true });
+
   filters.addEventListener('keydown', event => {
     if (!filters.open) return;
     if (event.key === 'Escape') {

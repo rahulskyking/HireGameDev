@@ -134,3 +134,24 @@
   .jb-discovery .jb-filter-action-buttons .c-btn--primary { flex:1; }
   .jb-discovery .jb-filter-actions { gap:10px; }
 }
+
+/* The older desktop filter grid left align-items:end on the modal flexbox. */
+.jb-discovery .jb-filters-enhanced[open] .jb-filter-content { align-items:stretch; gap:0; }
+.jb-discovery .jb-filters-enhanced .jb-filter-heading { width:100%; text-align:left; }
+.jb-discovery .jb-filters-enhanced .jb-filter-heading > div { flex:1 1 auto; min-width:0; }
+
+/* Search stays inside a floating dropdown instead of expanding the form grid. */
+.jb-discovery .jb-filters-enhanced .jb-skill-picker details,
+.jb-discovery .jb-filters-enhanced .searchable-select details { position:relative; }
+.jb-discovery .jb-filters-enhanced .jb-skill-picker details[open] { z-index:30; }
+.jb-discovery .jb-filters-enhanced .jb-filter-content .jb-skill-menu,
+.jb-discovery .jb-filters-enhanced .jb-filter-content .searchable-select-menu {
+  position:absolute; z-index:30; top:calc(100% + 4px); bottom:auto; left:0; right:0;
+  max-height:var(--jb-menu-max-height, 260px); overflow-y:auto; overscroll-behavior:contain;
+  margin:0; padding:10px; border:1px solid var(--border-strong); border-radius:10px;
+  background:var(--surface-elevated); box-shadow:0 8px 24px rgba(20,17,29,.18);
+}
+.jb-discovery .jb-filters-enhanced .jb-filter-content .jb-menu-up > .jb-skill-menu,
+.jb-discovery .jb-filters-enhanced .jb-filter-content .jb-menu-up > .searchable-select-menu { top:auto; bottom:calc(100% + 4px); }
+.jb-discovery .jb-filters-enhanced .searchable-select-options,
+.jb-discovery .jb-filters-enhanced .jb-skill-options { max-height:170px; }
