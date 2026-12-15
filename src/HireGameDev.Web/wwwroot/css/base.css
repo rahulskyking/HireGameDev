@@ -778,3 +778,10 @@ hr {
 .candidate-jobs-nav a[aria-current='page'] { border-color: var(--accent); font-weight: 700; }
 
 .c-navbar [data-notification-count][hidden] { display:none; }
+
+/* A small set of role-specific destinations stays visible; the full menu is always available. */
+.c-mobile-toggle { width:auto; min-width:36px; gap:6px; padding:0 10px; }
+.c-mobile-toggle__label { font-size:13px; font-weight:600; }
+.c-navbar__links .c-nav-link[aria-current='page'] { color:var(--accent-ink); background:var(--accent-subtle); font-weight:700; }
+@media (max-width: 1050px) { .c-navbar__links { display:none; } }
+@media (max-width: 500px) { .c-mobile-toggle__label { display:none; } }

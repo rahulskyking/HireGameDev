@@ -20,8 +20,13 @@
             <div class="home-kicker"><span aria-hidden="true"></span> THE GAME INDUSTRY, CONNECTED</div>
             <h1 id="home-heading">Where game developers and studios <em>connect.</em></h1>
             <p>Find your next opportunity or the people to build it with.</p>
+            <form class="home-search" action="@PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs")" method="get" role="search" aria-label="Search jobs">
+                <label class="u-sr-only" for="home-job-search">Search by role, studio or skill</label>
+                <input class="c-input" id="home-job-search" name="Keyword" maxlength="100" placeholder="Role, studio or skill" />
+                <button class="c-btn c-btn--primary" type="submit">Search jobs</button>
+            </form>
             <div class="home-actions">
-                <a class="c-btn c-btn--primary c-btn--lg" href="@jobsUrl">Find jobs <span aria-hidden="true">↗</span></a>
+                <a class="c-btn c-btn--primary c-btn--lg" href="@jobsUrl">Browse jobs <span aria-hidden="true">↗</span></a>
                 <a class="c-btn c-btn--secondary c-btn--lg" href="@studioUrl">Hire developers <span aria-hidden="true">↗</span></a>
             </div>
         </div>

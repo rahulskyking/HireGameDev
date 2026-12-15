@@ -90,69 +90,26 @@
             </a>
 
             <nav class="c-navbar__links" aria-label="Primary">
-                @if (currentPortal != PortalSite.Landing)
-                {
-                    <a class="c-nav-link" href="@landingUrl">Home</a>
-                }
-                <a class="c-nav-link"
-                   href="@jobsUrl"
-                   aria-current="@((currentPortal == PortalSite.Jobs && Context.Request.Path == "/") || Context.Request.Path.StartsWithSegments("/jobs") ? "page" : null)">Jobs</a>
-                <a class="c-nav-link"
-                   href="@studioUrl"
-                   aria-current="@((currentPortal == PortalSite.Studio && Context.Request.Path == "/") || Context.Request.Path.StartsWithSegments("/for-studios") ? "page" : null)">For Studios</a>
-
-                @if (hasCandidateRole && currentPortal != PortalSite.Studio)
-                {
-                    <a class="c-nav-link"
-                       href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Profile"))"
-                       aria-current="@(Context.Request.Path.StartsWithSegments("/Candidate/Profile") ? "page" : null)">Profile</a>
-                }
-
-                @if (hasCandidateRole && currentPortal != PortalSite.Studio)
-                {
-                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/saved"))">Saved jobs</a>
-                }
-
                 @if (hasCandidateRole)
                 {
-                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/applications"))">My applications</a>
-                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/invitations"))">Invitations</a>
-                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/recommended-jobs"))">Recommended jobs</a>
+                    <a class="c-nav-link" href="@jobsUrl" aria-current="@((currentPortal == PortalSite.Jobs && Context.Request.Path == "/") || Context.Request.Path.StartsWithSegments("/jobs") ? "page" : null)">Find jobs</a>
+                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/applications"))" aria-current="@(Context.Request.Path.StartsWithSegments("/candidate/applications") ? "page" : null)">Applications</a>
+                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Profile"))" aria-current="@(Context.Request.Path.StartsWithSegments("/Candidate/Profile") ? "page" : null)">Profile</a>
                 }
-
-                @if (hasStudioRole && currentPortal != PortalSite.Jobs)
+                else if (hasStudioRole)
                 {
-                    <a class="c-nav-link"
-                       href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio"))"
-                       aria-current="@(Context.Request.Path.StartsWithSegments("/Studio") ? "page" : null)">Studio</a>
-                }
-
-                @if (hasStudioRole)
-                {
+                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio"))">Workspace</a>
                     <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Jobs &amp; applicants</a>
-                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/studio/candidates"))">Discover candidates</a>
+                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/studio/candidates"))">Find candidates</a>
                 }
-
-                @if (isAuthenticated)
+                else
                 {
-                    <a class="c-nav-link"
-                       asp-controller="Account"
-                       asp-action="Manage"
-                       aria-current="@(Context.Request.Path.StartsWithSegments("/Account/Manage") ? "page" : null)">Account</a>
-                }
-
-                @if (hasAdminRole)
-                {
-                    <a class="c-nav-link"
-                       href="@(PortalNavigator.BuildPortalUrl(PortalSite.Landing, Context, "/Admin"))"
-                       aria-current="@(Context.Request.Path.StartsWithSegments("/Admin") ? "page" : null)">Admin</a>
-                }
-
-                @if (HostEnvironment.IsDevelopment())
-                {
-                    <a class="c-nav-link"
-                       href="/Dev/Styleguide"
-                       aria-current="@(Context.Request.Path.StartsWithSegments("/Dev/Styleguide") ? "page" : null)">Styleguide</a>
+                    <a class="c-nav-link" href="@jobsUrl">Find jobs</a>
+                    <a class="c-nav-link" href="@studioUrl">For studios</a>
+                    @if (hasAdminRole)
+                    {
+                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Landing, Context, "/Admin"))">Admin</a>
+                    }
                 }
             </nav>
 
@@ -233,13 +190,14 @@
                         class="c-icon-btn c-mobile-toggle"
                         aria-expanded="false"
                         aria-controls="hgd-mobile-drawer"
-                        aria-label="Toggle navigation menu"
+                        aria-label="More navigation options"
                         data-mobile-menu-toggle>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="3" y1="6" x2="21" y2="6" />
                         <line x1="3" y1="12" x2="21" y2="12" />
                         <line x1="3" y1="18" x2="21" y2="18" />
                     </svg>
+                    <span class="c-mobile-toggle__label">More</span>
                 </button>
             </div>
         </div>
@@ -247,13 +205,13 @@
         <div id="hgd-mobile-drawer" class="c-mobile-drawer">
             <div class="l-container">
                 <nav class="c-mobile-drawer__links" aria-label="Mobile navigation">
-                    <a class="c-nav-link" href="@landingUrl">Brand Home</a>
-                    <a class="c-nav-link" href="@jobsUrl">Candidate Jobs Portal</a>
+                    <a class="c-nav-link" href="@landingUrl">Home</a>
+                    <a class="c-nav-link" href="@jobsUrl">Find jobs</a>
                     <a class="c-nav-link" href="@studioUrl">For Studios</a>
 
                     @if (hasCandidateRole)
                     {
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Profile"))">Developer Profile</a>
+                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Profile"))">My profile</a>
                         <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Profile/Preview"))">Preview as Studio</a>
                         <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Settings"))">Privacy &amp; Settings</a>
                         <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/saved"))">Saved jobs</a>
@@ -264,7 +222,7 @@
 
                     @if (hasStudioRole)
                     {
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio"))">Studio Workspace</a>
+                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio"))">Studio workspace</a>
                         <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Jobs &amp; applicants</a>
                         <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/studio/candidates"))">Discover candidates</a>
                     }
@@ -276,7 +234,7 @@
 
                     @if (hasAdminRole)
                     {
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Landing, Context, "/Admin"))">Admin Console</a>
+                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Landing, Context, "/Admin"))">Admin</a>
                     }
 
                     @if (HostEnvironment.IsDevelopment())
