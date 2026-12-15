@@ -7,20 +7,20 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  /* White background, neutral cards and fixed text colors. */
-  --bg: #ffffff;
-  --surface: #f6f7f9;
-  --surface-2: #eceef1;
-  --surface-elevated: #f6f7f9;
-  --text: #20252d;
-  --text-muted: #49525e;
-  --border: #68717b;
-  --border-strong: #68717b;
+  /* Light workspace palette. */
+  --bg: #f7f7fb;
+  --surface: #ffffff;
+  --surface-2: #f1eff8;
+  --surface-elevated: #ffffff;
+  --text: #14111d;
+  --text-muted: #5b5870;
+  --border: #ececf3;
+  --border-strong: #b1adc4;
 
   /* Controls retain a visible boundary against both white and tinted surfaces. */
   --control-bg: #ffffff;
-  --control-border: #68717b;
-  --control-border-hover: #49525e;
+  --control-border: #777186;
+  --control-border-hover: #5b5870;
 
   /* Disabled Controls (Unmistakably inactive surface + >= 4.5:1 legible label)
      #6e6b63 on #efefe9 = 4.61:1 */
@@ -28,27 +28,27 @@
   --disabled-text: #6e6b63;
   --disabled-border: #c8c6be;
 
-  /* Yellow actions with dark text and a deeper ink for text on light surfaces. */
-  --accent: #ffe600;
-  --accent-hover: #fff04d;
-  --on-accent: #20252d;
-  --primary-border: #9a7600;
-  --primary-border-hover: #9a7600;
-  --accent-ink: #755900;
-  --accent-subtle: #fff8da;
-  --accent-border: #a78a30;
-  --focus-ring: #20252d;
+  /* Purple actions and darker link ink. */
+  --accent: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --on-accent: #ffffff;
+  --primary-border: #8b5cf6;
+  --primary-border-hover: #7c3aed;
+  --accent-ink: #6d28d9;
+  --accent-subtle: #f0eafd;
+  --accent-border: #c7b3f8;
+  --focus-ring: #6d28d9;
 
-  /* Home illustration follows the theme rather than a fixed dark panel. */
-  --art-bg: #faf7e8;
-  --art-grid: rgba(117, 89, 0, 0.07);
-  --art-ink: #755900;
-  --art-orbit: rgba(117, 89, 0, 0.28);
-  --art-line: rgba(117, 89, 0, 0.20);
-  --art-inner-line: rgba(117, 89, 0, 0.20);
+  /* Theme-aware illustration. */
+  --art-bg: #f1ebfe;
+  --art-grid: rgba(109, 40, 217, 0.07);
+  --art-ink: #6d28d9;
+  --art-orbit: rgba(109, 40, 217, 0.28);
+  --art-line: rgba(109, 40, 217, 0.20);
+  --art-inner-line: rgba(109, 40, 217, 0.20);
   --art-icon-bg: #ffffff;
   --art-highlight: rgba(255, 255, 255, 0.75);
-  --art-edge: rgba(117, 89, 0, 0.12);
+  --art-edge: rgba(109, 40, 217, 0.12);
 
   /* Semantic status uses separate colors for fills and readable text. */
   --success: #1f8a4c;
@@ -75,7 +75,7 @@
   --info-border: #93aecb;
 
   /* Elevation & Overlay */
-  --shadow-sm: 0 1px 2px rgba(24, 34, 48, 0.05);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
   --shadow-md: 0 4px 16px rgba(24, 34, 48, 0.08);
   --overlay-scrim: rgba(20, 19, 15, 0.52);
   --backdrop-glass: rgba(255, 255, 255, 0.94);
@@ -87,8 +87,8 @@
   --radius-pill: 999px;
 
   /* Typography */
-  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Manrope', 'DM Sans', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
 
   /* 8px Spacing Grid */
@@ -119,8 +119,8 @@
   --surface-elevated: #1e1e1e;
   --text: #e0e0e0;
   --text-muted: #b5b5b5;
-  --border: #888888;
-  --border-strong: #888888;
+  --border: #2a2a2a;
+  --border-strong: #777777;
 
   /* Controls retain a visible boundary against dark surfaces. */
   --control-bg: #1e1e1e;
@@ -132,23 +132,23 @@
   --disabled-text: #85837c;
   --disabled-border: #303036;
 
-  /* Desaturated yellow for dark-mode accents and actions. */
-  --accent: #dcc677;
-  --accent-hover: #ebd999;
-  --on-accent: #20252d;
-  --primary-border: #dcc677;
-  --primary-border-hover: #ebd999;
-  --accent-ink: #dcc677;
-  --accent-subtle: #383326;
-  --accent-border: #8c8058;
-  --focus-ring: #dcc677;
+  /* Lighter purple accents for dark mode. */
+  --accent: #a78bfa;
+  --accent-hover: #c4b5fd;
+  --on-accent: #14111d;
+  --primary-border: #a78bfa;
+  --primary-border-hover: #c4b5fd;
+  --accent-ink: #a78bfa;
+  --accent-subtle: #302743;
+  --accent-border: #7863a9;
+  --focus-ring: #a78bfa;
 
   --art-bg: #1d1e1a;
   --art-grid: #ffffff0a;
-  --art-ink: #dcc677;
-  --art-orbit: #756a45;
-  --art-line: #5b5541;
-  --art-inner-line: #4e4a3b;
+  --art-ink: #a78bfa;
+  --art-orbit: #645583;
+  --art-line: #554c6c;
+  --art-inner-line: #4d4660;
   --art-icon-bg: #292a24;
   --art-highlight: rgba(255, 255, 255, 0.20);
   --art-edge: rgba(255, 255, 255, 0.07);
@@ -193,8 +193,8 @@
     --surface-elevated: #1e1e1e;
     --text: #e0e0e0;
     --text-muted: #b5b5b5;
-    --border: #888888;
-    --border-strong: #888888;
+    --border: #2a2a2a;
+    --border-strong: #777777;
 
     --control-bg: #1e1e1e;
     --control-border: #888888;
@@ -204,22 +204,22 @@
     --disabled-text: #85837c;
     --disabled-border: #303036;
 
-    --accent: #dcc677;
-    --accent-hover: #ebd999;
-    --on-accent: #20252d;
-    --primary-border: #dcc677;
-    --primary-border-hover: #ebd999;
-    --accent-ink: #dcc677;
-    --accent-subtle: #383326;
-    --accent-border: #8c8058;
-    --focus-ring: #dcc677;
+    --accent: #a78bfa;
+    --accent-hover: #c4b5fd;
+    --on-accent: #14111d;
+    --primary-border: #a78bfa;
+    --primary-border-hover: #c4b5fd;
+    --accent-ink: #a78bfa;
+    --accent-subtle: #302743;
+    --accent-border: #7863a9;
+    --focus-ring: #a78bfa;
 
     --art-bg: #1d1e1a;
     --art-grid: #ffffff0a;
-    --art-ink: #dcc677;
-    --art-orbit: #756a45;
-    --art-line: #5b5541;
-    --art-inner-line: #4e4a3b;
+    --art-ink: #a78bfa;
+    --art-orbit: #645583;
+    --art-line: #554c6c;
+    --art-inner-line: #4d4660;
     --art-icon-bg: #292a24;
     --art-highlight: rgba(255, 255, 255, 0.20);
     --art-edge: rgba(255, 255, 255, 0.07);

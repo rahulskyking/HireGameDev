@@ -55,6 +55,31 @@ public sealed class StudioJobsController(IJobLifecycleService jobs, IStudioProfi
             ViewData["StudioPlanUsage"] = new StudioPlanUsage(entitlement.Plan, occupied, entitlement.Limit,
                 postingResult?.IsSuccess == true ? postingResult.Value : null);
         }
+        // Match applicant-list visibility rules when displaying studio-wide totals.
+        // Aggregate only; never expose a blocked, withdrawn, purged or inaccessible profile.
+        if (studio.VerificationStatus == StudioVerificationStatus.Verified)
+        {
+            var visibleApplications = from app in db.Applications.AsNoTracking()
+                join job in db.Jobs.AsNoTracking() on app.JobId equals job.Id
+                join profile in db.StudioProfiles.AsNoTracking() on job.StudioId equals profile.Id
+                join member in db.StudioMembers.AsNoTracking() on profile.Id equals member.StudioId
+                join actor in db.Users.AsNoTracking() on member.UserId equals actor.Id
+                join candidate in db.CandidateProfiles.AsNoTracking() on app.CandidateId equals candidate.Id
+                join candidateUser in db.Users.AsNoTracking() on candidate.UserId equals candidateUser.Id
+                join snapshot in db.ApplicationSnapshots.AsNoTracking() on app.Id equals snapshot.ApplicationId
+                where profile.Id == studio.StudioId && actor.Id == Actor && actor.IsActive && actor.DeletedAt == null
+                    && actor.AccountType == AccountType.Studio && profile.DeletedAt == null && profile.SuspendedAt == null
+                    && profile.VerificationStatus == StudioVerificationStatus.Verified
+                    && (member.MemberRole == StudioMemberRole.Owner || member.MemberRole == StudioMemberRole.Recruiter || member.MemberRole == StudioMemberRole.Viewer)
+                    && candidate.DeletedAt == null && candidateUser.IsActive && candidateUser.DeletedAt == null
+                    && candidateUser.AccountType == AccountType.Candidate && app.Status != ApplicationStatus.Withdrawn
+                    && app.SnapshotPurgedAt == null
+                    && !db.CandidateStudioBlocks.Any(b => b.CandidateId == candidate.Id && b.StudioId == profile.Id)
+                select app.Status;
+            var grouped = await visibleApplications.GroupBy(x => x).Select(g => new { Status = g.Key, Count = g.Count() }).ToListAsync(cancellationToken);
+            ViewData["PipelineCounts"] = grouped.ToDictionary(x => x.Status, x => x.Count);
+        }
+        ViewData["ActiveJobsCount"] = await db.Jobs.AsNoTracking().CountAsync(j => j.StudioId == studio.StudioId && j.Status == JobStatus.Active && j.ExpiresAt > clock.UtcNow, cancellationToken);
         return View(new JobListPage(studio, memberships, result.Value, status));
     }
 

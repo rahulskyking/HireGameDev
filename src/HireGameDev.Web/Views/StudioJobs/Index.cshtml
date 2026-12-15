@@ -4,9 +4,54 @@
     ViewData["Title"] = "Studio Jobs";
     var planUsage = ViewData["StudioPlanUsage"] as HireGameDev.Web.Models.Jobs.StudioPlanUsage;
     var canWrite = Model.Studio.MemberRole is StudioMemberRole.Owner or StudioMemberRole.Recruiter;
+    var pipeline = ViewData["PipelineCounts"] as Dictionary<ApplicationStatus, int>;
+    var activeJobs = ViewData["ActiveJobsCount"] as int?;
+    var stages = new[] {
+        (Name: "New", Status: (ApplicationStatus?)ApplicationStatus.Submitted, Color: "new"),
+        (Name: "In review", Status: (ApplicationStatus?)ApplicationStatus.Reviewing, Color: "review"),
+        (Name: "Shortlisted", Status: (ApplicationStatus?)ApplicationStatus.Shortlisted, Color: "shortlisted"),
+        (Name: "Interview", Status: (ApplicationStatus?)null, Color: "interview"),
+        (Name: "Offer", Status: (ApplicationStatus?)null, Color: "offer"),
+        (Name: "Closed", Status: (ApplicationStatus?)ApplicationStatus.Rejected, Color: "closed")
+    };
 }
-@section Styles { <link rel="stylesheet" href="~/css/studio-jobs.css" asp-append-version="true" /> }
-<div class="jw jw-desk studio-jobs-list">
+@section Styles { <link rel="stylesheet" href="~/css/studio-jobs.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/studio-dashboard.css" asp-append-version="true" /> }
+<div class="studio-dashboard-shell">
+    <aside class="studio-dashboard-sidebar" aria-label="Studio navigation">
+        <div class="studio-dashboard-brand"><span aria-hidden="true">✦</span><div><strong>Hiring workspace</strong><small>@Model.Studio.Name</small></div></div>
+        <nav aria-label="Studio workspace">
+            <a class="is-active" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId" aria-current="page"><span aria-hidden="true">▦</span> Overview &amp; jobs</a>
+            <a asp-controller="StudioCandidates" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">◎</span> Find candidates</a>
+            <a asp-controller="Studio" asp-action="EditProfile" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">◇</span> Studio profile</a>
+            <a asp-controller="Studio" asp-action="Team" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">♧</span> Team</a>
+            <a asp-controller="Studio" asp-action="Verification" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">✓</span> Verification</a>
+        </nav>
+    </aside>
+    <div class="studio-dashboard-main" role="region" aria-label="Hiring dashboard">
+        <header class="studio-dashboard-heading"><div><p>YOUR WORKSPACE</p><h1>Hiring overview</h1><span>Keep track of your roles and applications.</span></div>@if (canWrite) { <a class="c-btn c-btn--primary" asp-action="Create" asp-route-studioId="@Model.Studio.StudioId">+ Create a job</a> }</header>
+        <section class="studio-dashboard-stats" aria-label="Hiring summary">
+            <article><span>Total applications</span><strong>@(pipeline is null ? "—" : pipeline.Values.Sum().ToString())</strong><small>@(pipeline is null ? "Available for verified studios" : "Accessible applications")</small></article>
+            <article><span>Active jobs</span><strong>@(activeJobs?.ToString() ?? "—")</strong><small>Open and not expired</small></article>
+            <article><span>Offers sent</span><strong>—</strong><small>Offer tracking is not available</small></article>
+        </section>
+        <section class="studio-dashboard-panel" aria-labelledby="pipeline-heading">
+            <div class="studio-dashboard-section-heading"><div><h2 id="pipeline-heading">Application pipeline</h2><p>Application totals across your Studio. Open a job below to review applicants.</p></div></div>
+            <div class="studio-pipeline" aria-label="Application stages">
+                @foreach (var stage in stages) {
+                    <article class="studio-pipeline-column"><div class="studio-stage studio-stage--@stage.Color"><span class="studio-stage-dot" aria-hidden="true"></span>@stage.Name</div>
+                        @if (stage.Status is null) { <p>Not tracked yet</p> }
+                        else if (pipeline is null) { <p>Available after verification</p> }
+                        else { var count = pipeline.GetValueOrDefault(stage.Status.Value); if (stage.Status == ApplicationStatus.Rejected) { count += pipeline.GetValueOrDefault(ApplicationStatus.Hired); } <strong>@count</strong><p>@(count == 1 ? "application" : "applications")</p> }
+                    </article>
+                }
+            </div>
+            <p class="studio-dashboard-note">Closed includes rejected and hired applications. Interview and offer stages are not currently tracked.</p>
+        </section>
+        <section class="studio-dashboard-panel studio-dashboard-activity" aria-labelledby="activity-heading"><div class="studio-dashboard-section-heading"><div><h2 id="activity-heading">Recent activity</h2><p>Job updates in the current list.</p></div></div>
+            @if (Model.Jobs.Items.Count == 0) { <p>No job updates in this view yet.</p> }
+            else { <ul>@foreach (var item in Model.Jobs.Items.OrderByDescending(x => x.UpdatedAt).Take(5)) { <li><span class="studio-activity-dot" aria-hidden="true"></span><a asp-action="Manage" asp-route-id="@item.Id" asp-route-studioId="@Model.Studio.StudioId">@(string.IsNullOrWhiteSpace(item.Title) ? "Untitled draft" : item.Title)</a><span>@item.Status</span><time datetime="@item.UpdatedAt.ToString("O")">@item.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</time></li> }</ul> }
+        </section>
+<div class="jw jw-desk studio-jobs-list" id="studio-job-list">
     <div class="desk-topline"><a asp-controller="Studio" asp-action="EditProfile" asp-route-studioId="@Model.Studio.StudioId">← Studio workspace</a><span>HIRING / JOBS</span></div>
     <header class="desk-hero">
         <div><div class="desk-kicker">@Model.Studio.Name · HIRING WORKSPACE</div><h1>Jobs</h1><p>@(HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment) ? "Manage your jobs and applicants in one place." : "Create and manage your job listings.")</p></div>
@@ -32,5 +77,8 @@
             @if (Model.Jobs.TotalPages > 1) { <nav class="desk-pages" aria-label="Pagination"><span>Page @Model.Jobs.Page of @Model.Jobs.TotalPages</span><div>@for (var pageNumber = Math.Max(1, Model.Jobs.Page - 2); pageNumber <= Math.Min(Model.Jobs.TotalPages, Model.Jobs.Page + 2); pageNumber++) { <a class="jw-tab" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId" asp-route-status="@Model.Filter" asp-route-page="@pageNumber" aria-current="@(pageNumber == Model.Jobs.Page ? "page" : null)">@pageNumber</a> }</div></nav> }
             <p class="desk-footnote">@(HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment) ? "Expired jobs cannot accept applications, even before their stored status updates. " : "")All dates shown in UTC.</p>
         </section>
+    </div>
+</div>
+
     </div>
 </div>
