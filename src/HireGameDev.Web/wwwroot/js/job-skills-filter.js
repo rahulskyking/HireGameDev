@@ -40,7 +40,7 @@ window.initJobSkillsFilter = () => {
   });
   search.addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
   details.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && details.open) { details.open = false; details.querySelector('summary').focus(); }
+    if (event.key === 'Escape' && details.open) { event.stopPropagation(); details.open = false; details.querySelector('summary').focus(); }
   });
   update();
   select.hidden = true;

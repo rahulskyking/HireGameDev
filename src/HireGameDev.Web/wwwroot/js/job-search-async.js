@@ -9,7 +9,7 @@
   function showError(message) {
     status.textContent = message;
     const panel = document.querySelector('.jb-filters[open] .jb-filter-actions');
-    if (panel && matchMedia('(max-width: 760px)').matches) {
+    if (panel) {
       let error = document.querySelector('.jb-filter-error');
       if (!error) { error = document.createElement('p'); error.className = 'jb-filter-error jb-alert'; panel.before(error); }
       error.textContent = message;
@@ -37,6 +37,7 @@
           : 'Unable to load jobs. Please try again.');
         return;
       }
+      window.closeJobFilterModal?.(false);
       page.replaceWith(next);
       page = next;
       window.initJobSkillsFilter();
