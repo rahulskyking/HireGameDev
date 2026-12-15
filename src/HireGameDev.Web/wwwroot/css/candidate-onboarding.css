@@ -1,0 +1,78 @@
+/* Candidate onboarding only; the rest of the profile and navigation retain their theme. */
+body:has(.candidate-onboarding) { background:#141414; }
+.candidate-onboarding {
+  --surface:#1c1c1c; --surface-2:#222; --surface-elevated:#222;
+  --control-bg:#191919; --control-border:#333; --control-border-hover:#777;
+  --border:#333; --border-strong:#555; --text:#e8e6e1; --text-muted:#a3a3a3;
+  --accent:#8b5cf6; --accent-ink:#bba4ff; --accent-subtle:#251d38;
+  --focus-ring:#bba4ff; --on-accent:#fff; --success-ink:#6ee7b7;
+  --warning-ink:#fcd38a; --warning-border:#805b20; --warning-subtle:#302517;
+  --danger-ink:#ff9999; --font-body:Inter, sans-serif;
+  color-scheme:dark; color:var(--text); font-family:var(--font-body);
+  max-width:960px; width:100%; margin-inline:auto; padding-block:24px 48px;
+}
+.candidate-onboarding h1,.candidate-onboarding h2,.candidate-onboarding h3,.candidate-onboarding legend { color:#e8e6e1; font-family:Inter,sans-serif; letter-spacing:-.02em; }
+.candidate-onboarding-header { gap:14px; margin-bottom:22px; }
+.candidate-editor-heading h1 { font-size:clamp(1.75rem,3vw,2.15rem); margin:4px 0 6px; }
+.candidate-onboarding-kicker { color:#a3a3a3; letter-spacing:.1em; }
+.candidate-onboarding .u-muted,.candidate-onboarding .c-hint,.candidate-import-link { color:#a3a3a3; }
+.candidate-onboarding a:not(.c-btn) { color:#c5b5ff; }
+.candidate-onboarding .c-stepper { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; overflow:visible; padding:0; }
+.candidate-onboarding .c-stepper__item { min-width:0; padding:10px 8px; gap:7px; background:#1c1c1c; color:#a3a3a3; border-color:#333; font-size:.8rem; }
+.candidate-onboarding .c-stepper__item.is-current { background:#251d38; border-color:#8b5cf6; color:#e8e6e1; }
+.candidate-onboarding .c-stepper__item.is-reached { color:#e8e6e1; border-color:#45594e; }
+.candidate-onboarding .c-stepper__item.is-reached .c-stepper__index { color:#6ee7b7; border-color:#10b981; }
+.candidate-onboarding .c-stepper__index { font-family:inherit; width:24px; height:24px; }
+.candidate-onboarding .c-stepper__item a { color:inherit; overflow-wrap:anywhere; }
+.candidate-onboarding > .c-card { background:#1c1c1c; border:1px solid #333; border-radius:12px; box-shadow:none; gap:24px; padding:clamp(20px,3.5vw,32px); }
+.candidate-onboarding .c-card__header h2,.candidate-onboarding .skill-editor-header h2 { font-size:1.35rem; margin:0 0 5px; }
+.candidate-onboarding .c-card__header p { margin:0; }
+.candidate-onboarding .c-form { gap:24px; }
+.candidate-onboarding .c-label { color:#e8e6e1; font-size:.9rem; font-weight:600; }
+.candidate-onboarding .c-input,.candidate-onboarding .c-select,.candidate-onboarding .c-textarea,.candidate-onboarding .candidate-search-select details { background-color:#191919; border-color:#444; color:#e8e6e1; font-family:inherit; }
+.candidate-onboarding .c-input,.candidate-onboarding .c-select { min-height:44px; }
+.candidate-onboarding .c-input::placeholder,.candidate-onboarding .c-textarea::placeholder { color:#a3a3a3; }
+.candidate-onboarding input[type=checkbox],.candidate-onboarding input[type=radio] { accent-color:#8b5cf6; }
+.candidate-onboarding :is(input,select,textarea,button,a,summary):focus-visible { outline:2px solid #bba4ff; outline-offset:2px; }
+.candidate-onboarding :is(input,select,textarea):disabled { color:#a3a3a3; background-color:#222; }
+.candidate-onboarding .c-btn { font-family:inherit; min-height:42px; box-shadow:none; }
+.candidate-onboarding .c-btn--primary { background:#8b5cf6; border-color:#8b5cf6; color:#fff; }
+.candidate-onboarding .c-btn--primary:hover:not(:disabled) { background:#7c3aed; border-color:#7c3aed; }
+.candidate-onboarding .c-btn--secondary { background:#222; border-color:#444; color:#e8e6e1; }
+.candidate-onboarding .c-btn--secondary:hover:not(:disabled),.candidate-onboarding .c-btn--ghost:hover:not(:disabled) { background:#333; color:#e8e6e1; }
+.candidate-onboarding .c-btn--ghost { color:#e8e6e1; }
+.candidate-onboarding .c-btn:disabled { opacity:1; color:#a3a3a3; background:#292929; border-color:#444; cursor:not-allowed; }
+.candidate-onboarding .c-card__footer { padding-top:20px; border-color:#333; }
+.candidate-onboarding .c-alert--info { background:#222; border-color:#444; color:#e8e6e1; }
+.candidate-onboarding .c-alert--info .c-alert__title { color:#e8e6e1; }
+.candidate-onboarding .c-alert--danger,.candidate-onboarding .field-validation-error,.candidate-onboarding .skill-row-error { color:#ff9999; }
+.candidate-onboarding .input-validation-error { border-color:#ef4444; }
+.candidate-onboarding .c-badge { background:#292929; border-color:#444; color:#d1cfca; }
+.candidate-onboarding .c-role-card { background:#222; border-color:#444; box-shadow:none; }
+.candidate-onboarding .c-role-card:has(input:checked) { background:#251d38; border-color:#8b5cf6; }
+.candidate-onboarding .c-role-card__title { color:#e8e6e1; }
+.candidate-onboarding .c-role-card__desc { color:#a3a3a3; }
+.candidate-location-section h3 { margin:0 0 12px; font-size:1rem; }
+.candidate-bio-help { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.candidate-bio-help p { margin:0; }
+.candidate-onboarding .experience-entry,.candidate-onboarding .skill-row,.candidate-onboarding .portfolio-editor [data-repeat-card] { background:transparent; border:0; border-top:1px solid #333; border-radius:0; padding:18px 0 !important; box-shadow:none; }
+.candidate-onboarding .experience-entry-header,.candidate-onboarding .skill-row-head { margin-bottom:14px; }
+.candidate-onboarding .portfolio-editor [data-repeat-card] > .c-card__header { border-color:#333; }
+.candidate-onboarding .portfolio-editor [data-repeat-card] .c-card { background:#222 !important; border:1px solid #333; box-shadow:none; }
+.candidate-onboarding .portfolio-editor hr { width:100%; border:0; border-top:1px solid #333; margin:0; }
+.candidate-onboarding .skill-rows { gap:0; }
+.candidate-onboarding .preference-section + .preference-section { border-color:#333; }
+.candidate-onboarding .candidate-search-menu,.candidate-onboarding .experience-suggestions,.candidate-onboarding .skill-row-suggestions { background:#222; border-color:#444; }
+.candidate-onboarding .candidate-search-options button:hover,.candidate-onboarding .experience-suggestions [role=option]:hover { background:#333; }
+.candidate-onboarding .c-editor-status { color:#fcd38a; }
+@media (max-width:760px) {
+  .candidate-onboarding .c-stepper { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .candidate-onboarding .c-stepper__item { flex:none; flex-direction:column; text-align:center; justify-content:center; padding:8px 2px; gap:5px; font-size:.7rem; line-height:1.2; }
+}
+@media (max-width:600px) {
+  .candidate-onboarding { padding-block:16px 32px; }
+  .candidate-onboarding > .c-card { padding:20px 16px; }
+  .candidate-onboarding .c-card__footer { align-items:stretch; }
+  .candidate-onboarding .experience-section-header > .c-btn { width:auto; }
+}
+@media (prefers-reduced-motion:reduce) { .candidate-onboarding *, .candidate-onboarding *::before, .candidate-onboarding *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; scroll-behavior:auto !important; } }

@@ -1,6 +1,13 @@
 (() => {
   const form = document.querySelector('[data-profile-step-form]');
   if (!form) return;
+  const bio = form.querySelector('[data-bio-counter-input]');
+  const bioCount = form.querySelector('[data-bio-count]');
+  if (bio && bioCount) {
+    const updateBioCount = () => { bioCount.textContent = `${bio.value.length} / 1,500`; };
+    bio.addEventListener('input', updateBioCount);
+    updateBioCount();
+  }
   // Keep the active step visible without scrolling the page on narrow screens.
   const stepper = document.querySelector('.candidate-onboarding .c-stepper');
   const currentStep = stepper?.querySelector('[aria-current="step"]');
