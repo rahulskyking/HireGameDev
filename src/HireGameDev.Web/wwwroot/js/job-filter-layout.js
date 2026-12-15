@@ -8,11 +8,14 @@ window.initJobFilterLayout = () => {
   const summary = filters.querySelector(':scope > summary');
   const panel = filters.querySelector('.jb-filter-content');
   const closeButton = filters.querySelector('.jb-filter-dismiss');
+  const cancelButton = filters.querySelector('.jb-filter-cancel');
   const backdrop = filters.querySelector('.jb-filter-backdrop');
   const resultSort = document.querySelector('[data-job-sort]');
   const formSort = document.getElementById('Sort');
   let previousOverflow = '';
   let locked = false;
+  let savedFields = null;
+  let invalidField = null;
 
   filters.classList.add('jb-filters-enhanced');
   form.classList.add('js-job-toolbar');
@@ -20,8 +23,34 @@ window.initJobFilterLayout = () => {
   panel.setAttribute('aria-modal', 'true');
   panel.setAttribute('aria-labelledby', 'jb-filter-title');
   closeButton.hidden = false;
+  if (cancelButton) cancelButton.hidden = false;
 
-  function close(restoreFocus = true) {
+  function saveFields() {
+    return Array.from(panel.querySelectorAll('select[name], input[name], textarea[name]')).map(control => ({
+      control,
+      value: control.value,
+      checked: control.checked,
+      selected: control.tagName === 'SELECT' ? Array.from(control.options, option => option.selected) : null
+    }));
+  }
+  function restoreFields() {
+    if (!savedFields) return;
+    for (const item of savedFields) {
+      if (item.selected) Array.from(item.control.options).forEach((option, index) => { option.selected = item.selected[index]; });
+      else if (item.control.type === 'checkbox' || item.control.type === 'radio') item.control.checked = item.checked;
+      else item.control.value = item.value;
+    }
+    // Refresh enhanced summaries and the skills picker without invoking the
+    // work-mode change handler, which can clear a previously selected city.
+    for (const item of savedFields) {
+      if (item.control.tagName === 'SELECT' && item.control.id !== 'WorkMode')
+        item.control.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    savedFields = null;
+  }
+  function close(restoreFocus = true, discardChanges = true) {
+    if (discardChanges) restoreFields();
+    else savedFields = null;
     filters.open = false;
     if (locked) {
       document.documentElement.style.overflow = previousOverflow;
@@ -30,27 +59,31 @@ window.initJobFilterLayout = () => {
     form.classList.remove('is-modal-open');
     if (restoreFocus && filters.isConnected) summary.focus();
   }
-  window.closeJobFilterModal = close;
+  // Async result replacement has already submitted these values; do not roll them back.
+  window.closeJobFilterModal = restoreFocus => close(restoreFocus, false);
   filters.addEventListener('toggle', () => {
     if (filters.open) {
       if (!locked) {
+        savedFields = saveFields();
         previousOverflow = document.documentElement.style.overflow;
         document.documentElement.style.overflow = 'hidden';
         locked = true;
       }
       form.classList.add('is-modal-open');
-      closeButton.focus();
+      (invalidField || closeButton).focus();
+      invalidField = null;
     } else if (locked) {
       close(false);
     }
   });
   form.addEventListener('invalid', event => {
     if (filters.contains(event.target) && !filters.open) {
+      invalidField = event.target;
       filters.open = true;
-      window.setTimeout(() => event.target.focus(), 0);
     }
   }, true);
   closeButton.addEventListener('click', () => close());
+  cancelButton?.addEventListener('click', () => close());
   backdrop.addEventListener('click', () => close());
   filters.addEventListener('keydown', event => {
     if (!filters.open) return;

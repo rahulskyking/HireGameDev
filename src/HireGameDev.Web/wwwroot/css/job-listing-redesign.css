@@ -110,3 +110,27 @@
   .jb-discovery .jb-job-footer-info { flex:1 1 100%; }
   .jb-discovery .jb-detail-button { width:100%; }
 }
+
+/* A clear hierarchy and a stable action area keep the filter dialog easy to scan. */
+.jb-discovery .jb-filter-eyebrow { display:block; margin-bottom:6px; color:var(--accent-ink); font-size:10px; font-weight:600; letter-spacing:.08em; }
+.jb-discovery .jb-filter-heading h2 { font-size:21px; line-height:1.2; font-weight:600; }
+.jb-discovery .jb-filter-fields { align-content:start; gap:24px; }
+.jb-discovery .jb-filter-group { min-width:0; }
+.jb-discovery .jb-filter-group + .jb-filter-group { padding-top:20px; border-top:1px solid var(--border); }
+.jb-discovery .jb-filter-group-heading { margin-bottom:14px; }
+.jb-discovery .jb-filter-group-heading h3 { margin:0 0 4px; color:var(--text); font-size:14px; line-height:1.3; font-weight:600; }
+.jb-discovery .jb-filter-group-heading p { margin:0; color:var(--text-muted); font-size:12px; line-height:1.45; }
+.jb-discovery .jb-filter-content .jb-field { gap:6px; }
+.jb-discovery .jb-filter-content .jb-check { align-self:end; min-height:42px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); font-size:13px; }
+.jb-discovery .jb-filter-content .jb-check input { flex:none; width:17px; height:17px; }
+.jb-discovery .jb-filter-action-buttons { display:flex; justify-content:flex-end; gap:8px; }
+.jb-discovery .jb-filter-cancel[hidden] { display:none; }
+.jb-discovery .jb-filter-dismiss:focus-visible,.jb-discovery .jb-filter-actions a:focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+@media (max-width:760px) {
+  .jb-discovery .jb-filter-fields { gap:20px; }
+  .jb-discovery .jb-filter-group + .jb-filter-group { padding-top:16px; }
+  .jb-discovery .jb-filter-action-buttons { flex:1; }
+  .jb-discovery .jb-filter-action-buttons .jb-filter-cancel { flex:0 1 auto; }
+  .jb-discovery .jb-filter-action-buttons .c-btn--primary { flex:1; }
+  .jb-discovery .jb-filter-actions { gap:10px; }
+}

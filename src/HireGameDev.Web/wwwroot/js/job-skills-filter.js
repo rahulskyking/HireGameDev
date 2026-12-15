@@ -19,7 +19,7 @@ window.initJobSkillsFilter = () => {
     name.textContent = option.textContent;
     label.append(checkbox, name);
     list.append(label);
-    checkbox.addEventListener('change', () => { option.selected = checkbox.checked; update(); });
+    checkbox.addEventListener('change', () => { option.selected = checkbox.checked; select.dispatchEvent(new Event('change', { bubbles: true })); });
     return { option, label, checkbox };
   });
   function update() {
@@ -28,6 +28,10 @@ window.initJobSkillsFilter = () => {
     details.querySelector('summary').setAttribute('aria-label', `Skills: ${summary.textContent}`);
     entries.forEach(entry => { entry.checkbox.disabled = selected >= 12 && !entry.option.selected; });
   }
+  select.addEventListener('change', () => {
+    entries.forEach(entry => { entry.checkbox.checked = entry.option.selected; });
+    update();
+  });
   search.addEventListener('input', () => {
     const term = search.value.trim().toLocaleLowerCase();
     let visible = 0;
