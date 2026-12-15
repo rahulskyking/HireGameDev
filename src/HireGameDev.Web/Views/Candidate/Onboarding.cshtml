@@ -27,17 +27,17 @@
 
 @section Styles { <link rel="stylesheet" href="~/css/candidate-profile.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/candidate-onboarding.css" asp-append-version="true" /> }
 
-<div class="p-sg-stack candidate-onboarding">
-    <header class="p-sg-section candidate-onboarding-header">
+<div class="p-sg-stack candidate-onboarding onboarding-page">
+    <header class="p-sg-section candidate-onboarding-header onboarding-header">
         <div class="candidate-editor-heading">
             <div>
-                <p class="candidate-onboarding-kicker">PROFILE / STEP @Model.ActiveStep OF 5</p>
-                <h1>Edit your profile</h1>
-                <p class="u-muted">Save each section before moving on.</p>
+                <p class="candidate-onboarding-kicker onboarding-breadcrumb">PROFILE / STEP @Model.ActiveStep OF 5</p>
+                <h1 class="onboarding-title">Edit your profile</h1>
+                <p class="u-muted onboarding-subtitle">Save each section before moving on.</p>
             </div>
             @if (Model.HasExistingProfile)
             {
-                <a asp-controller="Candidate" asp-action="Profile" class="c-btn c-btn--ghost c-btn--sm">View profile</a>
+                <a asp-controller="Candidate" asp-action="Profile" class="c-btn c-btn--ghost c-btn--sm onboarding-view-profile">View profile</a>
             }
         </div>
 
@@ -57,7 +57,7 @@
         }
 
 
-        <ol class="c-stepper" aria-label="Candidate onboarding steps">
+        <ol class="c-stepper onboarding-progress" aria-label="Candidate onboarding steps">
             @{
                 (short Step, string Label)[] steps =
                 [
@@ -72,19 +72,19 @@
             {
                 var isCurrent = Model.ActiveStep == item.Step;
                 var canNavigate = Model.HasExistingProfile || item.Step == 1;
-                var stateClass = isCurrent ? "is-current" : item.Step < Model.HighestReachedStep.Value ? "is-reached" : string.Empty;
+                var stateClass = isCurrent ? "is-current active" : item.Step < Model.HighestReachedStep.Value ? "is-reached completed" : "upcoming";
 
-                <li class="c-stepper__item @stateClass" aria-current="@(isCurrent ? "step" : null)">
-                    <span class="c-stepper__index">@item.Step</span>
+                <li class="c-stepper__item progress-step @stateClass" aria-current="@(isCurrent ? "step" : null)">
+                    <span class="c-stepper__index progress-step-number">@item.Step</span>
                     @if (canNavigate && !isCurrent)
                     {
                         <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="@item.Step" style="text-decoration: none; color: inherit;">
-                            @item.Label
+                            <span class="progress-step-label">@item.Label</span>
                         </a>
                     }
                     else
                     {
-                        <span>@item.Label</span>
+                        <span class="progress-step-label">@item.Label</span>
                     }
                 </li>
             }
@@ -100,9 +100,14 @@
             ? char.ToUpperInvariant(Model.Step1.FullName.Trim()[0]).ToString()
             : "D";
 
-        <section class="c-card" aria-labelledby="step1-heading">
-            <div class="c-card__header" style="align-items: center; gap: 16px; flex-wrap: wrap;">
-                <div class="c-entity-head">
+        <section class="c-card onboarding-form" aria-labelledby="step1-heading">
+            <div class="form-section-header"><div><h2 id="step1-heading" class="form-section-title">About you</h2><p class="c-hint form-section-description">Add your name, role, location and photo.</p></div></div>
+
+            <form asp-controller="Candidate" asp-action="SaveStep1" method="post" enctype="multipart/form-data" class="c-form" data-profile-step-form novalidate>
+                <div asp-validation-summary="All" class="c-alert c-alert--danger" role="alert"></div>
+
+                <div class="profile-intro-section form-section">
+                    <div class="profile-photo">
                     <button type="button"
                             id="step1-header-avatar"
                             class="c-avatar-edit"
@@ -133,38 +138,31 @@
                             </svg>
                         </span>
                     </button>
-                    <div>
-                        <h2 id="step1-heading" style="font-size: 22px; margin-bottom: 4px;">About you</h2>
-                        <p class="c-hint" style="margin: 0;">Add your name, role, location and photo.</p>
+                        <button type="button" class="c-btn c-btn--secondary c-btn--sm profile-photo-action" data-modal-open="step1-photo-modal">Upload photo</button>
                     </div>
-                </div>
-            </div>
-
-            <form asp-controller="Candidate" asp-action="SaveStep1" method="post" enctype="multipart/form-data" class="c-form" data-profile-step-form novalidate>
-                <div asp-validation-summary="All" class="c-alert c-alert--danger" role="alert"></div>
-
-                <div class="p-sg-grid-2">
-                    <div class="c-field">
-                        <label asp-for="Step1.FullName" class="c-label"></label>
-                        <input asp-for="Step1.FullName" class="c-input" autocomplete="name" placeholder="Your full name" />
+                    <div class="p-sg-grid-2 profile-personal-fields">
+                    <div class="c-field form-field">
+                        <label asp-for="Step1.FullName" class="c-label form-field-label"></label>
+                        <input asp-for="Step1.FullName" class="c-input form-control" autocomplete="name" placeholder="Your full name" />
                         <span asp-validation-for="Step1.FullName"></span>
                     </div>
 
-                    <div class="c-field">
-                        <label asp-for="Step1.Headline" class="c-label"></label>
-                        <input asp-for="Step1.Headline" class="c-input" placeholder="e.g. Unity Gameplay Programmer · C# & Netcode" />
-                        <p class="c-hint">3–80 characters.</p>
+                    <div class="c-field form-field">
+                        <label asp-for="Step1.Headline" class="c-label form-field-label"></label>
+                        <input asp-for="Step1.Headline" class="c-input form-control" placeholder="e.g. Unity Gameplay Programmer · C# & Netcode" />
+                        <p class="c-hint form-helper-text">3–80 characters.</p>
                         <span asp-validation-for="Step1.Headline"></span>
+                    </div>
                     </div>
                 </div>
 
-                <fieldset class="c-field" style="border: 0; padding: 0; margin: 0;">
-                    <legend class="c-label" style="margin-bottom: 8px;">Primary Discipline</legend>
-                    <div class="p-sg-grid-3">
+                <fieldset class="c-field discipline-section form-section" style="border: 0; padding: 0; margin: 0;">
+                    <legend class="c-label form-field-label" style="margin-bottom: 8px;">Primary Discipline</legend>
+                    <div class="p-sg-grid-3 discipline-grid">
                         @foreach (var d in disciplines)
                         {
                             var isChecked = Model.Step1.PrimaryCategory == d.Value;
-                            <label class="c-role-card @(isChecked ? "is-selected" : string.Empty)">
+                            <label class="c-role-card discipline-option @(isChecked ? "is-selected" : string.Empty)">
                                 <input type="radio"
                                        name="Step1.PrimaryCategory"
                                        value="@d.Value"
@@ -178,18 +176,18 @@
                     <span asp-validation-for="Step1.PrimaryCategory"></span>
                 </fieldset>
 
-                <div class="candidate-location-section"><h3>Location</h3><div class="candidate-location-row">
-                <div class="c-field" id="candidate-country-field" hidden>
-                    <label class="c-label" for="candidate-country">Country</label>
-                    <select id="candidate-country" class="c-select" aria-describedby="country-help">
+                <div class="candidate-location-section location-section form-section"><h3>Location</h3><div class="candidate-location-row">
+                <div class="c-field form-field" id="candidate-country-field" hidden>
+                    <label class="c-label form-field-label" for="candidate-country">Country</label>
+                    <select id="candidate-country" class="c-select form-control" aria-describedby="country-help">
                         <option value="">Choose a country</option>
                         @foreach (var code in countryCodes) { <option value="@code" selected="@(string.Equals(selectedCountry, code, StringComparison.OrdinalIgnoreCase))">@CountryName(code)</option> }
                     </select>
-                    <p class="c-hint" id="country-help">Only countries with supported cities are shown.</p>
+                    <p class="c-hint form-helper-text" id="country-help">Only countries with supported cities are shown.</p>
                 </div>
-                <div class="c-field" id="candidate-city-field">
-                    <label class="c-label" for="candidate-city">Primary city</label>
-                    <select id="candidate-city" class="c-select" name="Step1.CityId" aria-describedby="city-help">
+                <div class="c-field form-field" id="candidate-city-field">
+                    <label class="c-label form-field-label" for="candidate-city">Primary city</label>
+                    <select id="candidate-city" class="c-select form-control" name="Step1.CityId" aria-describedby="city-help">
                         <option value="">Choose a city</option>
                         @if (Model.Step1.CityId > 0 && !Model.Cities.Any(c => c.Id == Model.Step1.CityId))
                         { <option value="@Model.Step1.CityId" selected>Previously selected city unavailable</option> }
@@ -198,32 +196,32 @@
                             <option value="@city.Id" selected="@(city.Id == Model.Step1.CityId)" data-country="@city.CountryCode" data-search-keywords="@(string.Join(' ', city.Aliases) + " " + city.State)">@city.Name, @city.StateCode</option>
                         }
                     </select>
-                    <p class="c-hint" id="city-help">Choose a city from the available locations.</p>
+                    <p class="c-hint form-helper-text" id="city-help">Choose a city from the available locations.</p>
                     <span asp-validation-for="Step1.CityId"></span>
                 </div>
                 </div></div>
 
-                <div class="c-field">
-                    <label asp-for="Step1.Bio" class="c-label"></label>
+                <div class="c-field bio-section form-section">
+                    <label asp-for="Step1.Bio" class="c-label form-field-label"></label>
                     <textarea asp-for="Step1.Bio"
-                              class="c-textarea"
+                              class="c-textarea form-control"
                               rows="4"
                               aria-describedby="step1-bio-help"
                               data-bio-counter-input
                               placeholder="Describe the games, tools or systems you build."></textarea>
-                    <div class="candidate-bio-help"><p class="c-hint" id="step1-bio-help">Optional. Up to 1,500 characters.</p><span class="c-hint" data-bio-count>@(Model.Step1.Bio?.Length ?? 0) / 1,500</span></div>
+                    <div class="candidate-bio-help"><p class="c-hint form-helper-text" id="step1-bio-help">Optional. Up to 1,500 characters.</p><span class="c-hint form-helper-text" data-bio-count>@(Model.Step1.Bio?.Length ?? 0) / 1,500</span></div>
                     <span asp-validation-for="Step1.Bio"></span>
                 </div>
 
-                <div class="c-alert c-alert--info" role="note">
-                    <div class="c-alert__content">
+                <div class="c-alert c-alert--info privacy-info" role="note">
+                    <span class="privacy-info-icon" aria-hidden="true">i</span><div class="c-alert__content">
                         <span class="c-alert__title">Photo &amp; contact privacy</span>
                         <p>Your profile photo is private and can be viewed by you, admins and authorized studios when your profile is discoverable. Your phone number is available to a studio only after shortlist or hire.</p>
                     </div>
                 </div>
 
-                <div class="c-card__footer">
-                    <button type="submit" class="c-btn c-btn--primary c-btn--lg">Save &amp; continue to experience &rarr;</button>
+                <div class="c-card__footer onboarding-footer">
+                    <button type="submit" class="c-btn c-btn--primary c-btn--lg onboarding-save">Save &amp; continue to experience &rarr;</button>
                 </div>
 
                 @if (!Model.HasExistingProfile)
@@ -253,7 +251,7 @@
                             </div>
 
                             <p class="c-avatar-modal__filename" data-avatar-filename hidden></p>
-                            <p class="c-hint" style="margin: 0; text-align: center;">
+                            <p class="c-hint form-helper-text" style="margin: 0; text-align: center;">
                                 JPG, PNG or WebP, up to 1 MB.
                             </p>
                             <p class="c-avatar-modal__error" data-avatar-error role="alert" hidden></p>
@@ -327,7 +325,7 @@
                         </div>
 
                         <p class="c-avatar-modal__filename" data-avatar-filename hidden></p>
-                        <p class="c-hint" style="margin: 0; text-align: center;">
+                        <p class="c-hint form-helper-text" style="margin: 0; text-align: center;">
                             JPG, PNG or WebP, up to 1 MB.
                         </p>
                         <p class="c-avatar-modal__error" data-avatar-error role="alert" hidden></p>
@@ -384,7 +382,7 @@
     }
     else if (Model.ActiveStep == 2)
     {
-        <section class="c-card experience-editor" aria-labelledby="step2-heading">
+        <section class="c-card onboarding-form experience-editor" aria-labelledby="step2-heading">
             <div class="c-card__header" style="align-items: flex-start; gap: 12px; flex-wrap: wrap;">
                 <div>
                     <h2 id="step2-heading" style="font-size: 22px; margin-bottom: 4px;">Experience &amp; education</h2>
@@ -398,22 +396,22 @@
                 <div asp-validation-summary="All" class="c-alert c-alert--danger" role="alert"></div>
 
                 <div class="p-sg-grid-2">
-                    <div class="c-field">
-                        <label asp-for="Step2.YearsExperience" class="c-label"></label>
+                    <div class="c-field form-field">
+                        <label asp-for="Step2.YearsExperience" class="c-label form-field-label"></label>
                         <input asp-for="Step2.YearsExperience"
-                               class="c-input"
+                               class="c-input form-control"
                                type="number"
                                min="0"
                                max="50"
                                step="0.5"
                                data-years-exp-input />
-                        <p class="c-hint">Enter 0 if you’re just starting out. Use half-year increments.</p>
+                        <p class="c-hint form-helper-text">Enter 0 if you’re just starting out. Use half-year increments.</p>
                         <span asp-validation-for="Step2.YearsExperience"></span>
                     </div>
 
-                    <div class="c-field">
-                        <label asp-for="Step2.Seniority" class="c-label"></label>
-                        <select asp-for="Step2.Seniority" class="c-select" data-seniority-select>
+                    <div class="c-field form-field">
+                        <label asp-for="Step2.Seniority" class="c-label form-field-label"></label>
+                        <select asp-for="Step2.Seniority" class="c-select form-control" data-seniority-select>
                             @foreach (var level in Enum.GetValues<SeniorityLevel>())
                             {
                                 var isAllowed = allowedSeniorities.Contains(level);
@@ -433,24 +431,24 @@
                                 </option>
                             }
                         </select>
-                        <p class="c-hint">Available levels depend on your years of experience.</p>
+                        <p class="c-hint form-helper-text">Available levels depend on your years of experience.</p>
                         <span asp-validation-for="Step2.Seniority"></span>
                     </div>
                 </div>
 
                 <!-- Work Experience Repeating Cards -->
-                <div class="p-sg-stack experience-section"
+                <div class="p-sg-stack experience-section form-section"
                      data-repeat-section
                      data-repeat-prefix="Step2.Experiences"
                      data-repeat-max="@CandidateProfileRules.MaxCandidateExperiences"
                      data-repeat-template="hgd-exp-card-template">
-                    <div class="experience-section-header">
+                    <div class="experience-section-header form-section-header">
                         <div>
                             <h3>
                                 Work experience
                                 <span class="c-badge c-badge--neutral" data-repeat-count>@Model.Step2.Experiences.Count / @CandidateProfileRules.MaxCandidateExperiences</span>
                             </h3>
-                            <p class="c-hint" style="margin: 0;">Include game development roles, freelance work or internships. Company, title and start date are required.</p>
+                            <p class="c-hint form-helper-text" style="margin: 0;">Include game development roles, freelance work or internships. Company, title and start date are required.</p>
                         </div>
                         <button type="button"
                                 class="c-btn c-btn--secondary c-btn--sm"
@@ -460,7 +458,7 @@
                         </button>
                     </div>
 
-                    <p class="c-hint" data-repeat-empty hidden="@(Model.Step2.Experiences.Count > 0 ? "hidden" : null)">
+                    <p class="c-hint form-helper-text" data-repeat-empty hidden="@(Model.Step2.Experiences.Count > 0 ? "hidden" : null)">
                         No work experience added yet.
                     </p>
 
@@ -476,19 +474,19 @@
                         @for (var i = 0; i < Model.Step2.Experiences.Count; i++)
                         {
                             var exp = Model.Step2.Experiences[i];
-                            <article class="experience-entry" data-repeat-card>
+                            <article class="experience-entry form-entry" data-repeat-card>
                                 <input type="hidden" name="Step2.Experiences[@i].Id" value="@exp.Id" data-field="Id" />
 
-                                <div class="experience-entry-header">
+                                <div class="experience-entry-header form-entry-header">
                                     <strong>Experience <span data-card-index>#@(i + 1)</span></strong>
                                     <button type="button" class="c-btn c-btn--ghost c-btn--sm" data-repeat-remove>Remove</button>
                                 </div>
 
                                 <div class="p-sg-grid-2">
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-experiences-@(i)-CompanyName">Company or studio</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-experiences-@(i)-CompanyName">Company or studio</label>
                                         <input id="step2-experiences-@(i)-CompanyName" type="text"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step2.Experiences[@i].CompanyName"
                                                value="@exp.CompanyName"
                                                maxlength="160"
@@ -496,10 +494,10 @@
                                                data-field="CompanyName" autocomplete="off" />
                                     </div>
 
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-experiences-@(i)-Title">Job title</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-experiences-@(i)-Title">Job title</label>
                                         <input id="step2-experiences-@(i)-Title" type="text"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step2.Experiences[@i].Title"
                                                value="@exp.Title"
                                                maxlength="160"
@@ -509,19 +507,19 @@
                                 </div>
 
                                 <div class="p-sg-grid-2" style="margin-top: 12px;">
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-experiences-@(i)-StartDate">Start date</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-experiences-@(i)-StartDate">Start date</label>
                                         <input id="step2-experiences-@(i)-StartDate" type="date"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step2.Experiences[@i].StartDate"
                                                value="@(exp.StartDate?.ToString("yyyy-MM-dd"))"
                                                data-field="StartDate" />
                                     </div>
 
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-experiences-@(i)-EndDate">End date (optional)</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-experiences-@(i)-EndDate">End date (optional)</label>
                                         <input id="step2-experiences-@(i)-EndDate" type="date"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step2.Experiences[@i].EndDate"
                                                value="@(exp.IsCurrent ? string.Empty : exp.EndDate?.ToString("yyyy-MM-dd"))"
                                                disabled="@(exp.IsCurrent ? "disabled" : null)"
@@ -539,9 +537,9 @@
                                     <span>I currently work here</span>
                                 </label>
 
-                                <div class="c-field" style="margin-top: 12px;">
-                                    <label class="c-label" for="step2-experiences-@(i)-Description">Highlights and responsibilities (optional)</label>
-                                    <textarea id="step2-experiences-@(i)-Description" class="c-textarea"
+                                <div class="c-field form-field" style="margin-top: 12px;">
+                                    <label class="c-label form-field-label" for="step2-experiences-@(i)-Description">Highlights and responsibilities (optional)</label>
+                                    <textarea id="step2-experiences-@(i)-Description" class="c-textarea form-control"
                                               rows="3"
                                               maxlength="1500"
                                               name="Step2.Experiences[@i].Description"
@@ -558,32 +556,32 @@
                             <article class="c-card" style="padding: 16px;">
                                 <strong style="font-size: 14px; display: block; margin-bottom: 12px;">Optional Work Experience Entry</strong>
                                 <div class="p-sg-grid-2">
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-experiences-0-CompanyName">Company or studio</label>
-                                        <input id="step2-experiences-0-CompanyName" type="text" class="c-input" name="Step2.Experiences[0].CompanyName" maxlength="160" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-experiences-0-CompanyName">Company or studio</label>
+                                        <input id="step2-experiences-0-CompanyName" type="text" class="c-input form-control" name="Step2.Experiences[0].CompanyName" maxlength="160" />
                                     </div>
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-experiences-0-Title">Job title</label>
-                                        <input id="step2-experiences-0-Title" type="text" class="c-input" name="Step2.Experiences[0].Title" maxlength="160" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-experiences-0-Title">Job title</label>
+                                        <input id="step2-experiences-0-Title" type="text" class="c-input form-control" name="Step2.Experiences[0].Title" maxlength="160" />
                                     </div>
                                 </div>
                                 <div class="p-sg-grid-2" style="margin-top: 12px;">
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-experiences-0-StartDate">Start date</label>
-                                        <input id="step2-experiences-0-StartDate" type="date" class="c-input" name="Step2.Experiences[0].StartDate" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-experiences-0-StartDate">Start date</label>
+                                        <input id="step2-experiences-0-StartDate" type="date" class="c-input form-control" name="Step2.Experiences[0].StartDate" />
                                     </div>
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-experiences-0-EndDate">End date (optional)</label>
-                                        <input id="step2-experiences-0-EndDate" type="date" class="c-input" name="Step2.Experiences[0].EndDate" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-experiences-0-EndDate">End date (optional)</label>
+                                        <input id="step2-experiences-0-EndDate" type="date" class="c-input form-control" name="Step2.Experiences[0].EndDate" />
                                     </div>
                                 </div>
                                 <label class="c-check" style="margin-top: 10px;">
                                     <input type="checkbox" name="Step2.Experiences[0].IsCurrent" value="true" />
                                     <span>I currently work here</span>
                                 </label>
-                                <div class="c-field" style="margin-top: 12px;">
-                                    <label class="c-label" for="step2-experiences-0-Description">Highlights and responsibilities (optional)</label>
-                                    <textarea id="step2-experiences-0-Description" class="c-textarea" rows="3" maxlength="1500" name="Step2.Experiences[0].Description"></textarea>
+                                <div class="c-field form-field" style="margin-top: 12px;">
+                                    <label class="c-label form-field-label" for="step2-experiences-0-Description">Highlights and responsibilities (optional)</label>
+                                    <textarea id="step2-experiences-0-Description" class="c-textarea form-control" rows="3" maxlength="1500" name="Step2.Experiences[0].Description"></textarea>
                                 </div>
                             </article>
                         </noscript>
@@ -591,18 +589,18 @@
                 </div>
 
                 <!-- Education Repeating Cards -->
-                <div class="p-sg-stack experience-section"
+                <div class="p-sg-stack experience-section education-section form-section"
                      data-repeat-section
                      data-repeat-prefix="Step2.Education"
                      data-repeat-max="@CandidateProfileRules.MaxCandidateEducationEntries"
                      data-repeat-template="hgd-edu-card-template">
-                    <div class="experience-section-header">
+                    <div class="experience-section-header form-section-header">
                         <div>
                             <h3>
                                 Education
                                 <span class="c-badge c-badge--neutral" data-repeat-count>@Model.Step2.Education.Count / @CandidateProfileRules.MaxCandidateEducationEntries</span>
                             </h3>
-                            <p class="c-hint" style="margin: 0;">Institution and qualification are required for each entry.</p>
+                            <p class="c-hint form-helper-text" style="margin: 0;">Institution and qualification are required for each entry.</p>
                         </div>
                         <button type="button"
                                 class="c-btn c-btn--secondary c-btn--sm"
@@ -612,7 +610,7 @@
                         </button>
                     </div>
 
-                    <p class="c-hint" data-repeat-empty hidden="@(Model.Step2.Education.Count > 0 ? "hidden" : null)">
+                    <p class="c-hint form-helper-text" data-repeat-empty hidden="@(Model.Step2.Education.Count > 0 ? "hidden" : null)">
                         No education added yet.
                     </p>
 
@@ -620,19 +618,19 @@
                         @for (var i = 0; i < Model.Step2.Education.Count; i++)
                         {
                             var edu = Model.Step2.Education[i];
-                            <article class="experience-entry" data-repeat-card>
+                            <article class="experience-entry form-entry" data-repeat-card>
                                 <input type="hidden" name="Step2.Education[@i].Id" value="@edu.Id" data-field="Id" />
 
-                                <div class="experience-entry-header">
+                                <div class="experience-entry-header form-entry-header">
                                     <strong>Education <span data-card-index>#@(i + 1)</span></strong>
                                     <button type="button" class="c-btn c-btn--ghost c-btn--sm" data-repeat-remove>Remove</button>
                                 </div>
 
                                 <div class="p-sg-grid-2">
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-education-@(i)-Institution">Institution</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-education-@(i)-Institution">Institution</label>
                                         <input id="step2-education-@(i)-Institution" type="text"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step2.Education[@i].Institution"
                                                value="@edu.Institution"
                                                maxlength="200"
@@ -640,10 +638,10 @@
                                                data-field="Institution" />
                                     </div>
 
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-education-@(i)-Degree">Degree or qualification</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-education-@(i)-Degree">Degree or qualification</label>
                                         <input id="step2-education-@(i)-Degree" type="text"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step2.Education[@i].Degree"
                                                value="@edu.Degree"
                                                maxlength="160"
@@ -653,10 +651,10 @@
                                 </div>
 
                                 <div class="p-sg-grid-3" style="margin-top: 12px;">
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-education-@(i)-Field">Field of study (optional)</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-education-@(i)-Field">Field of study (optional)</label>
                                         <input id="step2-education-@(i)-Field" type="text"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step2.Education[@i].Field"
                                                value="@edu.Field"
                                                maxlength="160"
@@ -664,10 +662,10 @@
                                                data-field="Field" />
                                     </div>
 
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-education-@(i)-StartYear">Start year (optional)</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-education-@(i)-StartYear">Start year (optional)</label>
                                         <input id="step2-education-@(i)-StartYear" type="number"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step2.Education[@i].StartYear"
                                                value="@edu.StartYear"
                                                min="1950"
@@ -676,10 +674,10 @@
                                                data-field="StartYear" />
                                     </div>
 
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-education-@(i)-EndYear">Completion or expected year (optional)</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-education-@(i)-EndYear">Completion or expected year (optional)</label>
                                         <input id="step2-education-@(i)-EndYear" type="number"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step2.Education[@i].EndYear"
                                                value="@edu.EndYear"
                                                min="1950"
@@ -698,27 +696,27 @@
                             <article class="c-card" style="padding: 16px;">
                                 <strong style="font-size: 14px; display: block; margin-bottom: 12px;">Optional Education Entry</strong>
                                 <div class="p-sg-grid-2">
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-education-0-Institution">Institution</label>
-                                        <input id="step2-education-0-Institution" type="text" class="c-input" name="Step2.Education[0].Institution" maxlength="200" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-education-0-Institution">Institution</label>
+                                        <input id="step2-education-0-Institution" type="text" class="c-input form-control" name="Step2.Education[0].Institution" maxlength="200" />
                                     </div>
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-education-0-Degree">Degree or qualification</label>
-                                        <input id="step2-education-0-Degree" type="text" class="c-input" name="Step2.Education[0].Degree" maxlength="160" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-education-0-Degree">Degree or qualification</label>
+                                        <input id="step2-education-0-Degree" type="text" class="c-input form-control" name="Step2.Education[0].Degree" maxlength="160" />
                                     </div>
                                 </div>
                                 <div class="p-sg-grid-3" style="margin-top: 12px;">
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-education-0-Field">Field of study (optional)</label>
-                                        <input id="step2-education-0-Field" type="text" class="c-input" name="Step2.Education[0].Field" maxlength="160" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-education-0-Field">Field of study (optional)</label>
+                                        <input id="step2-education-0-Field" type="text" class="c-input form-control" name="Step2.Education[0].Field" maxlength="160" />
                                     </div>
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-education-0-StartYear">Start year (optional)</label>
-                                        <input id="step2-education-0-StartYear" type="number" class="c-input" name="Step2.Education[0].StartYear" min="1950" max="2100" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-education-0-StartYear">Start year (optional)</label>
+                                        <input id="step2-education-0-StartYear" type="number" class="c-input form-control" name="Step2.Education[0].StartYear" min="1950" max="2100" />
                                     </div>
-                                    <div class="c-field">
-                                        <label class="c-label" for="step2-education-0-EndYear">Completion or expected year (optional)</label>
-                                        <input id="step2-education-0-EndYear" type="number" class="c-input" name="Step2.Education[0].EndYear" min="1950" max="2100" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label" for="step2-education-0-EndYear">Completion or expected year (optional)</label>
+                                        <input id="step2-education-0-EndYear" type="number" class="c-input form-control" name="Step2.Education[0].EndYear" min="1950" max="2100" />
                                     </div>
                                 </div>
                             </article>
@@ -726,82 +724,82 @@
                     }
                 </div>
 
-                <div class="c-card__footer">
-                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="1" class="c-btn c-btn--ghost">&larr; Back to basics</a>
+                <div class="c-card__footer onboarding-footer">
+                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="1" class="c-btn c-btn--ghost onboarding-back">&larr; Back to basics</a>
                     <div class="c-btn-group">
-                        <button type="submit" name="nextStep" value="5" class="c-btn c-btn--secondary">Save &amp; go to preferences</button>
-                        <button type="submit" name="nextStep" value="3" class="c-btn c-btn--primary c-btn--lg">Save &amp; continue &rarr;</button>
+                        <button type="submit" name="nextStep" value="5" class="c-btn c-btn--secondary onboarding-save-secondary">Save &amp; go to preferences</button>
+                        <button type="submit" name="nextStep" value="3" class="c-btn c-btn--primary c-btn--lg onboarding-save">Save &amp; continue &rarr;</button>
                     </div>
                 </div>
             </form>
 
             <template id="hgd-exp-card-template">
-                <article class="experience-entry" data-repeat-card>
+                <article class="experience-entry form-entry" data-repeat-card>
                     <input type="hidden" value="" data-field="Id" />
-                    <div class="experience-entry-header">
+                    <div class="experience-entry-header form-entry-header">
                         <strong>Experience <span data-card-index>#1</span></strong>
                         <button type="button" class="c-btn c-btn--ghost c-btn--sm" data-repeat-remove>Remove</button>
                     </div>
                     <div class="p-sg-grid-2">
-                        <div class="c-field">
-                            <label class="c-label">Company or studio</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Studio name" data-field="CompanyName" autocomplete="off" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Company or studio</label>
+                            <input type="text" class="c-input form-control" maxlength="160" placeholder="e.g. Studio name" data-field="CompanyName" autocomplete="off" />
                         </div>
-                        <div class="c-field">
-                            <label class="c-label">Job title</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Gameplay Programmer" data-field="Title" autocomplete="off" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Job title</label>
+                            <input type="text" class="c-input form-control" maxlength="160" placeholder="e.g. Gameplay Programmer" data-field="Title" autocomplete="off" />
                         </div>
                     </div>
                     <div class="p-sg-grid-2" style="margin-top: 12px;">
-                        <div class="c-field">
-                            <label class="c-label">Start date</label>
-                            <input type="date" class="c-input" data-field="StartDate" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Start date</label>
+                            <input type="date" class="c-input form-control" data-field="StartDate" />
                         </div>
-                        <div class="c-field">
-                            <label class="c-label">End date (optional)</label>
-                            <input type="date" class="c-input" data-field="EndDate" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">End date (optional)</label>
+                            <input type="date" class="c-input form-control" data-field="EndDate" />
                         </div>
                     </div>
                     <label class="c-check" style="margin-top: 10px;">
                         <input type="checkbox" value="true" data-field="IsCurrent" data-exp-current />
                         <span>I currently work here</span>
                     </label>
-                    <div class="c-field" style="margin-top: 12px;">
-                        <label class="c-label">Highlights and responsibilities (optional)</label>
-                        <textarea class="c-textarea" rows="3" maxlength="1500" placeholder="What did you work on?" data-field="Description"></textarea>
+                    <div class="c-field form-field" style="margin-top: 12px;">
+                        <label class="c-label form-field-label">Highlights and responsibilities (optional)</label>
+                        <textarea class="c-textarea form-control" rows="3" maxlength="1500" placeholder="What did you work on?" data-field="Description"></textarea>
                     </div>
                 </article>
             </template>
 
             <template id="hgd-edu-card-template">
-                <article class="experience-entry" data-repeat-card>
+                <article class="experience-entry form-entry" data-repeat-card>
                     <input type="hidden" value="" data-field="Id" />
-                    <div class="experience-entry-header">
+                    <div class="experience-entry-header form-entry-header">
                         <strong>Education <span data-card-index>#1</span></strong>
                         <button type="button" class="c-btn c-btn--ghost c-btn--sm" data-repeat-remove>Remove</button>
                     </div>
                     <div class="p-sg-grid-2">
-                        <div class="c-field">
-                            <label class="c-label">Institution</label>
-                            <input type="text" class="c-input" maxlength="200" placeholder="e.g. University or college" data-field="Institution" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Institution</label>
+                            <input type="text" class="c-input form-control" maxlength="200" placeholder="e.g. University or college" data-field="Institution" />
                         </div>
-                        <div class="c-field">
-                            <label class="c-label">Degree or qualification</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Bachelor’s degree in game design" data-field="Degree" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Degree or qualification</label>
+                            <input type="text" class="c-input form-control" maxlength="160" placeholder="e.g. Bachelor’s degree in game design" data-field="Degree" />
                         </div>
                     </div>
                     <div class="p-sg-grid-3" style="margin-top: 12px;">
-                        <div class="c-field">
-                            <label class="c-label">Field of study (optional)</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Computer Science / Game Design" data-field="Field" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Field of study (optional)</label>
+                            <input type="text" class="c-input form-control" maxlength="160" placeholder="e.g. Computer Science / Game Design" data-field="Field" />
                         </div>
-                        <div class="c-field">
-                            <label class="c-label">Start year (optional)</label>
-                            <input type="number" class="c-input" min="1950" max="2100" placeholder="2020" data-field="StartYear" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Start year (optional)</label>
+                            <input type="number" class="c-input form-control" min="1950" max="2100" placeholder="2020" data-field="StartYear" />
                         </div>
-                        <div class="c-field">
-                            <label class="c-label">Completion or expected year (optional)</label>
-                            <input type="number" class="c-input" min="1950" max="2100" placeholder="2024" data-field="EndYear" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Completion or expected year (optional)</label>
+                            <input type="number" class="c-input form-control" min="1950" max="2100" placeholder="2024" data-field="EndYear" />
                         </div>
                     </div>
                 </article>
@@ -812,58 +810,58 @@
     {
         var selectedRows = Model.Step3.Skills;
         var primaryCount = selectedRows.Count(s => s.IsPrimary);
-        <section class="c-card skill-editor" aria-labelledby="step3-heading" data-skill-editor>
+        <section class="c-card onboarding-form skill-editor skills-section" aria-labelledby="step3-heading" data-skill-editor>
             <div class="c-card__header skill-editor-header">
-                <div><h2 id="step3-heading">Your skills</h2><p class="c-hint">Add 3 to 25 skills. Choose up to 5 as primary.</p></div>
+                <div><h2 id="step3-heading">Your skills</h2><p class="c-hint form-helper-text">Add 3 to 25 skills. Choose up to 5 as primary.</p></div>
                 <span class="c-badge c-badge--neutral" aria-live="polite" data-skill-count>@selectedRows.Count / 25</span>
             </div>
             <form asp-controller="Candidate" asp-action="SaveStep3" method="post" class="c-form" data-skills-form data-profile-step-form novalidate>
                 <div asp-validation-summary="All" class="c-alert c-alert--danger" role="alert"></div>
-                <noscript><p class="c-hint">JavaScript is needed to add or change skills.</p></noscript>
+                <noscript><p class="c-hint form-helper-text">JavaScript is needed to add or change skills.</p></noscript>
                 <p class="c-hint skill-editor-empty" data-skill-empty hidden="@(selectedRows.Count > 0 ? "hidden" : null)">No skills added yet.</p>
-                <div class="skill-rows" data-skill-rows>
+                <div class="skill-rows skill-list" data-skill-rows>
                     @for (var i = 0; i < selectedRows.Count; i++)
                     {
                         var row = selectedRows[i];
                         var evidenceClass = row.EvidenceLevel switch { SkillEvidenceLevel.Verified => "c-badge--success", SkillEvidenceLevel.Backed => "c-badge--info", _ => "c-badge--neutral" };
-                        <article class="skill-row" data-skill-row data-original-id="@row.SkillId">
-                            <div class="skill-row-head"><strong>Skill <span data-skill-index>@(i + 1)</span></strong><span class="c-badge @evidenceClass" data-skill-evidence>@row.EvidenceLevel.ToDisplayLabel()</span><button type="button" class="c-btn c-btn--ghost c-btn--sm" data-skill-remove disabled aria-label="Remove @row.SkillName">Remove</button></div>
+                        <article class="skill-row skill-entry form-entry" data-skill-row data-original-id="@row.SkillId">
+                            <div class="skill-row-head form-entry-header"><strong>Skill <span data-skill-index>@(i + 1)</span></strong><span class="c-badge @evidenceClass" data-skill-evidence>@row.EvidenceLevel.ToDisplayLabel()</span><button type="button" class="c-btn c-btn--ghost c-btn--sm" data-skill-remove disabled aria-label="Remove @row.SkillName">Remove</button></div>
                             <div class="skill-row-grid">
                                 <div class="c-field skill-row-search">
-                                    <label class="c-label" for="skill-name-@i">Skill</label>
-                                    <input id="skill-name-@i" class="c-input" type="search" value="@row.SkillName" placeholder="Search skills" autocomplete="off" readonly data-skill-query />
+                                    <label class="c-label form-field-label" for="skill-name-@i">Skill</label>
+                                    <input id="skill-name-@i" class="c-input form-control" type="search" value="@row.SkillName" placeholder="Search skills" autocomplete="off" readonly data-skill-query />
                                     <input type="hidden" name="Step3.Skills[@i].SkillId" value="@row.SkillId" data-field="SkillId" />
-                                    <div class="skill-row-suggestions" data-skill-suggestions hidden><div data-skill-options></div><p class="c-hint" data-skill-no-results hidden>No available skills found.</p></div>
+                                    <div class="skill-row-suggestions" data-skill-suggestions hidden><div data-skill-options></div><p class="c-hint form-helper-text" data-skill-no-results hidden>No available skills found.</p></div>
                                     <span class="skill-row-error" data-skill-error hidden>Select a skill from the suggestions.</span>
                                 </div>
-                                <div class="c-field"><label class="c-label" for="skill-level-@i">Proficiency</label>
-                                    <select id="skill-level-@i" name="Step3.Skills[@i].Proficiency" class="c-select" data-field="Proficiency">
+                                <div class="c-field form-field"><label class="c-label form-field-label" for="skill-level-@i">Proficiency</label>
+                                    <select id="skill-level-@i" name="Step3.Skills[@i].Proficiency" class="c-select form-control" data-field="Proficiency">
                                         <option value="@SkillProficiency.Beginner" selected="@(row.Proficiency == SkillProficiency.Beginner ? "selected" : null)">Beginner</option>
                                         <option value="@SkillProficiency.Working" selected="@(row.Proficiency == SkillProficiency.Working ? "selected" : null)">Working</option>
                                         <option value="@SkillProficiency.Strong" selected="@(row.Proficiency == SkillProficiency.Strong ? "selected" : null)">Strong</option>
                                         <option value="@SkillProficiency.Expert" selected="@(row.Proficiency == SkillProficiency.Expert ? "selected" : null)">Expert</option>
                                     </select>
                                 </div>
-                                <div class="c-field"><label class="c-label" for="skill-years-@i">Years used <span class="u-muted">(optional)</span></label><input id="skill-years-@i" type="number" name="Step3.Skills[@i].YearsUsed" value="@(row.YearsUsed?.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))" class="c-input" min="0" max="50" step="0.5" placeholder="e.g. 2" data-field="YearsUsed" /></div>
-                                <div class="c-field"><label class="c-label" for="skill-last-@i">Last used <span class="u-muted">(optional)</span></label><input id="skill-last-@i" type="number" name="Step3.Skills[@i].LastUsedYear" value="@row.LastUsedYear" class="c-input" min="1990" max="2100" placeholder="Year" data-field="LastUsedYear" /></div>
+                                <div class="c-field form-field"><label class="c-label form-field-label" for="skill-years-@i">Years used <span class="u-muted">(optional)</span></label><input id="skill-years-@i" type="number" name="Step3.Skills[@i].YearsUsed" value="@(row.YearsUsed?.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))" class="c-input form-control" min="0" max="50" step="0.5" placeholder="e.g. 2" data-field="YearsUsed" /></div>
+                                <div class="c-field form-field"><label class="c-label form-field-label" for="skill-last-@i">Last used <span class="u-muted">(optional)</span></label><input id="skill-last-@i" type="number" name="Step3.Skills[@i].LastUsedYear" value="@row.LastUsedYear" class="c-input form-control" min="1990" max="2100" placeholder="Year" data-field="LastUsedYear" /></div>
                             </div>
                             <label class="c-check skill-primary"><input type="checkbox" name="Step3.Skills[@i].IsPrimary" value="true" checked="@(row.IsPrimary ? "checked" : null)" disabled="@(!row.IsPrimary && primaryCount >= 5 ? "disabled" : null)" data-field="IsPrimary" data-skill-primary /><span>Primary skill</span></label>
                         </article>
                     }
                 </div>
-                <div class="skill-editor-actions"><button type="button" class="c-btn c-btn--secondary" data-skill-add-row disabled>+ Add skill</button><span class="c-hint" data-primary-count>@primaryCount / 5 primary</span></div>
+                <div class="skill-editor-actions"><button type="button" class="c-btn c-btn--secondary add-skill-button" data-skill-add-row disabled>+ Add skill</button><span class="c-hint form-helper-text" data-primary-count>@primaryCount / 5 primary</span></div>
                 <p class="candidate-sr-only" role="status" data-skill-status></p>
-                <div class="c-card__footer"><a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="2" class="c-btn c-btn--ghost">&larr; Back to experience</a><div class="c-btn-group"><button type="submit" name="nextStep" value="5" class="c-btn c-btn--secondary">Save &amp; go to preferences</button><button type="submit" name="nextStep" value="4" class="c-btn c-btn--primary c-btn--lg">Save &amp; continue &rarr;</button></div></div>
+                <div class="c-card__footer onboarding-footer"><a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="2" class="c-btn c-btn--ghost onboarding-back">&larr; Back to experience</a><div class="c-btn-group"><button type="submit" name="nextStep" value="5" class="c-btn c-btn--secondary onboarding-save-secondary">Save &amp; go to preferences</button><button type="submit" name="nextStep" value="4" class="c-btn c-btn--primary c-btn--lg onboarding-save">Save &amp; continue &rarr;</button></div></div>
             </form>
             <template id="candidate-skill-options">@foreach (var skill in Model.AvailableSkills) { var category = HireGameDev.Web.Controllers.CandidateController.FormatCategoryLabel(skill.Category); var keywords = $"{skill.Name} {skill.Slug} {skill.Subcategory} {string.Join(' ', skill.Aliases)}"; <option value="@skill.Id" data-name="@skill.Name" data-category="@category" data-keywords="@keywords"></option> }</template>
             <template id="candidate-skill-row-template">
-                <article class="skill-row" data-skill-row data-original-id="">
-                    <div class="skill-row-head"><strong>Skill <span data-skill-index></span></strong><span class="c-badge c-badge--neutral" data-skill-evidence hidden></span><button type="button" class="c-btn c-btn--ghost c-btn--sm" data-skill-remove disabled>Remove</button></div>
+                <article class="skill-row skill-entry form-entry" data-skill-row data-original-id="">
+                    <div class="skill-row-head form-entry-header"><strong>Skill <span data-skill-index></span></strong><span class="c-badge c-badge--neutral" data-skill-evidence hidden></span><button type="button" class="c-btn c-btn--ghost c-btn--sm" data-skill-remove disabled>Remove</button></div>
                     <div class="skill-row-grid">
-                        <div class="c-field skill-row-search"><label class="c-label" data-skill-label="name">Skill</label><input class="c-input" type="search" placeholder="Search skills" autocomplete="off" readonly data-skill-query /><input type="hidden" value="" data-field="SkillId" /><div class="skill-row-suggestions" data-skill-suggestions hidden><div data-skill-options></div><p class="c-hint" data-skill-no-results hidden>No available skills found.</p></div><span class="skill-row-error" data-skill-error hidden>Select a skill from the suggestions.</span></div>
-                        <div class="c-field"><label class="c-label" data-skill-label="level">Proficiency</label><select class="c-select" data-field="Proficiency"><option value="Beginner">Beginner</option><option value="Working" selected>Working</option><option value="Strong">Strong</option><option value="Expert">Expert</option></select></div>
-                        <div class="c-field"><label class="c-label" data-skill-label="years">Years used <span class="u-muted">(optional)</span></label><input type="number" class="c-input" min="0" max="50" step="0.5" placeholder="e.g. 2" data-field="YearsUsed" /></div>
-                        <div class="c-field"><label class="c-label" data-skill-label="last">Last used <span class="u-muted">(optional)</span></label><input type="number" class="c-input" min="1990" max="2100" placeholder="Year" data-field="LastUsedYear" /></div>
+                        <div class="c-field skill-row-search"><label class="c-label form-field-label" data-skill-label="name">Skill</label><input class="c-input form-control" type="search" placeholder="Search skills" autocomplete="off" readonly data-skill-query /><input type="hidden" value="" data-field="SkillId" /><div class="skill-row-suggestions" data-skill-suggestions hidden><div data-skill-options></div><p class="c-hint form-helper-text" data-skill-no-results hidden>No available skills found.</p></div><span class="skill-row-error" data-skill-error hidden>Select a skill from the suggestions.</span></div>
+                        <div class="c-field form-field"><label class="c-label form-field-label" data-skill-label="level">Proficiency</label><select class="c-select form-control" data-field="Proficiency"><option value="Beginner">Beginner</option><option value="Working" selected>Working</option><option value="Strong">Strong</option><option value="Expert">Expert</option></select></div>
+                        <div class="c-field form-field"><label class="c-label form-field-label" data-skill-label="years">Years used <span class="u-muted">(optional)</span></label><input type="number" class="c-input form-control" min="0" max="50" step="0.5" placeholder="e.g. 2" data-field="YearsUsed" /></div>
+                        <div class="c-field form-field"><label class="c-label form-field-label" data-skill-label="last">Last used <span class="u-muted">(optional)</span></label><input type="number" class="c-input form-control" min="1990" max="2100" placeholder="Year" data-field="LastUsedYear" /></div>
                     </div>
                     <label class="c-check skill-primary"><input type="checkbox" value="true" data-field="IsPrimary" data-skill-primary /><span>Primary skill</span></label>
                 </article>
@@ -893,11 +891,11 @@
             (PortfolioLinkType.Other, "Other HTTPS Link")
         ];
 
-        <section class="c-card portfolio-editor" aria-labelledby="step4-heading">
+        <section class="c-card onboarding-form portfolio-editor" aria-labelledby="step4-heading">
             <div class="c-card__header" style="align-items: flex-start; gap: 12px; flex-wrap: wrap;">
                 <div>
                     <h2 id="step4-heading" style="font-size: 22px; margin-bottom: 4px;">Games &amp; portfolio</h2>
-                    <p class="c-hint">Share games you’ve worked on and links to your work.</p>
+                    <p class="c-hint form-helper-text">Share games you’ve worked on and links to your work.</p>
                 </div>
             </div>
 
@@ -912,18 +910,18 @@
                 </div>
 
                 <!-- Shipped Titles Repeating Cards -->
-                <div class="p-sg-stack"
+                <div class="p-sg-stack game-credits-section form-section"
                      data-repeat-section
                      data-repeat-prefix="Step4.ShippedTitles"
                      data-repeat-max="@CandidateProfileRules.MaxShippedTitles"
                      data-repeat-template="hgd-title-card-template">
-                    <div class="c-card__header" style="padding: 0; border: 0; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <div class="c-card__header form-section-header" style="padding: 0; border: 0; align-items: center; gap: 12px; flex-wrap: wrap;">
                         <div>
                             <h3 style="font-size: 18px; margin: 0 0 2px 0;">
                                 Game credits
                                 <span class="c-badge c-badge--neutral" data-repeat-count>@Model.Step4.ShippedTitles.Count / @CandidateProfileRules.MaxShippedTitles</span>
                             </h3>
-                            <p class="c-hint" style="margin: 0;">Commercial releases, live-ops titles, indie launches, or NDA studio projects.</p>
+                            <p class="c-hint form-helper-text" style="margin: 0;">Commercial releases, live-ops titles, indie launches, or NDA studio projects.</p>
                         </div>
                         <button type="button"
                                 class="c-btn c-btn--secondary c-btn--sm"
@@ -933,7 +931,7 @@
                         </button>
                     </div>
 
-                    <p class="c-hint" data-repeat-empty hidden="@(Model.Step4.ShippedTitles.Count > 0 ? "hidden" : null)">
+                    <p class="c-hint form-helper-text" data-repeat-empty hidden="@(Model.Step4.ShippedTitles.Count > 0 ? "hidden" : null)">
                         No shipped game credits added yet. Click <strong>+ Add Shipped Title</strong> (or add a portfolio link below).
                     </p>
 
@@ -949,7 +947,7 @@
                                 _ => ("Submitted credit · Unverified", "c-badge--neutral")
                             };
 
-                            <article class="c-card" style="padding: 16px;" data-repeat-card>
+                            <article class="c-card form-entry" style="padding: 16px;" data-repeat-card>
                                 <input type="hidden" name="Step4.ShippedTitles[@i].Id" value="@title.Id" data-field="Id" />
 
                                 <div class="c-card__header" style="padding-bottom: 12px; margin-bottom: 12px; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -961,10 +959,10 @@
                                 </div>
 
                                 <div class="p-sg-grid-3">
-                                    <div class="c-field">
-                                        <label class="c-label">Game / Project Name</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Game / Project Name</label>
                                         <input type="text"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step4.ShippedTitles[@i].GameName"
                                                value="@title.GameName"
                                                maxlength="160"
@@ -972,10 +970,10 @@
                                                data-field="GameName" />
                                     </div>
 
-                                    <div class="c-field">
-                                        <label class="c-label">Studio / Team Name</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Studio / Team Name</label>
                                         <input type="text"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step4.ShippedTitles[@i].StudioName"
                                                value="@title.StudioName"
                                                maxlength="160"
@@ -983,10 +981,10 @@
                                                data-field="StudioName" />
                                     </div>
 
-                                    <div class="c-field">
-                                        <label class="c-label">Your Credited Role</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Your Credited Role</label>
                                         <input type="text"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step4.ShippedTitles[@i].Role"
                                                value="@title.Role"
                                                maxlength="120"
@@ -996,9 +994,9 @@
                                 </div>
 
                                 <div class="p-sg-grid-3" style="margin-top: 12px;">
-                                    <div class="c-field">
-                                        <label class="c-label">Engine (optional)</label>
-                                        <select class="c-select" name="Step4.ShippedTitles[@i].EngineSkillId" data-field="EngineSkillId">
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Engine (optional)</label>
+                                        <select class="c-select form-control" name="Step4.ShippedTitles[@i].EngineSkillId" data-field="EngineSkillId">
                                             <option value="">None / Custom</option>
                                             @foreach (var eng in Model.EngineSkills)
                                             {
@@ -1007,10 +1005,10 @@
                                         </select>
                                     </div>
 
-                                    <div class="c-field">
-                                        <label class="c-label">Release Year (optional)</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Release Year (optional)</label>
                                         <input type="number"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step4.ShippedTitles[@i].ReleaseYear"
                                                value="@title.ReleaseYear"
                                                min="1990"
@@ -1019,10 +1017,10 @@
                                                data-field="ReleaseYear" />
                                     </div>
 
-                                    <div class="c-field">
-                                        <label class="c-label">Store / Page URL (optional, https://)</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Store / Page URL (optional, https://)</label>
                                         <input type="url"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step4.ShippedTitles[@i].StoreUrl"
                                                value="@title.StoreUrl"
                                                maxlength="500"
@@ -1031,8 +1029,8 @@
                                     </div>
                                 </div>
 
-                                <div class="c-field" style="margin-top: 12px;">
-                                    <span class="c-label">Platforms</span>
+                                <div class="c-field form-field" style="margin-top: 12px;">
+                                    <span class="c-label form-field-label">Platforms</span>
                                     <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px;">
                                         @foreach (var plat in platformOptions)
                                         {
@@ -1048,7 +1046,7 @@
                                     </div>
                                 </div>
 
-                                <div class="c-card" style="margin-top: 12px; padding: 12px 14px; background: var(--surface-2);">
+                                <div class="c-card confidentiality-section" style="margin-top: 12px; padding: 12px 14px; background: var(--surface-2);">
                                     <div style="display: flex; flex-direction: column; gap: 8px;">
                                         <label class="c-check">
                                             <input type="checkbox"
@@ -1081,23 +1079,23 @@
                             <article class="c-card" style="padding: 16px;">
                                 <strong style="font-size: 14px; display: block; margin-bottom: 12px;">Optional Shipped Title Entry</strong>
                                 <div class="p-sg-grid-3">
-                                    <div class="c-field">
-                                        <label class="c-label">Game / Project Name</label>
-                                        <input type="text" class="c-input" name="Step4.ShippedTitles[0].GameName" maxlength="160" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Game / Project Name</label>
+                                        <input type="text" class="c-input form-control" name="Step4.ShippedTitles[0].GameName" maxlength="160" />
                                     </div>
-                                    <div class="c-field">
-                                        <label class="c-label">Studio / Team Name</label>
-                                        <input type="text" class="c-input" name="Step4.ShippedTitles[0].StudioName" maxlength="160" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Studio / Team Name</label>
+                                        <input type="text" class="c-input form-control" name="Step4.ShippedTitles[0].StudioName" maxlength="160" />
                                     </div>
-                                    <div class="c-field">
-                                        <label class="c-label">Your Credited Role</label>
-                                        <input type="text" class="c-input" name="Step4.ShippedTitles[0].Role" maxlength="120" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Your Credited Role</label>
+                                        <input type="text" class="c-input form-control" name="Step4.ShippedTitles[0].Role" maxlength="120" />
                                     </div>
                                 </div>
                                 <div class="p-sg-grid-3" style="margin-top: 12px;">
-                                    <div class="c-field">
-                                        <label class="c-label">Engine (optional)</label>
-                                        <select class="c-select" name="Step4.ShippedTitles[0].EngineSkillId">
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Engine (optional)</label>
+                                        <select class="c-select form-control" name="Step4.ShippedTitles[0].EngineSkillId">
                                             <option value="">None / Custom</option>
                                             @foreach (var eng in Model.EngineSkills)
                                             {
@@ -1105,13 +1103,13 @@
                                             }
                                         </select>
                                     </div>
-                                    <div class="c-field">
-                                        <label class="c-label">Release Year</label>
-                                        <input type="number" class="c-input" name="Step4.ShippedTitles[0].ReleaseYear" min="1990" max="2100" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Release Year</label>
+                                        <input type="number" class="c-input form-control" name="Step4.ShippedTitles[0].ReleaseYear" min="1990" max="2100" />
                                     </div>
-                                    <div class="c-field">
-                                        <label class="c-label">Store URL (https://)</label>
-                                        <input type="url" class="c-input" name="Step4.ShippedTitles[0].StoreUrl" maxlength="500" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Store URL (https://)</label>
+                                        <input type="url" class="c-input form-control" name="Step4.ShippedTitles[0].StoreUrl" maxlength="500" />
                                     </div>
                                 </div>
                             </article>
@@ -1122,18 +1120,18 @@
                 <hr />
 
                 <!-- Portfolio Links Repeating Cards -->
-                <div class="p-sg-stack"
+                <div class="p-sg-stack portfolio-links-section form-section"
                      data-repeat-section
                      data-repeat-prefix="Step4.PortfolioLinks"
                      data-repeat-max="@CandidateProfileRules.MaxPortfolioLinks"
                      data-repeat-template="hgd-portfolio-card-template">
-                    <div class="c-card__header" style="padding: 0; border: 0; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <div class="c-card__header form-section-header" style="padding: 0; border: 0; align-items: center; gap: 12px; flex-wrap: wrap;">
                         <div>
                             <h3 style="font-size: 18px; margin: 0 0 2px 0;">
                                 Portfolio links
                                 <span class="c-badge c-badge--neutral" data-repeat-count>@Model.Step4.PortfolioLinks.Count / @CandidateProfileRules.MaxPortfolioLinks</span>
                             </h3>
-                            <p class="c-hint" style="margin: 0;">GitHub repos, itch.io builds, ArtStation portfolios, demo reels, or technical write-ups (strictly <code>https://</code>).</p>
+                            <p class="c-hint form-helper-text" style="margin: 0;">GitHub repos, itch.io builds, ArtStation portfolios, demo reels, or technical write-ups (strictly <code>https://</code>).</p>
                         </div>
                         <button type="button"
                                 class="c-btn c-btn--secondary c-btn--sm"
@@ -1143,7 +1141,7 @@
                         </button>
                     </div>
 
-                    <p class="c-hint" data-repeat-empty hidden="@(Model.Step4.PortfolioLinks.Count > 0 ? "hidden" : null)">
+                    <p class="c-hint form-helper-text" data-repeat-empty hidden="@(Model.Step4.PortfolioLinks.Count > 0 ? "hidden" : null)">
                         No portfolio links added yet.
                     </p>
 
@@ -1153,7 +1151,7 @@
                             var link = Model.Step4.PortfolioLinks[i];
                             var taggedSet = link.SkillIds.ToHashSet();
 
-                            <article class="c-card" style="padding: 16px;" data-repeat-card>
+                            <article class="c-card form-entry" style="padding: 16px;" data-repeat-card>
                                 <input type="hidden" name="Step4.PortfolioLinks[@i].Id" value="@link.Id" data-field="Id" />
 
                                 <div class="c-card__header" style="padding-bottom: 12px; margin-bottom: 12px; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -1165,9 +1163,9 @@
                                 </div>
 
                                 <div class="p-sg-grid-3">
-                                    <div class="c-field">
-                                        <label class="c-label">Link Type</label>
-                                        <select class="c-select" name="Step4.PortfolioLinks[@i].LinkType" data-field="LinkType">
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Link Type</label>
+                                        <select class="c-select form-control" name="Step4.PortfolioLinks[@i].LinkType" data-field="LinkType">
                                             @foreach (var lt in linkTypes)
                                             {
                                                 <option value="@lt.Value" selected="@(link.LinkType == lt.Value ? "selected" : null)">@lt.Label</option>
@@ -1175,10 +1173,10 @@
                                         </select>
                                     </div>
 
-                                    <div class="c-field">
-                                        <label class="c-label">Public HTTPS URL</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Public HTTPS URL</label>
                                         <input type="url"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step4.PortfolioLinks[@i].Url"
                                                value="@link.Url"
                                                maxlength="500"
@@ -1186,10 +1184,10 @@
                                                data-field="Url" />
                                     </div>
 
-                                    <div class="c-field">
-                                        <label class="c-label">Title / Context (optional)</label>
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Title / Context (optional)</label>
                                         <input type="text"
-                                               class="c-input"
+                                               class="c-input form-control"
                                                name="Step4.PortfolioLinks[@i].Title"
                                                value="@link.Title"
                                                maxlength="160"
@@ -1198,11 +1196,11 @@
                                     </div>
                                 </div>
 
-                                <div class="c-field" style="margin-top: 12px;">
-                                    <span class="c-label">Skills Evidenced by This Link (optional, up to @CandidateProfileRules.MaxEvidencedSkillsPerLink)</span>
+                                <div class="c-field form-field" style="margin-top: 12px;">
+                                    <span class="c-label form-field-label">Skills Evidenced by This Link (optional, up to @CandidateProfileRules.MaxEvidencedSkillsPerLink)</span>
                                     @if (Model.CandidateSkillsForTagging.Count == 0)
                                     {
-                                        <p class="c-hint" style="margin: 4px 0 0 0;">
+                                        <p class="c-hint form-helper-text" style="margin: 4px 0 0 0;">
                                             Add skills in <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="3">Step 3 (Skills)</a> first to tag which skills this link evidences.
                                         </p>
                                     }
@@ -1233,22 +1231,22 @@
                             <article class="c-card" style="padding: 16px;">
                                 <strong style="font-size: 14px; display: block; margin-bottom: 12px;">Optional Portfolio Link Entry</strong>
                                 <div class="p-sg-grid-3">
-                                    <div class="c-field">
-                                        <label class="c-label">Link Type</label>
-                                        <select class="c-select" name="Step4.PortfolioLinks[0].LinkType">
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Link Type</label>
+                                        <select class="c-select form-control" name="Step4.PortfolioLinks[0].LinkType">
                                             @foreach (var lt in linkTypes)
                                             {
                                                 <option value="@lt.Value">@lt.Label</option>
                                             }
                                         </select>
                                     </div>
-                                    <div class="c-field">
-                                        <label class="c-label">Public HTTPS URL</label>
-                                        <input type="url" class="c-input" name="Step4.PortfolioLinks[0].Url" maxlength="500" placeholder="https://..." />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Public HTTPS URL</label>
+                                        <input type="url" class="c-input form-control" name="Step4.PortfolioLinks[0].Url" maxlength="500" placeholder="https://..." />
                                     </div>
-                                    <div class="c-field">
-                                        <label class="c-label">Title (optional)</label>
-                                        <input type="text" class="c-input" name="Step4.PortfolioLinks[0].Title" maxlength="160" />
+                                    <div class="c-field form-field">
+                                        <label class="c-label form-field-label">Title (optional)</label>
+                                        <input type="text" class="c-input form-control" name="Step4.PortfolioLinks[0].Title" maxlength="160" />
                                     </div>
                                 </div>
                             </article>
@@ -1256,14 +1254,14 @@
                     }
                 </div>
 
-                <div class="c-card__footer">
-                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="3" class="c-btn c-btn--ghost">&larr; Back to skills</a>
-                    <button type="submit" class="c-btn c-btn--primary c-btn--lg">Save &amp; continue to preferences &rarr;</button>
+                <div class="c-card__footer onboarding-footer">
+                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="3" class="c-btn c-btn--ghost onboarding-back">&larr; Back to skills</a>
+                    <button type="submit" class="c-btn c-btn--primary c-btn--lg onboarding-save">Save &amp; continue to preferences &rarr;</button>
                 </div>
             </form>
 
             <template id="hgd-title-card-template">
-                <article class="c-card" style="padding: 16px;" data-repeat-card>
+                <article class="c-card form-entry" style="padding: 16px;" data-repeat-card>
                     <input type="hidden" value="" data-field="Id" />
                     <div class="c-card__header" style="padding-bottom: 12px; margin-bottom: 12px; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -1273,23 +1271,23 @@
                         <button type="button" class="c-btn c-btn--ghost c-btn--sm" data-repeat-remove>Remove</button>
                     </div>
                     <div class="p-sg-grid-3">
-                        <div class="c-field">
-                            <label class="c-label">Game / Project Name</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Raji: An Ancient Epic" data-field="GameName" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Game / Project Name</label>
+                            <input type="text" class="c-input form-control" maxlength="160" placeholder="e.g. Raji: An Ancient Epic" data-field="GameName" />
                         </div>
-                        <div class="c-field">
-                            <label class="c-label">Studio / Team Name</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Nodding Heads Games" data-field="StudioName" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Studio / Team Name</label>
+                            <input type="text" class="c-input form-control" maxlength="160" placeholder="e.g. Nodding Heads Games" data-field="StudioName" />
                         </div>
-                        <div class="c-field">
-                            <label class="c-label">Your Credited Role</label>
-                            <input type="text" class="c-input" maxlength="120" placeholder="e.g. Gameplay Programmer" data-field="Role" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Your Credited Role</label>
+                            <input type="text" class="c-input form-control" maxlength="120" placeholder="e.g. Gameplay Programmer" data-field="Role" />
                         </div>
                     </div>
                     <div class="p-sg-grid-3" style="margin-top: 12px;">
-                        <div class="c-field">
-                            <label class="c-label">Engine (optional)</label>
-                            <select class="c-select" data-field="EngineSkillId">
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Engine (optional)</label>
+                            <select class="c-select form-control" data-field="EngineSkillId">
                                 <option value="">None / Custom</option>
                                 @foreach (var eng in Model.EngineSkills)
                                 {
@@ -1297,17 +1295,17 @@
                                 }
                             </select>
                         </div>
-                        <div class="c-field">
-                            <label class="c-label">Release Year (optional)</label>
-                            <input type="number" class="c-input" min="1990" max="2100" placeholder="2024" data-field="ReleaseYear" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Release Year (optional)</label>
+                            <input type="number" class="c-input form-control" min="1990" max="2100" placeholder="2024" data-field="ReleaseYear" />
                         </div>
-                        <div class="c-field">
-                            <label class="c-label">Store / Page URL (optional, https://)</label>
-                            <input type="url" class="c-input" maxlength="500" placeholder="https://store.steampowered.com/app/..." data-field="StoreUrl" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Store / Page URL (optional, https://)</label>
+                            <input type="url" class="c-input form-control" maxlength="500" placeholder="https://store.steampowered.com/app/..." data-field="StoreUrl" />
                         </div>
                     </div>
-                    <div class="c-field" style="margin-top: 12px;">
-                        <span class="c-label">Platforms</span>
+                    <div class="c-field form-field" style="margin-top: 12px;">
+                        <span class="c-label form-field-label">Platforms</span>
                         <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px;">
                             @foreach (var plat in platformOptions)
                             {
@@ -1318,7 +1316,7 @@
                             }
                         </div>
                     </div>
-                    <div class="c-card" style="margin-top: 12px; padding: 12px 14px; background: var(--surface-2);">
+                    <div class="c-card confidentiality-section" style="margin-top: 12px; padding: 12px 14px; background: var(--surface-2);">
                         <div style="display: flex; flex-direction: column; gap: 8px;">
                             <label class="c-check">
                                 <input type="checkbox" value="true" data-field="IsNda" data-nda-toggle />
@@ -1334,7 +1332,7 @@
             </template>
 
             <template id="hgd-portfolio-card-template">
-                <article class="c-card" style="padding: 16px;" data-repeat-card>
+                <article class="c-card form-entry" style="padding: 16px;" data-repeat-card>
                     <input type="hidden" value="" data-field="Id" />
                     <div class="c-card__header" style="padding-bottom: 12px; margin-bottom: 12px; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <div style="display: flex; align-items: center; gap: 8px;">
@@ -1344,29 +1342,29 @@
                         <button type="button" class="c-btn c-btn--ghost c-btn--sm" data-repeat-remove>Remove</button>
                     </div>
                     <div class="p-sg-grid-3">
-                        <div class="c-field">
-                            <label class="c-label">Link Type</label>
-                            <select class="c-select" data-field="LinkType">
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Link Type</label>
+                            <select class="c-select form-control" data-field="LinkType">
                                 @foreach (var lt in linkTypes)
                                 {
                                     <option value="@lt.Value">@lt.Label</option>
                                 }
                             </select>
                         </div>
-                        <div class="c-field">
-                            <label class="c-label">Public HTTPS URL</label>
-                            <input type="url" class="c-input" maxlength="500" placeholder="https://github.com/yourhandle/project" data-field="Url" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Public HTTPS URL</label>
+                            <input type="url" class="c-input form-control" maxlength="500" placeholder="https://github.com/yourhandle/project" data-field="Url" />
                         </div>
-                        <div class="c-field">
-                            <label class="c-label">Title / Context (optional)</label>
-                            <input type="text" class="c-input" maxlength="160" placeholder="e.g. Playable UE5 Combat Prototype" data-field="Title" autocomplete="off" />
+                        <div class="c-field form-field">
+                            <label class="c-label form-field-label">Title / Context (optional)</label>
+                            <input type="text" class="c-input form-control" maxlength="160" placeholder="e.g. Playable UE5 Combat Prototype" data-field="Title" autocomplete="off" />
                         </div>
                     </div>
-                    <div class="c-field" style="margin-top: 12px;">
-                        <span class="c-label">Skills Evidenced by This Link (optional, up to @CandidateProfileRules.MaxEvidencedSkillsPerLink)</span>
+                    <div class="c-field form-field" style="margin-top: 12px;">
+                        <span class="c-label form-field-label">Skills Evidenced by This Link (optional, up to @CandidateProfileRules.MaxEvidencedSkillsPerLink)</span>
                         @if (Model.CandidateSkillsForTagging.Count == 0)
                         {
-                            <p class="c-hint" style="margin: 4px 0 0 0;">
+                            <p class="c-hint form-helper-text" style="margin: 4px 0 0 0;">
                                 Add skills in <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="3">Step 3 (Skills)</a> first to tag which skills this link evidences.
                             </p>
                         }
@@ -1389,18 +1387,18 @@
     }
     else
     {
-        <section class="c-card candidate-preferences" aria-labelledby="step5-heading">
+        <section class="c-card onboarding-form candidate-preferences" aria-labelledby="step5-heading">
             <div class="c-card__header">
                 <div>
                     <h2 id="step5-heading">Work preferences</h2>
-                    <p class="c-hint">Tell studios what you’re looking for.</p>
+                    <p class="c-hint form-helper-text">Tell studios what you’re looking for.</p>
                 </div>
             </div>
 
             <form asp-controller="Candidate" asp-action="SaveStep5" method="post" class="c-form" data-profile-step-form novalidate>
                 <div asp-validation-summary="All" class="c-alert c-alert--danger" role="alert"></div>
 
-                <fieldset class="preference-section">
+                <fieldset class="preference-section form-section work-preferences-section">
                     <legend>Work setup</legend>
                     <div class="preference-choices">
                         <label class="c-check"><input asp-for="Step5.OpenToRemote" type="checkbox" /><span>Open to remote roles</span></label>
@@ -1408,21 +1406,21 @@
                     </div>
                 </fieldset>
 
-                <fieldset class="preference-section">
+                <fieldset class="preference-section form-section availability-section">
                     <legend>Availability</legend>
                     <div class="preference-grid">
-                        <div class="c-field">
-                            <label asp-for="Step5.Availability" class="c-label">Job search status</label>
-                            <select asp-for="Step5.Availability" class="c-select">
+                        <div class="c-field form-field">
+                            <label asp-for="Step5.Availability" class="c-label form-field-label">Job search status</label>
+                            <select asp-for="Step5.Availability" class="c-select form-control">
                                 <option value="@CandidateAvailability.ActivelyLooking">Actively looking</option>
                                 <option value="@CandidateAvailability.OpenToOffers">Open to offers</option>
                                 <option value="@CandidateAvailability.NotLooking">Not looking right now</option>
                             </select>
                             <span asp-validation-for="Step5.Availability"></span>
                         </div>
-                        <div class="c-field">
-                            <label asp-for="Step5.NoticePeriodDays" class="c-label">Notice period</label>
-                            <select asp-for="Step5.NoticePeriodDays" class="c-select">
+                        <div class="c-field form-field">
+                            <label asp-for="Step5.NoticePeriodDays" class="c-label form-field-label">Notice period</label>
+                            <select asp-for="Step5.NoticePeriodDays" class="c-select form-control">
                                 <option value="">Select notice period</option>
                                 @if (Model.Step5.NoticePeriodDays.HasValue && !new short[] { 0, 15, 30, 45, 60, 90 }.Contains(Model.Step5.NoticePeriodDays.Value)) { <option value="@Model.Step5.NoticePeriodDays">@Model.Step5.NoticePeriodDays days</option> }
                                 <option value="0">Available immediately</option>
@@ -1437,30 +1435,30 @@
                     </div>
                 </fieldset>
 
-                <fieldset class="preference-section">
+                <fieldset class="preference-section form-section compensation-section">
                     <legend>Compensation</legend>
                     <p class="c-hint preference-section-note" id="compensation-help">Amounts are currently in Indian rupees per year, in lakhs (1 lakh = ₹100,000). Other currencies aren’t supported yet.</p>
                     <div class="preference-grid">
-                        <div class="c-field">
-                            <label asp-for="Step5.ExpectedCtcLpa" class="c-label">Expected annual compensation (₹ lakh)</label>
-                            <input asp-for="Step5.ExpectedCtcLpa" class="c-input" type="number" min="0.5" max="500" step="0.5" placeholder="e.g. 18" aria-describedby="compensation-help" />
+                        <div class="c-field form-field">
+                            <label asp-for="Step5.ExpectedCtcLpa" class="c-label form-field-label">Expected annual compensation (₹ lakh)</label>
+                            <input asp-for="Step5.ExpectedCtcLpa" class="c-input form-control" type="number" min="0.5" max="500" step="0.5" placeholder="e.g. 18" aria-describedby="compensation-help" />
                             <span asp-validation-for="Step5.ExpectedCtcLpa"></span>
                         </div>
-                        <div class="c-field">
-                            <label asp-for="Step5.CurrentCtcLpa" class="c-label">Current annual compensation (₹ lakh, optional)</label>
-                            <input asp-for="Step5.CurrentCtcLpa" class="c-input" type="number" min="0" max="500" step="0.5" placeholder="Optional" aria-describedby="compensation-help current-compensation-privacy" />
+                        <div class="c-field form-field">
+                            <label asp-for="Step5.CurrentCtcLpa" class="c-label form-field-label">Current annual compensation (₹ lakh, optional)</label>
+                            <input asp-for="Step5.CurrentCtcLpa" class="c-input form-control" type="number" min="0" max="500" step="0.5" placeholder="Optional" aria-describedby="compensation-help current-compensation-privacy" />
                             <span asp-validation-for="Step5.CurrentCtcLpa"></span>
                         </div>
                     </div>
-                    <label class="c-check preference-privacy" id="current-compensation-privacy">
+                    <label class="c-check preference-privacy compensation-privacy-section" id="current-compensation-privacy">
                         <input asp-for="Step5.ShowCurrentCtc" type="checkbox" />
                         <span>Allow verified studios to see my current compensation</span>
                     </label>
                 </fieldset>
 
-                <div class="c-card__footer">
-                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="4" class="c-btn c-btn--ghost">&larr; Back to portfolio</a>
-                    <button type="submit" class="c-btn c-btn--primary c-btn--lg">Save &amp; view profile &rarr;</button>
+                <div class="c-card__footer onboarding-footer">
+                    <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="4" class="c-btn c-btn--ghost onboarding-back">&larr; Back to portfolio</a>
+                    <button type="submit" class="c-btn c-btn--primary c-btn--lg onboarding-save">Save &amp; view profile &rarr;</button>
                 </div>
             </form>
         </section>

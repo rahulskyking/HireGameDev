@@ -76,3 +76,69 @@ body:has(.candidate-onboarding) { background:#141414; }
   .candidate-onboarding .experience-section-header > .c-btn { width:auto; }
 }
 @media (prefers-reduced-motion:reduce) { .candidate-onboarding *, .candidate-onboarding *::before, .candidate-onboarding *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; scroll-behavior:auto !important; } }
+
+/* Shared wizard structure */
+.candidate-onboarding {
+  --onboarding-bg:#141414; --onboarding-surface:#1c1c1c; --onboarding-surface-secondary:#222;
+  --onboarding-input-bg:#191919; --onboarding-text:#e8e6e1; --onboarding-text-secondary:#a3a3a3;
+  --onboarding-text-muted:#777; --onboarding-primary:#8b5cf6; --onboarding-primary-hover:#7c3aed;
+  --onboarding-border:#333; --onboarding-success:#10b981; --onboarding-error:#ef4444;
+  --onboarding-radius:12px; --onboarding-input-radius:8px; --onboarding-section-gap:28px; --onboarding-field-gap:16px;
+  max-width:1000px;
+}
+.candidate-onboarding .onboarding-title { font-size:28px; font-weight:600; }
+.candidate-onboarding .onboarding-subtitle { font-size:14px; }
+.candidate-onboarding .onboarding-progress { gap:0; border-bottom:1px solid var(--onboarding-border); }
+.candidate-onboarding .progress-step { position:relative; justify-content:center; min-height:48px; border:0; border-radius:0; border-bottom:2px solid transparent; background:transparent; }
+.candidate-onboarding .progress-step.active { border-color:var(--onboarding-primary); background:transparent; }
+.candidate-onboarding .progress-step.completed { border-color:#436052; }
+.candidate-onboarding .progress-step-number { width:23px; height:23px; border-color:#555; font-size:12px; }
+.candidate-onboarding .progress-step.active .progress-step-number { background:var(--onboarding-primary); border-color:var(--onboarding-primary); color:#fff; }
+.candidate-onboarding .progress-step.completed .progress-step-number { background:#18332b; color:#6ee7b7; border-color:#377b63; }
+.candidate-onboarding > .onboarding-form { padding:24px; gap:20px; }
+.candidate-onboarding .onboarding-form .c-form { gap:var(--onboarding-section-gap); }
+.candidate-onboarding .form-section { min-width:0; }
+.candidate-onboarding .form-section-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.candidate-onboarding :is(.form-section-title,.onboarding-form h2,.onboarding-form h3,.preference-section legend,.discipline-section legend) { font-size:17px !important; line-height:1.35; font-weight:600; }
+.candidate-onboarding .form-section-description,.candidate-onboarding .c-hint { font-size:12px; line-height:1.5; }
+.candidate-onboarding .form-field-label,.candidate-onboarding .c-label { font-size:13px; font-weight:500; }
+.candidate-onboarding :is(.form-control,.c-input,.c-select,.c-textarea) { border:1px solid var(--onboarding-border); border-radius:var(--onboarding-input-radius); font-size:14px; }
+.candidate-onboarding :is(.c-input,.c-select) { min-height:42px; }
+.candidate-onboarding :is(.c-input,.c-select,.c-textarea):focus { border-color:var(--onboarding-primary); }
+.candidate-onboarding .onboarding-footer { margin-top:0; }
+.candidate-onboarding .onboarding-footer .c-btn { min-height:42px; border-radius:8px; }
+.profile-intro-section { display:grid; grid-template-columns:132px minmax(0,1fr); gap:24px; align-items:center; }
+.profile-photo { display:flex; flex-direction:column; align-items:center; gap:10px; }
+.candidate-onboarding .profile-photo-action { min-height:36px; white-space:nowrap; font-size:12px; }
+.profile-personal-fields { align-items:start; }
+.candidate-onboarding .discipline-section legend { margin-bottom:12px !important; }
+.candidate-onboarding .discipline-grid { gap:10px; }
+.candidate-onboarding .discipline-option { min-height:80px; padding:12px; gap:4px; }
+.candidate-onboarding .discipline-option .c-role-card__title { font-size:13px; }
+.candidate-onboarding .discipline-option .c-role-card__desc { font-size:12px; line-height:1.4; }
+.candidate-onboarding .privacy-info { display:flex; gap:10px; padding:12px 0; background:transparent; border:0; border-top:1px solid #333; border-radius:0; }
+.privacy-info-icon { display:inline-flex; flex:0 0 18px; width:18px; height:18px; justify-content:center; align-items:center; border:1px solid #777; border-radius:50%; color:#c2b4ff; font-size:12px; font-weight:600; }
+.candidate-onboarding .privacy-info .c-alert__title { font-size:13px; }
+.candidate-onboarding .privacy-info p { margin:4px 0 0; color:#a3a3a3; font-size:12px; line-height:1.5; }
+.candidate-onboarding .form-entry { min-width:0; }
+.candidate-onboarding .form-entry-header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.candidate-onboarding .portfolio-editor .confidentiality-section { padding:12px 0 0 !important; background:transparent !important; border:0 !important; border-top:1px solid #333 !important; border-radius:0; }
+.candidate-onboarding .skill-row-grid { gap:var(--onboarding-field-gap); }
+.candidate-onboarding .skill-primary { margin-top:10px; }
+@media(max-width:760px) {
+  .candidate-onboarding .progress-step { min-height:58px; padding:7px 2px; }
+  .candidate-onboarding .progress-step-label { font-size:11px; }
+}
+@media(max-width:600px) {
+  .candidate-onboarding > .onboarding-form { padding:20px 16px; }
+  .candidate-onboarding .profile-intro-section { grid-template-columns:1fr; gap:16px; }
+  .candidate-onboarding .profile-photo { flex-direction:row; justify-content:flex-start; }
+  .candidate-onboarding .discipline-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .candidate-onboarding .onboarding-footer .c-btn-group { display:flex; flex-direction:column; }
+}
+.candidate-onboarding .discipline-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.candidate-onboarding .discipline-option { display:grid; grid-template-columns:18px minmax(0,1fr); align-content:start; column-gap:10px; }
+.candidate-onboarding .discipline-option input { grid-row:1 / span 2; }
+.candidate-onboarding .discipline-option .c-role-card__title,.candidate-onboarding .discipline-option .c-role-card__desc { grid-column:2; min-width:0; }
+.candidate-onboarding .discipline-option:has(input:checked) { box-shadow:none; }
+@media(max-width:760px) { .candidate-onboarding .discipline-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
