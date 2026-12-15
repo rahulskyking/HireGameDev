@@ -7,15 +7,18 @@
 }
 @if (jobsNavIsCandidate)
 {
-    <nav class="c-btn-group candidate-jobs-nav" aria-label="Candidate jobs navigation">
-        <a class="c-btn c-btn--sm c-btn--secondary" href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/"))" aria-current="@((path == "/jobs" || (JobsNavPortals.ResolvePortal(Context) == PortalSite.Jobs && path == "/")) ? "page" : null)">Explore jobs</a>
-        <a class="c-btn c-btn--sm c-btn--secondary" href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/saved"))" aria-current="@(path.StartsWithSegments("/candidate/saved") ? "page" : null)">Saved jobs</a>
-        @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(JobsNavEnvironment))
-        {
-            <a class="c-btn c-btn--sm c-btn--secondary" href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/recommended-jobs"))" aria-current="@(path.StartsWithSegments("/candidate/recommended-jobs") ? "page" : null)">Recommended jobs</a>
-            <a class="c-btn c-btn--sm c-btn--secondary" href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/invitations"))" aria-current="@(path.StartsWithSegments("/candidate/invitations") ? "page" : null)">Invitations</a>
-            <a class="c-btn c-btn--sm c-btn--secondary" href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/applications"))" aria-current="@(path.StartsWithSegments("/candidate/applications") ? "page" : null)">My applications</a>
-        }
-        <a class="c-btn c-btn--sm c-btn--secondary" href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Profile"))">My profile</a>
-    </nav>
+    <details class="candidate-jobs-menu">
+        <summary class="c-btn c-btn--sm c-btn--secondary">Jobs &amp; applications <span aria-hidden="true">▾</span></summary>
+        <nav class="candidate-jobs-menu__links" aria-label="Candidate jobs navigation">
+            <a href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs"))" aria-current="@(path == "/jobs" ? "page" : null)">Explore jobs</a>
+            <a href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/saved"))" aria-current="@(path.StartsWithSegments("/candidate/saved") ? "page" : null)">Saved jobs</a>
+            @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(JobsNavEnvironment))
+            {
+                <a href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/recommended-jobs"))" aria-current="@(path.StartsWithSegments("/candidate/recommended-jobs") ? "page" : null)">Recommended jobs</a>
+                <a href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/invitations"))" aria-current="@(path.StartsWithSegments("/candidate/invitations") ? "page" : null)">Invitations</a>
+                <a href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/applications"))" aria-current="@(path.StartsWithSegments("/candidate/applications") ? "page" : null)">My applications</a>
+            }
+            <a href="@(JobsNavPortals.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Profile"))" aria-current="@(path.StartsWithSegments("/Candidate/Profile") ? "page" : null)">My profile</a>
+        </nav>
+    </details>
 }
