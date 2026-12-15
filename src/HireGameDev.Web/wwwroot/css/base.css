@@ -388,13 +388,13 @@ hr {
 
 .c-shell-btn--primary {
   background-color: var(--accent);
-  border-color: var(--accent);
+  border-color: var(--primary-border);
   color: var(--on-accent);
 }
 
 .c-shell-btn--primary:hover {
   background-color: var(--accent-hover);
-  border-color: var(--accent-hover);
+  border-color: var(--primary-border-hover);
   color: var(--on-accent);
 }
 

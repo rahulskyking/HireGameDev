@@ -29,11 +29,13 @@
   --disabled-border: #c8c6be;
 
   /* Yellow actions with dark text and a deeper ink for text on light surfaces. */
-  --accent: #f5c400;
-  --accent-hover: #e0b200;
+  --accent: #ffe58a;
+  --accent-hover: #f8d971;
   --on-accent: #182230;
+  --primary-border: #9a7600;
+  --primary-border-hover: #9a7600;
   --accent-ink: #755900;
-  --accent-subtle: rgba(245, 196, 0, 0.14);
+  --accent-subtle: rgba(255, 229, 138, 0.28);
   --accent-border: rgba(148, 112, 0, 0.36);
   --focus-ring: #182230;
 
@@ -142,6 +144,8 @@
   --accent: #ffe600;
   --accent-hover: #fff04d;
   --on-accent: #0b0b0c;
+  --primary-border: #ffe600;
+  --primary-border-hover: #fff04d;
   --accent-ink: #ffe600;
   --accent-subtle: rgba(255, 230, 0, 0.12);
   --accent-border: rgba(255, 230, 0, 0.34);
@@ -216,6 +220,8 @@
     --accent: #ffe600;
     --accent-hover: #fff04d;
     --on-accent: #0b0b0c;
+    --primary-border: #ffe600;
+    --primary-border-hover: #fff04d;
     --accent-ink: #ffe600;
     --accent-subtle: rgba(255, 230, 0, 0.12);
     --accent-border: rgba(255, 230, 0, 0.34);
