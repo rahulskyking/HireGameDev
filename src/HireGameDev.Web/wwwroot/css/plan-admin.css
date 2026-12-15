@@ -13,7 +13,7 @@
 .plans-header, .plans-section-head { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; }
 .plans-header { padding: 1rem 0 .5rem; border-bottom: 1px solid var(--border); }
 .plans-header h1 { font-size: clamp(2.35rem, 5vw, 4rem); letter-spacing: -.06em; line-height: 1.04; margin: .4rem 0 .75rem; }
-.plans-header h1 span { color: var(--accent); }
+.plans-header h1 span { color: var(--accent-ink); }
 .plans-header p:not(.plans-eyebrow), .plans-section-head p:not(.plans-eyebrow) { color: var(--text-muted); margin: 0 0 1rem; }
 .plans-header-meta { display: grid; gap: .55rem; justify-items: end; color: var(--text-muted); font-size: .75rem; }
 .plans-eyebrow { color: var(--text-muted); font-size: .7rem; font-weight: 800; letter-spacing: .13em; margin: 0 0 .65rem; }

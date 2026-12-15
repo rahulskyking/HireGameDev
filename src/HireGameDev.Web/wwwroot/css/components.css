@@ -975,7 +975,7 @@
   margin: 0;
   text-align: center;
   font-size: 13px;
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .c-avatar-modal__footer {

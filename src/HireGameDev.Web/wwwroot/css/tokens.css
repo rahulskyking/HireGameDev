@@ -10,14 +10,14 @@
   /* Surfaces & Text — Light
      --text (#14130f) on --bg (#ffffff)        = 18.59:1 (AAA)
      --text (#14130f) on --surface-2 (#ecece8) = 15.69:1 (AAA)
-     --text-muted (#56544c) on --bg (#ffffff)  =  7.59:1 (AAA)
-     --text-muted (#56544c) on --surface-2     =  6.40:1 (AA)  */
+     --text-muted (#41433d) on --bg (#ffffff)  = 10.02:1 (AAA)
+     --text-muted (#41433d) on --surface-2     =  8.46:1 (AAA)  */
   --bg: #ffffff;
   --surface: #f6f6f3;
   --surface-2: #ecece8;
   --surface-elevated: #ffffff;
   --text: #14130f;
-  --text-muted: #56544c;
+  --text-muted: #41433d;
   --border: #dfded7;
   --border-strong: #c5c3ba;
 
