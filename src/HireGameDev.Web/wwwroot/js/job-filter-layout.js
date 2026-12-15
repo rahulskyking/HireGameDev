@@ -26,7 +26,7 @@ window.initJobFilterLayout = () => {
   if (cancelButton) cancelButton.hidden = false;
 
   function saveFields() {
-    return Array.from(panel.querySelectorAll('select[name], input[name], textarea[name]')).map(control => ({
+    return Array.from(panel.querySelectorAll('select[name], input[name], textarea[name], select[data-filter-ui]')).map(control => ({
       control,
       value: control.value,
       checked: control.checked,

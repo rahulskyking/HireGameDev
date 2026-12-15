@@ -155,3 +155,5 @@
 .jb-discovery .jb-filters-enhanced .jb-filter-content .jb-menu-up > .searchable-select-menu { top:auto; bottom:calc(100% + 4px); }
 .jb-discovery .jb-filters-enhanced .searchable-select-options,
 .jb-discovery .jb-filters-enhanced .jb-skill-options { max-height:170px; }
+/* The country control is progressively enhanced; the native city list remains usable without JavaScript. */
+.jb-discovery #city-country-field[hidden] { display:none; }

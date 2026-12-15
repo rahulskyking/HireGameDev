@@ -53,7 +53,7 @@ window.initJobSkillsFilter = () => {
     fieldLabel.removeAttribute('for');
     fieldLabel.addEventListener('click', () => details.querySelector('summary').focus());
   }
-  help.textContent = 'Jobs must include all selected skills. Choose up to 12.';
+  help.textContent = 'Choose up to 12; all must match.';
   picker.hidden = false;
 };
 window.initJobSkillsFilter();
