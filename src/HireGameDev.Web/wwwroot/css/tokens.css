@@ -29,8 +29,8 @@
   --disabled-border: #c8c6be;
 
   /* Yellow actions with dark text and a deeper ink for text on light surfaces. */
-  --accent: #ffe58a;
-  --accent-hover: #f8d971;
+  --accent: #ffe600;
+  --accent-hover: #fff04d;
   --on-accent: #182230;
   --primary-border: #9a7600;
   --primary-border-hover: #9a7600;
