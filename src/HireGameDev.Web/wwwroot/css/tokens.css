@@ -28,25 +28,25 @@
   --disabled-text: #6e6b63;
   --disabled-border: #c8c6be;
 
-  /* Restrained blue for primary actions and emphasis; separate ink for text. */
-  --accent: #2853a6;
-  --accent-hover: #1f438a;
-  --on-accent: #ffffff;
-  --accent-ink: #244a92;
-  --accent-subtle: rgba(40, 83, 166, 0.09);
-  --accent-border: rgba(40, 83, 166, 0.30);
-  --focus-ring: #2853a6;
+  /* Yellow actions with dark text and a deeper ink for text on light surfaces. */
+  --accent: #f5c400;
+  --accent-hover: #e0b200;
+  --on-accent: #182230;
+  --accent-ink: #755900;
+  --accent-subtle: rgba(245, 196, 0, 0.14);
+  --accent-border: rgba(148, 112, 0, 0.36);
+  --focus-ring: #182230;
 
   /* Home illustration follows the theme rather than a fixed dark panel. */
-  --art-bg: #edf2f9;
-  --art-grid: rgba(40, 83, 166, 0.07);
-  --art-ink: #2853a6;
-  --art-orbit: rgba(40, 83, 166, 0.28);
-  --art-line: rgba(40, 83, 166, 0.20);
-  --art-inner-line: rgba(40, 83, 166, 0.20);
+  --art-bg: #faf7e8;
+  --art-grid: rgba(117, 89, 0, 0.07);
+  --art-ink: #755900;
+  --art-orbit: rgba(117, 89, 0, 0.28);
+  --art-line: rgba(117, 89, 0, 0.20);
+  --art-inner-line: rgba(117, 89, 0, 0.20);
   --art-icon-bg: #ffffff;
   --art-highlight: rgba(255, 255, 255, 0.75);
-  --art-edge: rgba(40, 83, 166, 0.12);
+  --art-edge: rgba(117, 89, 0, 0.12);
 
   /* Semantic status uses separate colors for fills and readable text. */
   --success: #1f8a4c;

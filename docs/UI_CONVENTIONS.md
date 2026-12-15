@@ -2,7 +2,7 @@
 
 Use the same restrained, readable interface across candidate, studio and administrative pages.
 
-- Use the shared theme tokens and existing buttons, fields, cards and alerts. Light mode uses cool neutral surfaces, white raised panels and a restrained blue accent; keep both themes legible.
+- Use the shared theme tokens and existing buttons, fields, cards and alerts. Light mode uses cool neutral surfaces, white raised panels and a yellow accent with dark, readable text; keep both themes legible.
 - Lead with the page title, the information needed to make a decision and the next action. Keep descriptions short and avoid decorative labels or implementation milestones.
 - Prefer compact lists and sensible spacing; keep important actions visible. Use disclosures for secondary detail, not for errors, required inputs or essential privacy information.
 - Make layouts work without horizontal page scrolling on narrow screens. Allow names and long URLs to wrap, and keep controls large enough to use.

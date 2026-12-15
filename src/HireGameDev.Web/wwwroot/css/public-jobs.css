@@ -8,7 +8,7 @@
 .jb-eyebrow { display:block; font-size:.68rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:var(--text-muted); }
 .jb-muted,.jb small { color:var(--text-muted); font-size:.8rem; }
 .jb-hero { display:flex; align-items:center; justify-content:space-between; gap:32px; padding:44px 0 36px; border-bottom:1px solid var(--border); }
-.jb-hero h1 { margin:16px 0; font-size:clamp(2.3rem,5vw,4rem); line-height:1.06; letter-spacing:-.055em; }
+.jb-hero h1 { margin:16px 0; font-size:clamp(2rem,4vw,3.4rem); line-height:1.06; letter-spacing:-.055em; }
 .jb-hero h1 span { color:var(--text-muted); }
 .jb-hero p { max-width:540px; color:var(--text-muted); }
 .jb-layout { display:grid; grid-template-columns:265px minmax(0,1fr); gap:32px; align-items:start; }
@@ -61,7 +61,7 @@
 .jb-detail-layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:28px; align-items:start; }
 .jb-detail { gap:32px; }
 .jb-detail-heading { display:grid; gap:20px; }
-.jb-detail h1 { font-size:clamp(1.9rem,4vw,2.8rem); line-height:1.12; letter-spacing:-.045em; overflow-wrap:anywhere; }
+.jb-detail h1 { font-size:clamp(1.7rem,3.5vw,2.5rem); line-height:1.12; letter-spacing:-.045em; overflow-wrap:anywhere; }
 .jb-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; padding-block:24px; border-block:1px solid var(--border); }
 .jb-facts div { display:grid; gap:8px; }
 .jb-facts strong { font-size:.9rem; }
@@ -209,7 +209,7 @@
 
 /* Job details: a clear overview first, followed by the description and actions. */
 .jb-detail-intro { gap:20px; }
-.jb-detail-intro h1 { font-size:clamp(1.9rem,4vw,2.8rem); line-height:1.12; letter-spacing:-.045em; overflow-wrap:anywhere; }
+.jb-detail-intro h1 { font-size:clamp(1.7rem,3.5vw,2.5rem); line-height:1.12; letter-spacing:-.045em; overflow-wrap:anywhere; }
 .jb-detail-intro .jb-detail-heading { gap:12px; }
 .jb-detail-intro .jb-facts { grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:16px; padding:18px 0; border-bottom:0; }
 .jb-intro-action { justify-self:start; }
@@ -276,7 +276,7 @@
 
 /* Saved jobs: keep comparison details together and actions distinct. */
 .jb-saved-header { display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:16px; padding:16px 0 24px; border-bottom:1px solid var(--border); }
-.jb-saved-header h1 { margin:0 0 8px; font-size:clamp(2rem,4vw,2.8rem); line-height:1.12; letter-spacing:-.04em; }
+.jb-saved-header h1 { margin:0 0 8px; font-size:clamp(1.75rem,3.5vw,2.5rem); line-height:1.12; letter-spacing:-.04em; }
 .jb-saved-header p { color:var(--text-muted); }
 .jb-saved-card { gap:14px; }
 .jb-saved-salary { display:grid; gap:4px; padding-top:14px; border-top:1px solid var(--border); }

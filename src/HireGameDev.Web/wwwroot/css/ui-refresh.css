@@ -2,7 +2,7 @@
 .ui-refresh { min-width:0; }
 .ui-refresh.p-sg-stack { gap:20px; }
 .ui-refresh > .p-sg-section { gap:10px; padding:12px 0 18px; border-bottom:1px solid var(--border); }
-.ui-refresh > .p-sg-section h1,.ui-refresh > .p-hero h1 { margin:0; font-size:clamp(1.8rem,3vw,2.7rem); line-height:1.15; letter-spacing:-.035em; overflow-wrap:anywhere; }
+.ui-refresh > .p-sg-section h1,.ui-refresh > .p-hero h1 { margin:0; font-size:clamp(1.65rem,2.7vw,2.35rem); line-height:1.15; letter-spacing:-.035em; overflow-wrap:anywhere; }
 .ui-refresh .p-hero__eyebrow,.ui-refresh .c-auth-card__eyebrow { color:var(--text-muted); font-family:var(--font-body); font-size:.7rem; letter-spacing:.1em; }
 .ui-refresh .p-hero__dot { background:var(--text-muted); }
 .ui-refresh > .p-hero { padding:20px 0 24px; border-bottom:1px solid var(--border); }
@@ -16,13 +16,13 @@
 .ui-refresh .c-auth-card__title { letter-spacing:-.035em; }
 .ui-refresh.l-auth { padding-block:20px 48px; }
 .ui-refresh > .jb-hero { padding:28px 0 24px; }
-.ui-refresh > .jb-hero h1 { margin:10px 0; font-size:clamp(1.8rem,3vw,2.7rem); letter-spacing:-.035em; }
+.ui-refresh > .jb-hero h1 { margin:10px 0; font-size:clamp(1.65rem,2.7vw,2.35rem); letter-spacing:-.035em; }
 .ui-refresh.jb > .jb-stack { gap:14px; }
 .ui-refresh.jb .jb-job { gap:14px; padding:20px; }
 .ui-refresh.ap-desk .ap-hero { min-height:0; padding:26px 28px; border:1px solid var(--border); border-radius:14px; background:var(--surface-elevated); color:var(--text); }
 .ui-refresh.ap-desk .ap-hero::after { content:none; }
 .ui-refresh.ap-desk .ap-hero-kicker,.ui-refresh.ap-desk .ap-hero p { color:var(--text-muted); }
-.ui-refresh.ap-desk .ap-hero h1 { margin:10px 0 8px; font-size:clamp(1.8rem,3vw,2.7rem); line-height:1.15; letter-spacing:-.035em; }
+.ui-refresh.ap-desk .ap-hero h1 { margin:10px 0 8px; font-size:clamp(1.65rem,2.7vw,2.35rem); line-height:1.15; letter-spacing:-.035em; }
 .ui-refresh.ap-desk .ap-hero h1 em { color:inherit; }
 .ui-refresh.ap-desk .ap-hero-aside { display:none; }
 .ui-refresh.ap-desk .ap-board { padding:20px 24px; }
@@ -49,11 +49,11 @@
 .ui-match-reasons ul { margin:8px 0 0; padding-left:20px; }
 .ui-refresh.plans { gap:24px; padding:20px 0 48px; }
 .ui-refresh.plans .plans-header { padding:12px 0 18px; }
-.ui-refresh.plans .plans-header h1 { margin:8px 0; font-size:clamp(1.8rem,3vw,2.7rem); line-height:1.15; letter-spacing:-.035em; }
+.ui-refresh.plans .plans-header h1 { margin:8px 0; font-size:clamp(1.65rem,2.7vw,2.35rem); line-height:1.15; letter-spacing:-.035em; }
 .ui-refresh.plans .plans-panel { border-color:var(--border); background:var(--surface-elevated); }
 .ui-refresh.plans .plans-tier:hover { transform:none; }
 .ui-refresh.privacy-page .privacy-card { background:var(--surface-elevated); }
-.ui-refresh.privacy-page h1 { font-size:clamp(1.8rem,3vw,2.4rem); }
+.ui-refresh.privacy-page h1 { font-size:clamp(1.65rem,2.7vw,2.2rem); }
 .ui-refresh.jw .jw-grid,.ui-refresh.jw .jw-stack { gap:18px; }
 .ui-refresh.ap:not(.ap-desk) { gap:18px; }
 .ui-refresh .c-auth-card__subtitle,.ui-refresh > .p-sg-section > p { line-height:1.6; }

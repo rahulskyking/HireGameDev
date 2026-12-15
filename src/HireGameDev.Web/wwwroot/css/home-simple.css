@@ -4,9 +4,9 @@
 .home-kicker, .home-label { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--text-muted); }
 .home-kicker { display: flex; align-items: center; gap: 9px; }
 .home-kicker span { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
-.home-hero h1 { max-width: 700px; margin: 25px 0 20px; font-size: clamp(40px, 5.6vw, 68px); line-height: 1.07; letter-spacing: -.05em; }
+.home-hero h1 { max-width: 700px; margin: 25px 0 20px; font-size: clamp(36px, 5vw, 58px); line-height: 1.07; letter-spacing: -.05em; }
 .home-hero h1 em { font-style: normal; }
-.home-hero-copy > p { max-width: 500px; margin: 0; font-size: 18px; line-height: 1.6; color: var(--text-muted); }
+.home-hero-copy > p { max-width: 500px; margin: 0; font-size: 16px; line-height: 1.6; color: var(--text-muted); }
 .home-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .home-actions .c-btn { min-height: 48px; }
 /* Decorative game-inspired shapes, independent of the page content. */
@@ -26,7 +26,7 @@
 .home-game-corner--bottom { right: 18px; bottom: 18px; border-right: 2px solid var(--art-ink); border-bottom: 2px solid var(--art-ink); }
 .home-disciplines, .home-paths { margin-top: 72px; }
 .home-section-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 24px; }
-.home-section-header h2 { margin: 10px 0 8px; font-size: clamp(27px, 3.6vw, 38px); letter-spacing: -.04em; }
+.home-section-header h2 { margin: 10px 0 8px; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.04em; }
 .home-section-header p:not(.home-label) { margin: 0; color: var(--text-muted); }
 .home-section-header > a, .home-path a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: var(--text); font-weight: 700; text-decoration: none; }
 .home-section-header > a:hover, .home-path a:hover { text-decoration: underline; }
@@ -45,7 +45,7 @@
 .home-path a { margin-top: auto; }
 .home-market a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
 @media (max-width: 760px) { .home-hero { grid-template-columns: 1fr; } .home-game-art { min-height: 260px; } .home-disciplines, .home-paths { margin-top: 50px; } .home-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 500px) { .home-hero { padding: 24px; } .home-hero h1 { font-size: clamp(36px, 10vw, 48px); } .home-actions { flex-direction: column; align-items: stretch; width: 100%; } .home-path-grid { grid-template-columns: 1fr; } .home-category { min-height: 110px; padding: 16px; } .home-category-name { font-size: 16px; } }
+@media (max-width: 500px) { .home-hero { padding: 24px; } .home-hero h1 { font-size: clamp(32px, 9vw, 42px); } .home-actions { flex-direction: column; align-items: stretch; width: 100%; } .home-path-grid { grid-template-columns: 1fr; } .home-category { min-height: 110px; padding: 16px; } .home-category-name { font-size: 16px; } }
 
 .home-how { margin-top: 72px; }
 .home-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -54,7 +54,7 @@
 .home-step h3 { margin: 20px 0 8px; font-size: 19px; }
 .home-step p { margin: 0; color: var(--text-muted); line-height: 1.6; }
 .home-final { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 72px; padding: clamp(26px, 4vw, 44px); border: 1px solid var(--border); border-radius: 16px; background: var(--surface-2); }
-.home-final h2 { margin: 12px 0 8px; font-size: clamp(25px, 3.5vw, 36px); letter-spacing: -.04em; }
+.home-final h2 { margin: 12px 0 8px; font-size: clamp(23px, 3vw, 32px); letter-spacing: -.04em; }
 .home-final p:not(.home-label) { margin: 0; color: var(--text-muted); }
 .home-final .home-actions { margin-top: 0; }
 @media (max-width: 760px) { .home-how, .home-final { margin-top: 50px; } .home-steps { grid-template-columns: 1fr; } }
