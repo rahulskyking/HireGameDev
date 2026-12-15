@@ -10,20 +10,20 @@
 .home-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .home-actions .c-btn { min-height: 48px; }
 /* Decorative game-inspired shapes, independent of the page content. */
-.home-game-art { min-height: 310px; position: relative; overflow: hidden; border-radius: 14px; background-color: #1d1e1a; background-image: linear-gradient(#ffffff0a 1px, transparent 1px), linear-gradient(90deg, #ffffff0a 1px, transparent 1px); background-size: 32px 32px; }
-.home-game-orbit { position: absolute; width: 230px; height: 230px; top: 50%; left: 50%; border: 1px solid #f5d90040; border-radius: 50%; transform: translate(-50%, -50%); }
-.home-game-orbit::after { content: ""; position: absolute; inset: 18px; border: 1px dashed #ffffff26; border-radius: 50%; }
-.home-game-controller { position: absolute; left: 50%; top: 50%; width: 135px; color: #f5d900; transform: translate(-50%, -50%);  }
+.home-game-art { min-height: 310px; position: relative; overflow: hidden; border-radius: 14px; background-color: var(--art-bg); background-image: linear-gradient(var(--art-grid) 1px, transparent 1px), linear-gradient(90deg, var(--art-grid) 1px, transparent 1px); background-size: 32px 32px; }
+.home-game-orbit { position: absolute; width: 230px; height: 230px; top: 50%; left: 50%; border: 1px solid var(--art-orbit); border-radius: 50%; transform: translate(-50%, -50%); }
+.home-game-orbit::after { content: ""; position: absolute; inset: 18px; border: 1px dashed var(--art-inner-line); border-radius: 50%; }
+.home-game-controller { position: absolute; left: 50%; top: 50%; width: 135px; color: var(--art-ink); transform: translate(-50%, -50%);  }
 .home-game-controller svg, .home-game-icon svg { display: block; width: 100%; }
-.home-game-icon { position: absolute; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid #ffffff35; border-radius: 12px; background: #292a24; color: #f5d900; }
+.home-game-icon { position: absolute; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--art-line); border-radius: 12px; background: var(--art-icon-bg); color: var(--art-ink); }
 .home-game-icon--code { top: 16%; left: 18%; font-size: 15px; font-weight: 700; }
 .home-game-icon--spark { top: 20%; right: 15%; font-size: 24px; }
 .home-game-icon--cube { bottom: 15%; right: 21%; padding: 10px; }
-.home-game-dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #f5d900; }
+.home-game-dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--art-ink); }
 .home-game-dot--one { top: 27%; left: 49%; } .home-game-dot--two { bottom: 25%; left: 19%; } .home-game-dot--three { bottom: 16%; left: 46%; }
 .home-game-corner { position: absolute; width: 30px; height: 30px; opacity: .8; pointer-events: none; }
-.home-game-corner--top { top: 18px; left: 18px; border-top: 2px solid #f5d900; border-left: 2px solid #f5d900; }
-.home-game-corner--bottom { right: 18px; bottom: 18px; border-right: 2px solid #f5d900; border-bottom: 2px solid #f5d900; }
+.home-game-corner--top { top: 18px; left: 18px; border-top: 2px solid var(--art-ink); border-left: 2px solid var(--art-ink); }
+.home-game-corner--bottom { right: 18px; bottom: 18px; border-right: 2px solid var(--art-ink); border-bottom: 2px solid var(--art-ink); }
 .home-disciplines, .home-paths { margin-top: 72px; }
 .home-section-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 24px; }
 .home-section-header h2 { margin: 10px 0 8px; font-size: clamp(27px, 3.6vw, 38px); letter-spacing: -.04em; }
@@ -65,5 +65,5 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,.16), var(--shadow-sm);
 }
 .home-game-art {
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.20), inset 0 0 0 1px rgba(255,255,255,.07);
+  box-shadow: inset 0 1px 0 var(--art-highlight), inset 0 0 0 1px var(--art-edge);
 }

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   HireGameDev — Design Tokens (Blueprint v2.0: Neon Yellow + Obsidian)
+   HireGameDev — Design Tokens
    WCAG 2.1 AA/AAA Calibrated across Light & Dark Themes
    ========================================================================== */
 
@@ -7,25 +7,20 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Surfaces & Text — Light
-     --text (#14130f) on --bg (#ffffff)        = 18.59:1 (AAA)
-     --text (#14130f) on --surface-2 (#ecece8) = 15.69:1 (AAA)
-     --text-muted (#41433d) on --bg (#ffffff)  = 10.02:1 (AAA)
-     --text-muted (#41433d) on --surface-2     =  8.46:1 (AAA)  */
-  --bg: #ffffff;
-  --surface: #f6f6f3;
-  --surface-2: #ecece8;
+  /* Cool neutral surfaces give white cards a distinct, subtle edge. */
+  --bg: #f5f7fa;
+  --surface: #f1f4f8;
+  --surface-2: #e8edf3;
   --surface-elevated: #ffffff;
-  --text: #14130f;
-  --text-muted: #41433d;
-  --border: #dfded7;
-  --border-strong: #c5c3ba;
+  --text: #182230;
+  --text-muted: #465465;
+  --border: #d8e0e8;
+  --border-strong: #b7c3d1;
 
-  /* Interactive Control Border (WCAG 1.4.11 >= 3.0:1 against --bg & --surface)
-     #8c897f on #ffffff = 3.50:1 · on #f6f6f3 = 3.23:1 */
+  /* Controls retain a visible boundary against both white and tinted surfaces. */
   --control-bg: #ffffff;
-  --control-border: #8c897f;
-  --control-border-hover: #56544c;
+  --control-border: #778697;
+  --control-border-hover: #465465;
 
   /* Disabled Controls (Unmistakably inactive surface + >= 4.5:1 legible label)
      #6e6b63 on #efefe9 = 4.61:1 */
@@ -33,25 +28,27 @@
   --disabled-text: #6e6b63;
   --disabled-border: #c8c6be;
 
-  /* Brand Accent (Neon Gold on Light)
-     --on-accent (#14130f) on --accent (#f5c400)       = 11.31:1 (AAA)
-     --on-accent (#14130f) on --accent-hover (#e0b200) =  9.33:1 (AAA)
-     --accent-ink (#755900) on --surface (#f6f6f3)     =  6.09:1 (AA)
-     --accent-ink (#755900) on --accent-subtle         =  5.66:1 (AA) */
-  --accent: #f5c400;
-  --accent-hover: #e0b200;
-  --on-accent: #14130f;
-  --accent-ink: #755900;
-  --accent-subtle: rgba(245, 196, 0, 0.16);
-  --accent-border: rgba(148, 112, 0, 0.36);
-  --focus-ring: #14130f;
+  /* Restrained blue for primary actions and emphasis; separate ink for text. */
+  --accent: #2853a6;
+  --accent-hover: #1f438a;
+  --on-accent: #ffffff;
+  --accent-ink: #244a92;
+  --accent-subtle: rgba(40, 83, 166, 0.09);
+  --accent-border: rgba(40, 83, 166, 0.30);
+  --focus-ring: #2853a6;
 
-  /* Semantic Status (Separated fill/meter color vs. AA-verified badge/text ink)
-     --success-ink (#146c3b) on --success-subtle = 5.18:1 (AA)
-     --warning-ink (#8a5000) on --warning-subtle = 5.24:1 (AA)
-     --danger-ink  (#ab2626) on --danger-subtle  = 5.55:1 (AA)
-     --info-ink    (#1d5694) on --info-subtle    = 6.04:1 (AA)
-     --on-danger   (#ffffff) on --danger-solid   = 5.77:1 (AA) */
+  /* Home illustration follows the theme rather than a fixed dark panel. */
+  --art-bg: #edf2f9;
+  --art-grid: rgba(40, 83, 166, 0.07);
+  --art-ink: #2853a6;
+  --art-orbit: rgba(40, 83, 166, 0.28);
+  --art-line: rgba(40, 83, 166, 0.20);
+  --art-inner-line: rgba(40, 83, 166, 0.20);
+  --art-icon-bg: #ffffff;
+  --art-highlight: rgba(255, 255, 255, 0.75);
+  --art-edge: rgba(40, 83, 166, 0.12);
+
+  /* Semantic status uses separate colors for fills and readable text. */
   --success: #1f8a4c;
   --success-ink: #146c3b;
   --success-subtle: rgba(20, 108, 59, 0.10);
@@ -76,10 +73,10 @@
   --info-border: rgba(29, 86, 148, 0.30);
 
   /* Elevation & Overlay */
-  --shadow-sm: 0 1px 2px rgba(20, 19, 15, 0.06);
-  --shadow-md: 0 4px 16px rgba(20, 19, 15, 0.08);
+  --shadow-sm: 0 1px 2px rgba(24, 34, 48, 0.05);
+  --shadow-md: 0 4px 16px rgba(24, 34, 48, 0.08);
   --overlay-scrim: rgba(20, 19, 15, 0.52);
-  --backdrop-glass: rgba(255, 255, 255, 0.88);
+  --backdrop-glass: rgba(255, 255, 255, 0.94);
 
   /* Shape */
   --radius-sm: 8px;
@@ -150,6 +147,16 @@
   --accent-border: rgba(255, 230, 0, 0.34);
   --focus-ring: #ffe600;
 
+  --art-bg: #1d1e1a;
+  --art-grid: #ffffff0a;
+  --art-ink: #f5d900;
+  --art-orbit: #f5d90040;
+  --art-line: #ffffff35;
+  --art-inner-line: #ffffff26;
+  --art-icon-bg: #292a24;
+  --art-highlight: rgba(255, 255, 255, 0.20);
+  --art-edge: rgba(255, 255, 255, 0.07);
+
   /* Semantic Status — Obsidian Dark
      --success-ink (#4ce09a) on --success-subtle = 7.42:1 (AAA)
      --warning-ink (#ffc164) on --warning-subtle = 7.57:1 (AAA)
@@ -213,6 +220,16 @@
     --accent-subtle: rgba(255, 230, 0, 0.12);
     --accent-border: rgba(255, 230, 0, 0.34);
     --focus-ring: #ffe600;
+
+    --art-bg: #1d1e1a;
+    --art-grid: #ffffff0a;
+    --art-ink: #f5d900;
+    --art-orbit: #f5d90040;
+    --art-line: #ffffff35;
+    --art-inner-line: #ffffff26;
+    --art-icon-bg: #292a24;
+    --art-highlight: rgba(255, 255, 255, 0.20);
+    --art-edge: rgba(255, 255, 255, 0.07);
 
     --success: #3dd68c;
     --success-ink: #4ce09a;
