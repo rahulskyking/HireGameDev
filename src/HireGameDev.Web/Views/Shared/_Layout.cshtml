@@ -107,7 +107,7 @@
                     <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Workspace</a>
                     <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Jobs &amp; applicants</a>
                     <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/studio/candidates"))">Find candidates</a>
-                    <a class="c-nav-link" href="@studioProfileUrl" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Profile/Edit") ? "page" : null)">Edit studio profile</a>
+                    <a class="c-nav-link" href="@studioProfileUrl" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Profile/Edit") ? "page" : null)">Studio profile</a>
                 }
                 else
                 {
@@ -234,7 +234,7 @@
                     {
                         <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Studio workspace</a>
                         <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Jobs &amp; applicants</a>
-                        <a class="c-nav-link" href="@studioProfileUrl" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Profile/Edit") ? "page" : null)">Edit studio profile</a>
+                        <a class="c-nav-link" href="@studioProfileUrl" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Profile/Edit") ? "page" : null)">Studio profile</a>
                         <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/studio/candidates"))">Discover candidates</a>
                     }
 
