@@ -155,6 +155,11 @@ public sealed class StudioController : Controller
         return RedirectToAction(nameof(EditProfile), new { studioId = result.Value.Id });
     }
 
+    // Compatibility for the previously published navigation link.
+    [HttpGet("EditProfile")]
+    public IActionResult EditProfileAlias(Guid? studioId = null) =>
+        RedirectToAction(nameof(EditProfile), new { studioId });
+
     [HttpGet("Profile/Edit")]
     public async Task<IActionResult> EditProfile(Guid? studioId = null, CancellationToken cancellationToken = default)
     {
