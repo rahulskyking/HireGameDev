@@ -1,73 +1,104 @@
+@using HireGameDev.Application.Features.Jobs
+@using HireGameDev.Web.Models.Jobs
 @model HireGameDev.Application.Features.ReferenceData.ReferenceDataSummary?
 @inject IPortalNavigator PortalNavigator
+@inject HireGameDev.Application.Abstractions.Jobs.IPublicJobQueryService PublicJobs
 @{
     ViewData["Title"] = "Game developer jobs and studio hiring";
+    var isAnonymous = User.Identity?.IsAuthenticated != true;
+    ViewData["AnonymousMarketplace"] = isAnonymous;
     var jobsUrl = ViewData["JobsUrl"] as string ?? "/jobs";
     var studioUrl = ViewData["StudioUrl"] as string ?? "/for-studios";
+    var jobsPath = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs");
+    IReadOnlyList<PublicJobCard> publicJobs = Array.Empty<PublicJobCard>();
+    if (isAnonymous)
+    {
+        try
+        {
+            // Reuse the public catalog's visibility and verification checks; no candidate data is queried.
+            var result = await PublicJobs.SearchAsync(new PublicJobSearch { PageSize = 24 }, Context.RequestAborted);
+            if (result.IsSuccess) publicJobs = result.Value.Items;
+        }
+        catch (OperationCanceledException) when (Context.RequestAborted.IsCancellationRequested) { throw; }
+        catch (Exception) { /* Keep the homepage usable if the public catalog is unavailable. */ }
+    }
+    var studios = publicJobs.GroupBy(job => job.Studio.Id).Select(group => group.First().Studio).Take(4).ToArray();
     var categories = new[] {
-        ("Programming", "Code & engineering", "M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14"),
-        ("Art", "Art & animation", "M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4h-.5a1.5 1.5 0 0 1 0-3H16a5 5 0 0 0 5-5c0-3.3-4-6-9-6ZM7.5 10h.01M10 6.8h.01M15 7h.01"),
-        ("Design", "Game design", "M12 3 3 8l9 5 9-5-9-5ZM3 8v8l9 5 9-5V8M12 13v8"),
-        ("Audio", "Audio", "M9 18V5l10-2v13M9 18a3 2 0 1 1-3-2 3 2 0 0 1 3 2Zm10-2a3 2 0 1 1-3-2 3 2 0 0 1 3 2Z"),
-        ("Qa", "Quality assurance", "M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3ZM8.5 12l2.3 2.3 4.7-4.7"),
-        ("Production", "Production", "M4 5h16v15H4V5Zm4-2v4m8-4v4M4 9h16M8 13h3m-3 3h6")
+        ("Programming", "Programming", "Gameplay, engine and tools", "M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14"),
+        ("Art", "Art & Tech Art", "Art, animation and visual effects", "M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4h-.5a1.5 1.5 0 0 1 0-3H16a5 5 0 0 0 5-5c0-3.3-4-6-9-6ZM7.5 10h.01M10 6.8h.01M15 7h.01"),
+        ("Design", "Game Design", "Worlds, systems and player experiences", "M12 3 3 8l9 5 9-5-9-5ZM3 8v8l9 5 9-5V8M12 13v8"),
+        ("Audio", "Audio", "Sound design, music and implementation", "M9 18V5l10-2v13M9 18a3 2 0 1 1-3-2 3 2 0 0 1 3 2Zm10-2a3 2 0 1 1-3-2 3 2 0 0 1 3 2Z"),
+        ("Qa", "QA", "Testing, quality and performance", "M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3ZM8.5 12l2.3 2.3 4.7-4.7"),
+        ("Production", "Production", "Teams, projects and live operations", "M4 5h16v15H4V5Zm4-2v4m8-4v4M4 9h16M8 13h3m-3 3h6")
     };
 }
-@section Styles { <link rel="stylesheet" href="~/css/home-simple.css" asp-append-version="true" /> }
-<div class="home-market">
-    <section class="home-hero" aria-labelledby="home-heading">
-        <div class="home-hero-copy">
-            <div class="home-kicker"><span aria-hidden="true"></span> THE GAME INDUSTRY, CONNECTED</div>
-            <h1 id="home-heading">Where game developers and studios <em>connect.</em></h1>
-            <p>Find your next opportunity or the people to build it with.</p>
-            <form class="home-search" action="@PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs")" method="get" role="search" aria-label="Search jobs">
-                <label class="u-sr-only" for="home-job-search">Search by role, studio or skill</label>
-                <input class="c-input" id="home-job-search" name="Keyword" maxlength="100" placeholder="Role, studio or skill" />
-                <button class="c-btn c-btn--primary" type="submit">Search jobs</button>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home-simple.css" asp-append-version="true" />
+    @if (isAnonymous) { <link rel="stylesheet" href="~/css/home-marketplace.css" asp-append-version="true" /> }
+}
+@if (!isAnonymous)
+{
+    <partial name="_HomeExisting" model="Model" />
+}
+else
+{
+<div class="marketplace-home">
+    <section class="market-hero" aria-labelledby="market-heading">
+        <div class="market-hero-copy">
+            <p class="market-eyebrow"><span></span> THE GAME INDUSTRY, CONNECTED</p>
+            <h1 id="market-heading">Build Your Career <span>in Games.</span></h1>
+            <p class="market-lead">Discover exciting opportunities, connect with game studios and turn your passion for gaming into your profession.</p>
+            <form class="market-search" action="@jobsPath" method="get" role="search" aria-label="Search jobs">
+                <label class="u-sr-only" for="market-search">Search by role, skill or studio</label>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+                <input id="market-search" name="Keyword" maxlength="100" placeholder="Search by role, skill or studio" />
+                <button type="submit" class="market-button market-button--primary">Search Jobs <span aria-hidden="true">→</span></button>
             </form>
-            <div class="home-actions">
-                <a class="c-btn c-btn--primary c-btn--lg" href="@jobsUrl">Browse jobs <span aria-hidden="true">↗</span></a>
-                <a class="c-btn c-btn--secondary c-btn--lg" href="@studioUrl">Hire developers <span aria-hidden="true">↗</span></a>
-            </div>
+            <div class="market-popular"><span>Popular searches</span>@foreach (var term in new[] { "Unity", "Unreal Engine", "Game Designer", "3D Artist" }) { <a href="@(jobsPath + "?Keyword=" + Uri.EscapeDataString(term))">@term</a> }</div>
+            <a class="market-text-link" href="#market-studios">Browse Studios <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="home-game-art" aria-hidden="true">
-            <div class="home-game-orbit"></div>
-            <div class="home-game-controller">
-                <svg viewBox="0 0 120 80" fill="none"><path d="M30 17h60c12 0 18 8 22 23l3 12c3 13-9 20-18 12L83 52H37L23 64C14 72 2 65 5 52l3-12c4-15 10-23 22-23Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M28 34h20M38 24v20" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="84" cy="28" r="3.5" fill="currentColor"/><circle cx="95" cy="38" r="3.5" fill="currentColor"/><circle cx="73" cy="38" r="3.5" fill="currentColor"/><circle cx="84" cy="48" r="3.5" fill="currentColor"/></svg>
-            </div>
-            <span class="home-game-icon home-game-icon--code">&lt;/&gt;</span>
-            <span class="home-game-icon home-game-icon--spark">✦</span>
-            <span class="home-game-icon home-game-icon--cube"><svg viewBox="0 0 32 32" fill="none"><path d="m16 3 11 6v13l-11 7L5 22V9l11-6Zm0 0v13m11-7-11 7L5 9m11 7v13" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
-            <span class="home-game-dot home-game-dot--one"></span><span class="home-game-dot home-game-dot--two"></span><span class="home-game-dot home-game-dot--three"></span>
-            <span class="home-game-corner home-game-corner--top"></span><span class="home-game-corner home-game-corner--bottom"></span>
+        <div class="market-hero-art" aria-hidden="true">
+            <div class="market-art-frame"><div class="market-art-orbit market-art-orbit--one"></div><div class="market-art-orbit market-art-orbit--two"></div><svg viewBox="0 0 160 120" fill="none"><path d="M40 28h80c14 0 22 10 26 25l5 20c4 17-12 25-24 14l-17-15H50L33 87C21 98 5 90 9 73l5-20c4-15 12-25 26-25Z" stroke="currentColor" stroke-width="3"/><path d="M37 53h24M49 41v24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="107" cy="47" r="4" fill="currentColor"/><circle cx="119" cy="58" r="4" fill="currentColor"/><circle cx="95" cy="58" r="4" fill="currentColor"/><circle cx="107" cy="69" r="4" fill="currentColor"/></svg><span class="market-art-tag market-art-tag--code">&lt;/&gt;</span><span class="market-art-tag market-art-tag--shape">◇</span></div>
         </div>
     </section>
-    <section class="home-disciplines" aria-labelledby="disciplines-heading">
-        <div class="home-section-header"><div><p class="home-label">EXPLORE OPPORTUNITIES</p><h2 id="disciplines-heading">Find your kind of work.</h2><p>Browse jobs by discipline.</p></div><a href="@jobsUrl">View all jobs <span aria-hidden="true">→</span></a></div>
-        <div class="home-category-grid">
-            @foreach (var (category, label, iconPath) in categories)
-            {
-                <a class="home-category" href="@PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs?Category=" + category)"><span class="home-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="@iconPath" /></svg></span><span class="home-category-name">@label</span><span class="home-category-arrow" aria-hidden="true">↗</span></a>
-            }
-        </div>
+
+    <section class="market-section" aria-labelledby="market-disciplines">
+        <div class="market-section-head"><div><p class="market-eyebrow">EXPLORE BY DISCIPLINE</p><h2 id="market-disciplines">Find Your Place in the Game Industry.</h2><p>Explore opportunities across the craft of making games.</p></div><a class="market-text-link" href="@jobsUrl">View all jobs →</a></div>
+        <div class="market-disciplines">@foreach (var (value, label, description, icon) in categories) { <a class="market-discipline" href="@(jobsPath + "?Category=" + value)"><span class="market-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="@icon" /></svg></span><span><strong>@label</strong><small>@description</small></span><span class="market-arrow" aria-hidden="true">↗</span></a> }</div>
     </section>
-    <section class="home-how" aria-labelledby="home-how-heading">
-        <div class="home-section-header"><div><p class="home-label">HOW IT WORKS</p><h2 id="home-how-heading">From discovery to conversation.</h2><p>A simple way to find the right opportunity or candidate.</p></div></div>
-        <div class="home-steps">
-            <article class="home-step"><span>01</span><h3>Create your profile</h3><p>Share your skills and work, or introduce your Studio and team.</p></article>
-            <article class="home-step"><span>02</span><h3>Explore the possibilities</h3><p>Browse roles by discipline, or publish a job for your Studio.</p></article>
-            <article class="home-step"><span>03</span><h3>Take the next step</h3><p>Apply to a role or review applications in your workspace.</p></article>
-        </div>
+
+    <section class="market-section" aria-labelledby="market-jobs">
+        <div class="market-section-head"><div><p class="market-eyebrow">FIND YOUR NEXT ROLE</p><h2 id="market-jobs">Featured Opportunities</h2><p>Explore opportunities from game development studios.</p></div><a class="market-text-link" href="@jobsUrl">View all jobs →</a></div>
+        @if (publicJobs.Count > 0)
+        {
+            <div class="market-job-grid">@foreach (var job in publicJobs.Take(4)) { var jobUrl = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs/" + Uri.EscapeDataString(job.Slug)); var studioProfile = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/studios/" + Uri.EscapeDataString(job.Studio.Slug)); <article class="market-job"><div class="market-job-studio">@if (job.Studio.LogoUrl is not null) { <img src="@job.Studio.LogoUrl" alt="" loading="lazy" /> } else { <span class="market-monogram" aria-hidden="true">@job.Studio.Name.FirstOrDefault()</span> }<div><a href="@studioProfile">@job.Studio.Name</a><small>✓ Verified studio</small></div></div><h3><a href="@jobUrl">@job.Title</a></h3><div class="market-job-meta"><span>@PublicJobUi.WorkMode(job.WorkMode)@(job.CityName is null ? "" : " · " + job.CityName)</span><span>@PublicJobUi.Type(job.JobType)</span><span>@PublicJobUi.Experience(job)</span></div><div class="market-job-bottom"><strong>@PublicJobUi.Salary(job)</strong><a href="@jobUrl" aria-label="View @job.Title">View job →</a></div></article> }</div>
+        }
+        else { <div class="market-empty"><p>Explore the latest opportunities from game development studios.</p><a class="market-text-link" href="@jobsUrl">Browse jobs →</a></div> }
     </section>
-    <section class="home-paths" aria-labelledby="home-paths-heading">
-        <div class="home-section-header"><div><p class="home-label">GET STARTED</p><h2 id="home-paths-heading">A place for both sides.</h2></div></div>
-        <div class="home-path-grid">
-            <article class="home-path"><span class="home-label">FOR DEVELOPERS</span><h3>Show what you can do.</h3><p>Explore roles and build a profile with your skills, experience and work.</p><a href="@jobsUrl">Explore jobs <span aria-hidden="true">→</span></a></article>
-            <article class="home-path home-path--studio"><span class="home-label">FOR STUDIOS</span><h3>Build your team.</h3><p>Create a Studio profile, publish roles and manage your hiring in one place.</p><a href="@studioUrl">Explore the Studio workspace <span aria-hidden="true">→</span></a></article>
-        </div>
+
+    <section class="market-section market-talent" aria-labelledby="market-talent">
+        <div class="market-talent-copy"><p class="market-eyebrow">FOR STUDIOS</p><h2 id="market-talent">Meet the Talent Behind the Next Great Game.</h2><p>Discover talented developers, artists and creative professionals.</p><p class="market-talent-note">Candidate profiles are available to authorized studios. Personal profiles and photos are not displayed on this page.</p><a class="market-button market-button--secondary" href="@studioUrl">Explore hiring for studios →</a></div>
+        <div class="market-talent-art" aria-hidden="true"><div class="talent-shape"><span></span><i></i></div><div class="talent-shape talent-shape--middle"><span></span><i></i></div><div class="talent-shape"><span></span><i></i></div></div>
     </section>
-    <section class="home-final" aria-labelledby="home-final-heading">
-        <div><p class="home-label">READY WHEN YOU ARE</p><h2 id="home-final-heading">Start with what you’re looking for.</h2><p>Find a role or build your team.</p></div>
-        <div class="home-actions"><a class="c-btn c-btn--primary" href="@jobsUrl">Find jobs →</a><a class="c-btn c-btn--secondary" href="@studioUrl">Hire developers →</a></div>
+
+    <section class="market-section" id="market-studios" aria-labelledby="market-studio-heading">
+        <div class="market-section-head"><div><p class="market-eyebrow">MEET THE STUDIOS</p><h2 id="market-studio-heading">Discover Studios Building the Future of Games.</h2><p>Explore studios with publicly listed opportunities.</p></div><a class="market-text-link" href="@jobsUrl">Explore studio jobs →</a></div>
+        @if (studios.Length > 0) { <div class="market-studio-grid">@foreach (var studio in studios) { var studioProfile = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/studios/" + Uri.EscapeDataString(studio.Slug)); <article class="market-studio">@if (studio.LogoUrl is not null) { <img src="@studio.LogoUrl" alt="" loading="lazy" /> } else { <span class="market-monogram" aria-hidden="true">@studio.Name.FirstOrDefault()</span> }<div><h3>@studio.Name</h3><p>✓ Verified studio</p></div><a href="@studioProfile" aria-label="View @studio.Name">View studio →</a></article> }</div> }
+        else { <div class="market-empty"><p>Discover studios and their open opportunities on the jobs page.</p><a class="market-text-link" href="@jobsUrl">Browse opportunities →</a></div> }
     </section>
+
+    <section class="market-section" id="why-hgd" aria-labelledby="market-why">
+        <div class="market-section-head"><div><p class="market-eyebrow">MADE FOR GAMES</p><h2 id="market-why">Why HireGameDev?</h2><p>A more focused way to find your place in games.</p></div></div>
+        <div class="market-benefits"><article><span aria-hidden="true">⌘</span><h3>Built for Game Development</h3><p>A dedicated recruitment platform for the gaming industry.</p></article><article><span aria-hidden="true">◇</span><h3>Verified Studios</h3><p>Discover opportunities from verified studios.</p></article><article><span aria-hidden="true">▤</span><h3>Portfolio-Driven Profiles</h3><p>Showcase game credits, shipped titles and professional portfolios.</p></article><article><span aria-hidden="true">⌕</span><h3>Smarter Job Discovery</h3><p>Discover relevant opportunities based on skills and experience.</p></article></div>
+    </section>
+
+    <section class="market-section" aria-labelledby="market-how">
+        <div class="market-section-head"><div><p class="market-eyebrow">A SIMPLE WAY TO CONNECT</p><h2 id="market-how">How It Works</h2><p>Whether you’re making your next move or growing your team.</p></div></div>
+        <div class="market-how-grid"><article><p class="market-eyebrow">FOR CANDIDATES</p><h3>Find work worth making.</h3><ol><li>Create your profile.</li><li>Showcase your skills and portfolio.</li><li>Discover opportunities.</li><li>Apply and track applications.</li></ol><a class="market-text-link" href="@jobsUrl">Find jobs →</a></article><article><p class="market-eyebrow">FOR STUDIOS</p><h3>Build your next great team.</h3><ol><li>Create your studio profile.</li><li>Publish job opportunities.</li><li>Discover relevant talent.</li><li>Manage applications.</li></ol><a class="market-text-link" href="@studioUrl">Explore hiring →</a></article></div>
+    </section>
+    <section class="market-final" aria-labelledby="market-final-heading"><div><p class="market-eyebrow">YOUR NEXT CHAPTER</p><h2 id="market-final-heading">Your Next Opportunity in Games Starts Here.</h2><p>Whether you're building your career or building your next game, find your place in the gaming industry.</p></div><div class="market-final-actions"><a class="market-button market-button--primary" href="@jobsUrl">Find Your Next Role →</a><a class="market-button market-button--secondary" href="@studioUrl">Hire Game Developers →</a></div></section>
 </div>
+}
+@section Scripts {
+    @if (isAnonymous) { <script src="~/js/home-marketplace.js" asp-append-version="true" defer></script> }
+}
