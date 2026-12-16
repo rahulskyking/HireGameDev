@@ -65,3 +65,18 @@ html[data-theme='dark'] body.home-landing {
 @media(max-width:430px) { .market-search { display:grid; grid-template-columns:24px minmax(0,1fr); }.market-search > svg { margin-left:4px; }.market-search button { grid-column:1 / -1; width:100%; }.market-disciplines,.market-talent-grid { grid-template-columns:1fr; }.market-discipline { min-height:75px; }.talent-photo { height:220px; } }
 @media(prefers-reduced-motion:reduce) { .marketplace-home * { transition:none !important; scroll-behavior:auto !important; } }
 #market-studios,#why-hgd,#market-talent-section { scroll-margin-top:90px; }
+
+/* Compact sample profiles, with circular portraits in both the hero and talent list. */
+.market-showcase-portraits > div { display:flex; flex-direction:column; align-items:center; gap:8px; aspect-ratio:auto; overflow:visible; background:transparent; }
+.market-showcase-portraits img { width:min(100%, 92px); height:auto; aspect-ratio:1; border-radius:50%; object-fit:cover; object-position:center 35%; }
+.market-showcase-portraits span { position:static; max-width:100%; color:var(--market-muted); background:transparent; text-align:center; }
+.market-talent-grid { max-width:1080px; gap:10px; }
+.talent-photo { display:flex; align-items:center; gap:10px; height:auto; min-height:0; padding:14px 14px 0; overflow:visible; background:transparent; }
+.talent-photo img { flex:none; width:64px; height:64px; border-radius:50%; object-fit:cover; object-position:center 35%; }
+.talent-photo > span { position:static; padding:4px 7px; }
+.talent-body { padding:10px 14px 14px; }
+.talent-body .talent-headline { margin-bottom:7px; }
+.talent-body .talent-meta { margin-bottom:8px; }
+.talent-body .talent-highlight { margin:9px 0; }
+.talent-details { padding-top:9px; }
+@media(max-width:430px) { .talent-photo { height:auto; } .market-showcase-portraits img { width:min(100%, 72px); } }
