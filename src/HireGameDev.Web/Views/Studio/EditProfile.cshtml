@@ -16,7 +16,8 @@
     };
 }
 
-<div class="p-sg-stack ui-refresh">
+@section Styles { <link rel="stylesheet" href="~/css/studio-profile-editor.css" asp-append-version="true" /> }
+<div class="p-sg-stack ui-refresh studio-profile-page">
     <partial name="_WorkspaceNav" model="@(new StudioWorkspaceNavViewModel(s.Id, "profile", Model.OwnedActiveStudio, Model.Memberships))" />
 
     @if (TempData["StatusMessage"] is string statusMessage && !string.IsNullOrWhiteSpace(statusMessage))
@@ -45,7 +46,7 @@
     }
 
     <!-- Studio Summary Header -->
-    <section class="c-card" aria-labelledby="studio-workspace-heading">
+    <section class="c-card studio-profile-summary" aria-labelledby="studio-workspace-heading">
         <div class="c-card__header" style="align-items: flex-start; gap: 16px; flex-wrap: wrap;">
             <div class="c-entity-head">
                 @if (s.CanEditProfile)
@@ -87,6 +88,7 @@
                 }
 
                 <div>
+                    <p class="studio-profile-kicker">STUDIO PROFILE</p>
                     <h1 id="studio-workspace-heading" style="margin: 0; font-size: 24px;">@s.Name</h1>
                     <p class="u-muted" style="margin: 4px 0 0 0;">
                         <code>/studios/@s.Slug</code>
@@ -201,16 +203,16 @@
         }
     </section>
 
-    <form asp-controller="Studio" asp-action="EditProfile" method="post" class="p-sg-stack" novalidate>
-        <nav class="ui-section-nav" aria-label="Studio profile sections"><span>Jump to</span><a href="#studio-identity-heading">Studio details</a><a href="#studio-about-heading">About</a><a href="#studio-stack-heading">Games and tools</a><a href="#studio-titles-heading">Titles</a></nav>
+    <form asp-controller="Studio" asp-action="EditProfile" method="post" class="p-sg-stack studio-profile-form" novalidate>
+        <nav class="ui-section-nav studio-profile-nav" aria-label="Studio profile sections"><span>On this page</span><a href="#studio-identity-heading">Studio details</a><a href="#studio-about-heading">About</a><a href="#studio-stack-heading">Games and tools</a><a href="#studio-titles-heading">Titles</a></nav>
         <partial name="_StudioFormFields" model="Model" />
 
         @if (s.CanEditProfile)
         {
-            <div class="c-card" style="padding: 16px 20px;">
+            <div class="c-card studio-profile-footer" style="padding: 16px 20px;">
                 <div class="p-sg-row" style="justify-content: space-between; gap: 12px;">
                     <span class="c-hint">
-                        Last updated @s.UpdatedAt.ToString("dd MMM yyyy, HH:mm 'UTC'")
+                        Last updated @s.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy, HH:mm 'UTC'")
                     </span>
                     <button type="submit" class="c-btn c-btn--primary c-btn--lg">
                         Save profile
