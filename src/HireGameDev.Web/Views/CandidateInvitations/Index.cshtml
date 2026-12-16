@@ -4,7 +4,6 @@
 @{ ViewData["Title"] = "Job invitations"; }
 @section Styles { <meta name="robots" content="noindex, nofollow" /><link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/invitations.css" asp-append-version="true" /> }
 <div class="jb invite-page">
-    <partial name="_CandidateJobsNav" />
     <header class="jb-hero"><div><span class="jb-eyebrow">YOUR JOBS</span><h1>Job invitations</h1><p>Review invitations from studios and decide whether to apply.</p></div></header>
     @if (TempData["InvitationMessage"] is string message) { <div class="c-alert c-alert--info" role="status">@message</div> }
     <section class="jb-stack" aria-labelledby="invitations-heading">

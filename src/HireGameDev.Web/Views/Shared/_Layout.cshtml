@@ -1,3 +1,6 @@
+@using Microsoft.AspNetCore.Authorization
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService NavigationAuthorization
+@inject HireGameDev.Application.Abstractions.Studios.IStudioProfileService NavigationStudios
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
 @inject HireGameDev.Web.Portals.IPortalNavigator PortalNavigator
 @{
@@ -6,28 +9,35 @@
     var landingUrl = PortalNavigator.BuildPortalUrl(PortalSite.Landing, Context, "/");
     var jobsUrl = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/");
     var studioUrl = PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/");
-    // Keep the selected workspace when navigating from a studio page that carries its ID.
-    var studioProfilePath = Guid.TryParse(Context.Request.Query["studioId"].ToString(), out var navigationStudioId)
-        ? $"/Studio/Profile/Edit?studioId={navigationStudioId}"
-        : "/Studio/Profile/Edit";
-    var studioProfileUrl = PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, studioProfilePath);
-
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var displayName = isAuthenticated
         ? (User.FindFirst(HireGameDevClaimTypes.DisplayName)?.Value ?? User.Identity?.Name ?? "Account")
         : string.Empty;
 
-    var hasCandidateRole = isAuthenticated &&
-        string.Equals(User.FindFirst(HireGameDevClaimTypes.AccountType)?.Value, HireGameDevRoleNames.Candidate, StringComparison.OrdinalIgnoreCase);
-    var hasStudioRole = isAuthenticated &&
-        string.Equals(User.FindFirst(HireGameDevClaimTypes.AccountType)?.Value, HireGameDevRoleNames.Studio, StringComparison.OrdinalIgnoreCase);
-    var hasAdminRole = isAuthenticated &&
-        (User.IsInRole(HireGameDevRoleNames.Admin) ||
-         string.Equals(User.FindFirst(HireGameDevClaimTypes.AccountType)?.Value, HireGameDevRoleNames.Admin, StringComparison.OrdinalIgnoreCase));
-
-    var rolePillLabel = hasAdminRole
-        ? "admin"
-        : hasStudioRole ? "studio" : "candidate";
+    var hasAdminRole = isAuthenticated && (await NavigationAuthorization.AuthorizeAsync(User, HireGameDev.Web.Authorization.AuthorizationPolicies.AdminOnly)).Succeeded;
+    var hasCandidateRole = !hasAdminRole && isAuthenticated && (await NavigationAuthorization.AuthorizeAsync(User, HireGameDev.Web.Authorization.AuthorizationPolicies.CandidateOnly)).Succeeded;
+    var hasStudioRole = !hasAdminRole && isAuthenticated && (await NavigationAuthorization.AuthorizeAsync(User, HireGameDev.Web.Authorization.AuthorizationPolicies.StudioMember)).Succeeded;
+    var navMode = hasAdminRole ? "admin" : hasCandidateRole ? "candidate" : hasStudioRole ? "studio" : "public";
+    IReadOnlyList<HireGameDev.Application.Features.Studios.StudioMembershipSummary> navMemberships = Array.Empty<HireGameDev.Application.Features.Studios.StudioMembershipSummary>();
+    if (hasStudioRole && Guid.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var navUserId))
+    {
+        navMemberships = await NavigationStudios.GetUserMembershipsAsync(navUserId, Context.RequestAborted);
+    }
+    var explicitStudio = Guid.TryParse(Context.Request.Query["studioId"].ToString(), out var requestedStudio) ? requestedStudio : Guid.Empty;
+    var rememberedStudio = Guid.TryParse(Context.Request.Cookies["hgd-active-studio"], out var cookieStudio) ? cookieStudio : Guid.Empty;
+    // Job and discovery routes default to the first membership when no ID is supplied.
+    var firstMembershipDefault = Context.Request.Path.StartsWithSegments("/Studio/Jobs") || Context.Request.Path.StartsWithSegments("/studio/candidates");
+    var navStudio = navMemberships.FirstOrDefault(m => m.StudioId == explicitStudio)
+        ?? (firstMembershipDefault && explicitStudio == Guid.Empty ? navMemberships.FirstOrDefault() : navMemberships.FirstOrDefault(m => m.StudioId == rememberedStudio))
+        ?? navMemberships.FirstOrDefault();
+    ViewData["NavMode"] = navMode;
+    ViewData["NavMemberships"] = navMemberships;
+    ViewData["NavStudio"] = navStudio;
+    ViewData["NavApplicationFeature"] = HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(HostEnvironment);
+    var navFeature = ViewData["NavApplicationFeature"] is true;
+    var studioNavQuery = navStudio is null ? "" : $"?studioId={navStudio.StudioId}";
+    string StudioNavUrl(string path) => PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, path + studioNavQuery);
+    string CandidateNavUrl(string path) => PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, path);
 
     var brandTag = currentPortal switch
     {
@@ -52,7 +62,7 @@
     var activeTheme = rawTheme is "light" or "dark" ? rawTheme : "system";
     string? htmlDataTheme = activeTheme is "light" or "dark" ? activeTheme : null;
 
-    var hasCandidateBottomNav = hasCandidateRole && currentPortal != PortalSite.Studio;
+    var hasWorkspaceNav = hasCandidateRole || hasStudioRole || hasAdminRole;
     var hasCookieDecision = !string.IsNullOrWhiteSpace(
         Context.Request.Cookies[HireGameDev.Web.Controllers.PreferencesController.CookieConsentCookieName]);
 
@@ -78,8 +88,9 @@
     <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/ui-refresh.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/navigation-shell.css" asp-append-version="true" />
 </head>
-<body class="@(hasCandidateBottomNav ? "has-bottom-nav" : null) @(isAnonymousMarketplace ? "home-landing" : null)">
+<body class="@((hasCandidateRole || hasStudioRole) ? "has-bottom-nav" : null) @(hasWorkspaceNav ? "has-workspace-nav" : null) @(isAnonymousMarketplace ? "home-landing" : null)">
     <a class="c-skip-link" href="#main-content">Skip to main content</a>
 
     <header class="c-navbar">
@@ -95,31 +106,13 @@
                 @if (!string.IsNullOrEmpty(brandTag)) { <span class="c-brand__tag">@brandTag</span> }
             </a>
 
-            <nav class="c-navbar__links" aria-label="Primary">
-                @if (hasCandidateRole)
-                {
-                    <a class="c-nav-link" href="@jobsUrl" aria-current="@((currentPortal == PortalSite.Jobs && Context.Request.Path == "/") || Context.Request.Path.StartsWithSegments("/jobs") ? "page" : null)">Find jobs</a>
-                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/applications"))" aria-current="@(Context.Request.Path.StartsWithSegments("/candidate/applications") ? "page" : null)">Applications</a>
-                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Profile"))" aria-current="@(Context.Request.Path.StartsWithSegments("/Candidate/Profile") ? "page" : null)">Profile</a>
-                }
-                else if (hasStudioRole)
-                {
-                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Workspace</a>
-                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Jobs &amp; applicants</a>
-                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/studio/candidates"))">Find candidates</a>
-                    <a class="c-nav-link" href="@studioProfileUrl" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Profile/Edit") ? "page" : null)">Studio profile</a>
-                }
-                else
-                {
+            @if (!isAuthenticated)
+            {
+                <nav class="c-navbar__links" aria-label="Primary">
                     <a class="c-nav-link" href="@jobsUrl">Find jobs</a>
-                    @if (isAnonymousMarketplace) { <a class="c-nav-link" href="#market-studios">Explore studios</a> }
-                    <a class="c-nav-link" href="@studioUrl">@(isAnonymousMarketplace ? "For employers" : "For studios")</a>
-                    @if (hasAdminRole)
-                    {
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Landing, Context, "/Admin"))">Admin</a>
-                    }
-                }
-            </nav>
+                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/for-studios"))">For employers</a>
+                </nav>
+            }
 
             <div class="c-navbar__actions">
                 <form asp-controller="Preferences"
@@ -171,27 +164,25 @@
                     </button>
                 </form>
 
-                @if (isAuthenticated && (hasCandidateRole || hasStudioRole))
-                {
-                    <a class="c-shell-btn c-shell-btn--ghost" asp-controller="Notifications" asp-action="Index" aria-label="Notifications" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg><span class="u-sr-only">Notifications</span> <span class="c-badge c-badge--accent" aria-live="polite" data-notification-count="@Url.Action("Count", "Notifications")" hidden></span></a>
-                }
                 @if (isAuthenticated)
                 {
-                    <a class="c-user-pill" asp-controller="Account" asp-action="Manage" style="text-decoration: none;">
-                        <span class="c-user-pill__avatar" aria-hidden="true">@avatarInitial</span>
-                        <span class="c-user-pill__name">@displayName</span>
-                        <span class="c-user-pill__role">@rolePillLabel</span>
-                    </a>
-                    <form asp-controller="Account" asp-action="Logout" method="post" class="u-inline-form">
-                        <button type="submit" class="c-shell-btn c-shell-btn--ghost">Sign out</button>
-                    </form>
+                    <details class="account-menu">
+                        <summary class="c-user-pill" aria-label="Account menu"><span class="c-user-pill__avatar" aria-hidden="true">@avatarInitial</span><span class="c-user-pill__name">@displayName</span></summary>
+                        <div class="account-menu__panel">
+                            @if (hasCandidateRole) { <a href="@CandidateNavUrl("/Candidate/Profile")">My profile</a> }
+                            @if (hasStudioRole && navStudio is not null) { <a href="@StudioNavUrl("/Studio/Profile/Edit")">My profile</a> }
+                            <a href="/notifications">Notifications <span class="c-badge c-badge--accent" aria-live="polite" data-notification-count="@Url.Action("Count", "Notifications")" hidden></span></a>
+                            <a href="/Account/Manage">Account settings</a>
+                            <a href="@(hasCandidateRole ? CandidateNavUrl("/Candidate/Settings") : "/Account/Manage")">Privacy and security</a>
+                            @if (hasStudioRole && navMemberships.Count > 1) { <a href="@StudioNavUrl("/Studio/Profile/Edit")">Switch workspace</a> }
+                            <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit">Sign out</button></form>
+                        </div>
+                    </details>
                 }
                 else
                 {
-                    <a class="c-shell-btn c-shell-btn--ghost" asp-controller="Account" asp-action="Login">Sign in</a>
-                    <a class="c-shell-btn c-shell-btn--primary" asp-controller="Account" asp-action="Register">
-                        @(isAnonymousMarketplace ? "Create account" : currentPortal == PortalSite.Studio ? "Hire Talent" : "Get started")
-                    </a>
+                    <a class="c-shell-btn c-shell-btn--ghost public-signin" asp-controller="Account" asp-action="Login">Sign in</a>
+                    <a class="c-shell-btn c-shell-btn--primary public-join" asp-controller="Account" asp-action="Register">Join HireGameDev</a>
                 }
 
                 <button type="button"
@@ -212,56 +203,32 @@
 
         <div id="hgd-mobile-drawer" class="c-mobile-drawer">
             <div class="l-container">
-                <nav class="c-mobile-drawer__links" aria-label="Mobile navigation">
-                    <a class="c-nav-link" href="@landingUrl">Home</a>
-                    <a class="c-nav-link" href="@jobsUrl">Find jobs</a>
-                    @if (isAnonymousMarketplace) { <a class="c-nav-link" href="#market-studios">Explore studios</a> }
-                    <a class="c-nav-link" href="@studioUrl">@(isAnonymousMarketplace ? "For employers" : "For Studios")</a>
-                    @if (isAnonymousMarketplace) { <a class="c-nav-link" asp-controller="Account" asp-action="Login">Sign in</a><a class="c-nav-link" asp-controller="Account" asp-action="Register">Create account</a> }
-
-                    @if (hasCandidateRole)
-                    {
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Profile"))">My profile</a>
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Profile/Preview"))">Preview as Studio</a>
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Settings"))">Privacy &amp; Settings</a>
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/saved"))">Saved jobs</a>
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/applications"))">My applications</a>
-                    <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/invitations"))">Invitations</a>
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/recommended-jobs"))">Recommended jobs</a>
-                    }
-
-                    @if (hasStudioRole)
-                    {
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Studio workspace</a>
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Jobs &amp; applicants</a>
-                        <a class="c-nav-link" href="@studioProfileUrl" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Profile/Edit") ? "page" : null)">Studio profile</a>
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/studio/candidates"))">Discover candidates</a>
-                    }
-
-                    @if (isAuthenticated)
-                    {
-                        <a class="c-nav-link" asp-controller="Account" asp-action="Manage">Account (@displayName)</a>
-                    }
-
-                    @if (hasAdminRole)
-                    {
-                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Landing, Context, "/Admin"))">Admin</a>
-                    }
-
-                    @if (HostEnvironment.IsDevelopment())
-                    {
-                        <a class="c-nav-link" href="/Dev/Styleguide">Styleguide (Dev)</a>
-                    }
-                </nav>
+                @if (hasWorkspaceNav)
+                {
+                    <nav class="workspace-nav" aria-label="Mobile workspace navigation"><partial name="_PrimaryWorkspaceNav" /></nav>
+                }
+                else if (!isAuthenticated)
+                {
+                    <nav class="c-mobile-drawer__links" aria-label="Mobile navigation">
+                        <a class="c-nav-link" href="@jobsUrl">Find jobs</a>
+                        <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/for-studios"))">For employers</a>
+                        <a class="c-nav-link" asp-controller="Account" asp-action="Login">Sign in</a>
+                        <a class="c-nav-link" asp-controller="Account" asp-action="Register">Join HireGameDev</a>
+                    </nav>
+                }
             </div>
         </div>
     </header>
 
-    <main id="main-content" role="main" class="l-main">
-        <div class="l-container">
-            @RenderBody()
-        </div>
-    </main>
+    <div class="@(hasWorkspaceNav ? "workspace-layout" : null)">
+        @if (hasWorkspaceNav)
+        {
+            <aside class="workspace-sidebar"><nav class="workspace-nav" aria-label="Workspace navigation"><partial name="_PrimaryWorkspaceNav" /></nav></aside>
+        }
+        <main id="main-content" role="main" class="l-main">
+            <div class="l-container">@RenderBody()</div>
+        </main>
+    </div>
 
     @if (isAnonymousMarketplace)
     {
@@ -292,43 +259,30 @@
 
     }
 
-    @if (hasCandidateBottomNav)
+    @if (hasCandidateRole)
     {
         <nav class="c-bottom-nav" aria-label="Candidate quick navigation">
-            <a class="c-bottom-nav__item"
-               href="@jobsUrl"
-               aria-current="@((Context.Request.Path == "/jobs" || (currentPortal == PortalSite.Jobs && Context.Request.Path == "/")) ? "page" : null)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="2" y="7" width="20" height="14" rx="2" />
-                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-                </svg>
-                <span>Jobs</span>
-            </a>
-
-            <a class="c-bottom-nav__item" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/applications"))" aria-current="@(Context.Request.Path.StartsWithSegments("/candidate/applications") ? "page" : null)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                </svg>
-                <span>Applications</span>
-            </a>
-
-            <a class="c-bottom-nav__item" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/candidate/saved"))" aria-current="@(Context.Request.Path.StartsWithSegments("/candidate/saved") ? "page" : null)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M6 3h12v18l-6-4-6 4z" />
-                </svg>
-                <span>Saved</span>
-            </a>
-
-            <a class="c-bottom-nav__item"
-               href="@(PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/Candidate/Profile"))"
-               aria-current="@(Context.Request.Path.StartsWithSegments("/Candidate/Profile") ? "page" : null)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                </svg>
-                <span>Profile</span>
-            </a>
+            <a class="c-bottom-nav__item" href="@CandidateNavUrl("/Candidate/Profile")" aria-current="@(Context.Request.Path == "/Candidate/Profile" ? "page" : null)"><span aria-hidden="true">⌂</span>Home</a>
+            <a class="c-bottom-nav__item" href="@jobsUrl" aria-current="@(Context.Request.Path.StartsWithSegments("/jobs") ? "page" : null)"><span aria-hidden="true">▤</span>Jobs</a>
+            <a class="c-bottom-nav__item" href="@CandidateNavUrl("/candidate/saved")" aria-current="@(Context.Request.Path.StartsWithSegments("/candidate/saved") ? "page" : null)"><span aria-hidden="true">◇</span>Saved</a>
+            @if (navFeature) { <a class="c-bottom-nav__item" href="@CandidateNavUrl("/candidate/applications")" aria-current="@(Context.Request.Path.StartsWithSegments("/candidate/applications") ? "page" : null)"><span aria-hidden="true">☷</span>Applications</a> }
+            <a class="c-bottom-nav__item" href="@CandidateNavUrl("/Candidate/Profile")"><span aria-hidden="true">○</span>Profile</a>
+        </nav>
+    }
+    else if (hasStudioRole)
+    {
+        <nav class="c-bottom-nav" aria-label="Studio quick navigation">
+            <a class="c-bottom-nav__item" href="@StudioNavUrl("/Studio")"><span aria-hidden="true">⌂</span>Overview</a>
+            @if (navStudio is not null)
+            {
+                <a class="c-bottom-nav__item" href="@StudioNavUrl("/Studio/Jobs")" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Jobs") ? "page" : null)"><span aria-hidden="true">▤</span>Jobs</a>
+                @if (navFeature && navStudio.VerificationStatus == StudioVerificationStatus.Verified)
+                {
+                    <a class="c-bottom-nav__item" href="@StudioNavUrl("/studio/candidates")" aria-current="@(Context.Request.Path.StartsWithSegments("/studio/candidates") ? "page" : null)"><span aria-hidden="true">○</span>Candidates</a>
+                    <a class="c-bottom-nav__item" href="@(StudioNavUrl("/Studio/Jobs") + "#studio-job-list")"><span aria-hidden="true">☷</span>Applications</a>
+                }
+            }
+            <button class="c-bottom-nav__item" type="button" data-mobile-menu-toggle aria-controls="hgd-mobile-drawer" aria-expanded="false"><span aria-hidden="true">⋯</span>More</button>
         </nav>
     }
 

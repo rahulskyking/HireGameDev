@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" />
 }
 <div class="jb">
-    <partial name="_CandidateJobsNav" />
 <header class="jb-saved-header"><div><h1>Saved jobs</h1><p>Jobs you want to revisit. Only you can see this list.</p></div><a class="c-btn c-btn--secondary" asp-controller="PublicJobs" asp-action="Index">Browse jobs</a></header>
 @if (TempData["SavedJobMessage"] is string message) { <div class="jb-note" role="status">@message</div> }
 <section class="jb-stack" aria-label="Saved jobs">

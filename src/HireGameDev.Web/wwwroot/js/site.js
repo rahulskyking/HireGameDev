@@ -264,7 +264,9 @@
       }
 
       var isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
-      menuToggle.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+      document.querySelectorAll('[data-mobile-menu-toggle][aria-controls="' + drawerId + '"]').forEach(function (toggle) {
+        toggle.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+      });
       drawer.classList.toggle('is-open', !isExpanded);
       return;
     }
@@ -482,7 +484,7 @@
     if (event.key === 'Escape') {
       var toggle = document.querySelector('[data-mobile-menu-toggle][aria-expanded="true"]');
       if (toggle) {
-        toggle.setAttribute('aria-expanded', 'false');
+        document.querySelectorAll('[data-mobile-menu-toggle][aria-expanded="true"]').forEach(function (item) { item.setAttribute('aria-expanded', 'false'); });
         var drawerId = toggle.getAttribute('aria-controls');
         var drawer = drawerId ? document.getElementById(drawerId) : null;
         if (drawer) {
@@ -1192,3 +1194,12 @@
     }, 240);
   });
 })();
+
+// Close the account menu when attention moves elsewhere.
+document.addEventListener('click', function (event) {
+  document.querySelectorAll('.account-menu[open]').forEach(function (menu) { if (!menu.contains(event.target)) menu.open = false; });
+});
+document.addEventListener('keydown', function (event) {
+  if (event.key !== 'Escape') return;
+  document.querySelectorAll('.account-menu[open]').forEach(function (menu) { menu.open = false; menu.querySelector('summary').focus(); });
+});

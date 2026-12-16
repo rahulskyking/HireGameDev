@@ -33,7 +33,6 @@
     <link rel="stylesheet" href="~/css/job-listing-redesign.css" asp-append-version="true" />
 }
 <div class="jb jb-discovery">
-    <partial name="_CandidateJobsNav" />
 <header class="jb-hero"><div><h1>Find your next opportunity.</h1><p>Discover opportunities from verified game studios and find work that matches your skills.</p></div></header>
 @if (User.Identity?.IsAuthenticated == true && User.FindFirst(HireGameDevClaimTypes.AccountType)?.Value == HireGameDevRoleNames.Candidate)
 { <p class="jb-muted">Your blocked Studios are excluded while signed in. <a asp-controller="Candidate" asp-action="Settings">Manage your preferences</a>. Public browsing stays open when signed out.</p> }
