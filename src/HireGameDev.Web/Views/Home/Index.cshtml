@@ -1,9 +1,5 @@
-@using HireGameDev.Application.Features.Jobs
-@using HireGameDev.Web.Models.Jobs
 @model HireGameDev.Application.Features.ReferenceData.ReferenceDataSummary?
 @inject IPortalNavigator PortalNavigator
-@inject HireGameDev.Application.Abstractions.Jobs.IPublicJobQueryService PublicJobs
-@inject HireGameDev.Application.Abstractions.Studios.IStudioProfileService StudioProfiles
 @{
     ViewData["Title"] = "Game developer jobs and studio hiring";
     var isAnonymous = User.Identity?.IsAuthenticated != true;
@@ -11,48 +7,18 @@
     var jobsUrl = ViewData["JobsUrl"] as string ?? "/jobs";
     var studioUrl = ViewData["StudioUrl"] as string ?? "/for-studios";
     var jobsPath = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs");
-    IReadOnlyList<PublicJobCard> publicJobs = Array.Empty<PublicJobCard>();
-    if (isAnonymous)
-    {
-        try
-        {
-            // Reuse the public catalog's visibility and verification checks; no candidate data is queried.
-            var result = await PublicJobs.SearchAsync(new PublicJobSearch { PageSize = 24 }, Context.RequestAborted);
-            if (result.IsSuccess) publicJobs = result.Value.Items;
-        }
-        catch (OperationCanceledException) when (Context.RequestAborted.IsCancellationRequested) { throw; }
-        catch (Exception) { /* Keep the homepage usable if the public catalog is unavailable. */ }
-    }
-    var studios = publicJobs.GroupBy(job => job.Studio.Id).Select(group => group.First().Studio).Take(4).ToArray();
-    var jobDetails = new Dictionary<Guid, PublicJobDetail>();
-    var studioDetails = new Dictionary<Guid, HireGameDev.Application.Features.Studios.PublicStudioPageModel>();
-    var studioJobCounts = new Dictionary<Guid, int>();
-    if (isAnonymous)
-    {
-        // The same anonymous public services enforce publication and visibility; unavailable details are omitted.
-        foreach (var job in publicJobs.Take(4))
-        {
-            try { var detail = await PublicJobs.GetBySlugAsync(job.Slug, Context.RequestAborted); if (detail.IsSuccess) jobDetails[job.Id] = detail.Value; }
-            catch (OperationCanceledException) when (Context.RequestAborted.IsCancellationRequested) { throw; }
-            catch (Exception) { }
-        }
-        foreach (var studio in studios)
-        {
-            try {
-                var profile = await StudioProfiles.GetPublicStudioBySlugAsync(studio.Slug, new HireGameDev.Application.Features.Studios.PublicStudioViewer(false, null, false), Context.RequestAborted);
-                if (profile.IsSuccess && profile.Value.IsVerified && !profile.Value.IsPreviewMode) studioDetails[studio.Id] = profile.Value;
-                var count = await PublicJobs.SearchAsync(new PublicJobSearch { StudioId = studio.Id, PageSize = 1 }, Context.RequestAborted);
-                if (count.IsSuccess) studioJobCounts[studio.Id] = count.Value.TotalCount;
-            }
-            catch (OperationCanceledException) when (Context.RequestAborted.IsCancellationRequested) { throw; }
-            catch (Exception) { }
-        }
-    }
+    // Homepage-only illustrative content. Search and other platform pages use their normal data.
+    var examples = new[] {
+        new { Company = "Moonfern Games", Initial = "M", Role = "Senior Unity Developer", Location = "Bengaluru", Mode = "Hybrid", Type = "Full-time", Experience = "5–8 years", Salary = "₹18–28 LPA", Skills = new[] { "Unity", "C#", "Gameplay" }, Specialty = "Indie adventure games" },
+        new { Company = "Copper Kite Interactive", Initial = "C", Role = "3D Character Artist", Location = "Pune", Mode = "Remote", Type = "Full-time", Experience = "3–5 years", Salary = "₹12–20 LPA", Skills = new[] { "Blender", "ZBrush", "Maya" }, Specialty = "Character art & animation" },
+        new { Company = "Pixel Banyan Studio", Initial = "P", Role = "Gameplay Programmer", Location = "Hyderabad", Mode = "Hybrid", Type = "Full-time", Experience = "4–7 years", Salary = "₹16–25 LPA", Skills = new[] { "Unreal Engine", "C++", "AI" }, Specialty = "Action & multiplayer" },
+        new { Company = "Lumen Lotus Games", Initial = "L", Role = "Game Designer", Location = "Mumbai", Mode = "Remote", Type = "Contract", Experience = "3–6 years", Salary = "₹10–18 LPA", Skills = new[] { "Level Design", "Systems", "Unity" }, Specialty = "Puzzle & narrative games" }
+    };
     var samples = new[] {
-        new { Name = "Ananya Rao", Headline = "Senior Unity Developer", Discipline = "Programming", Experience = "7 years", Location = "Bengaluru", Remote = "Open to remote", Skills = new[] { "Unity", "C#", "Gameplay" }, Highlight = "Built a fictional co-op adventure prototype.", Photo = "demo-talent-ananya.jpg" },
-        new { Name = "Arjun Mehta", Headline = "3D Character Artist", Discipline = "Art & Tech Art", Experience = "5 years", Location = "Pune", Remote = "Open to remote", Skills = new[] { "Blender", "ZBrush", "Maya" }, Highlight = "Created character art for a fictional action game.", Photo = "demo-talent-arjun.jpg" },
-        new { Name = "Kavya Nair", Headline = "Game Designer", Discipline = "Game Design", Experience = "6 years", Location = "Hyderabad", Remote = "Open to remote", Skills = new[] { "Level Design", "Systems", "Unity" }, Highlight = "Designed levels for a fictional puzzle adventure.", Photo = "demo-talent-kavya.jpg" },
-        new { Name = "Rohan Desai", Headline = "Technical Artist", Discipline = "Art & Tech Art", Experience = "8 years", Location = "Mumbai", Remote = "Open to remote", Skills = new[] { "Houdini", "Shaders", "VFX" }, Highlight = "Created procedural environments for a fictional game.", Photo = "demo-talent-rohan.jpg" }
+        new { Name = "Ananya Rao", Headline = "Senior Unity Developer", Discipline = "Programming", Experience = "7 years", Location = "Bengaluru", Remote = "Open to remote", Skills = new[] { "Unity", "C#", "Gameplay" }, Highlight = "Built a co-op adventure prototype.", Photo = "demo-talent-ananya.jpg" },
+        new { Name = "Arjun Mehta", Headline = "3D Character Artist", Discipline = "Art & Tech Art", Experience = "5 years", Location = "Pune", Remote = "Open to remote", Skills = new[] { "Blender", "ZBrush", "Maya" }, Highlight = "Created character art for an action game.", Photo = "demo-talent-arjun.jpg" },
+        new { Name = "Kavya Nair", Headline = "Game Designer", Discipline = "Game Design", Experience = "6 years", Location = "Hyderabad", Remote = "Open to remote", Skills = new[] { "Level Design", "Systems", "Unity" }, Highlight = "Designed levels for a puzzle adventure.", Photo = "demo-talent-kavya.jpg" },
+        new { Name = "Rohan Desai", Headline = "Technical Artist", Discipline = "Art & Tech Art", Experience = "8 years", Location = "Mumbai", Remote = "Open to remote", Skills = new[] { "Houdini", "Shaders", "VFX" }, Highlight = "Created procedural game environments.", Photo = "demo-talent-rohan.jpg" }
     };
     var categories = new[] {
         ("Programming", "Programming", "Gameplay, engine and tools", "M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14"),
@@ -88,12 +54,14 @@ else
             <div class="market-popular"><span>Popular searches</span>@foreach (var term in new[] { "Unity", "Unreal Engine", "Game Designer", "3D Artist" }) { <a href="@(jobsPath + "?Keyword=" + Uri.EscapeDataString(term))">@term</a> }</div>
             <a class="market-button market-button--secondary market-hero-secondary" href="#market-studios">Explore Studios <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="market-hero-showcase" aria-label="Fictional sample talent showcase">
+        <div class="market-hero-showcase" aria-label="Talent showcase">
             <div class="market-showcase-top"><span>PEOPLE BEHIND THE PLAY</span><span>✦</span></div>
             <div class="market-showcase-portraits">@foreach (var sample in samples.Take(3)) { <div><img src="@Url.Content("~/images/" + sample.Photo)" alt="" /><span>@sample.Discipline</span></div> }</div>
-            <div class="market-showcase-bottom"><div><strong>Great games start with great people.</strong><span>Fictional talent · AI-generated portraits</span></div><a href="#market-talent">Explore talent ↓</a></div>
+            <div class="market-showcase-bottom"><div><strong>Great games start with great people.</strong><span>Skills, creativity and craft</span></div><a href="#market-talent">Explore talent ↓</a></div>
         </div>
     </section>
+
+    <p class="market-demo-notice" id="homepage-examples">The profiles, studios and jobs shown on this homepage are fictional examples, not real listings or registered members. Search and browse to explore actual opportunities.</p>
 
     <section class="market-section" aria-labelledby="market-disciplines">
         <div class="market-section-head"><div><p class="market-eyebrow">EXPLORE BY DISCIPLINE</p><h2 id="market-disciplines">Find Your Place in the Game Industry.</h2><p>Explore opportunities across the craft of making games.</p></div><a class="market-text-link" href="@jobsUrl">View all jobs →</a></div>
@@ -102,25 +70,31 @@ else
 
     <section class="market-section" aria-labelledby="market-jobs">
         <div class="market-section-head"><div><p class="market-eyebrow">FIND YOUR NEXT ROLE</p><h2 id="market-jobs">Featured Opportunities</h2><p>Explore opportunities from game development studios.</p></div><a class="market-text-link" href="@jobsUrl">View all jobs →</a></div>
-        @if (publicJobs.Count > 0)
-        {
-            <div class="market-job-grid">@foreach (var job in publicJobs.Take(4)) { var jobUrl = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs/" + Uri.EscapeDataString(job.Slug)); var studioProfile = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/studios/" + Uri.EscapeDataString(job.Studio.Slug)); <article class="market-job"><div class="market-job-studio">@if (job.Studio.LogoUrl is not null) { <img src="@job.Studio.LogoUrl" alt="" loading="lazy" /> } else { <span class="market-monogram" aria-hidden="true">@job.Studio.Name.FirstOrDefault()</span> }<div><a href="@studioProfile">@job.Studio.Name</a><small>✓ Verified studio</small></div></div><h3><a href="@jobUrl">@job.Title</a></h3><div class="market-job-meta"><span>@PublicJobUi.WorkMode(job.WorkMode)@(job.CityName is null ? "" : " · " + job.CityName)</span><span>@PublicJobUi.Type(job.JobType)</span><span>@PublicJobUi.Experience(job)</span></div>@if (jobDetails.TryGetValue(job.Id, out var jobDetail) && jobDetail.Skills.Count > 0) { <div class="market-job-skills">@foreach (var skill in jobDetail.Skills.Take(3)) { <span>@skill.Name</span> }</div> }<div class="market-job-bottom"><strong>@PublicJobUi.Salary(job)</strong><a href="@jobUrl" aria-label="View @job.Title">View job →</a></div></article> }</div>
-        }
-        else { <div class="market-empty"><p>Explore the latest opportunities from game development studios.</p><a class="market-text-link" href="@jobsUrl">Browse jobs →</a></div> }
+        <div class="market-job-grid">
+            @foreach (var job in examples)
+            {
+                <article class="market-job">
+                    <div class="market-job-studio"><span class="market-monogram" aria-hidden="true">@job.Initial</span><div><strong>@job.Company</strong><small>Game studio</small></div></div>
+                    <h3>@job.Role</h3>
+                    <div class="market-job-meta"><span>@job.Mode · @job.Location</span><span>@job.Type</span><span>@job.Experience</span></div>
+                    <div class="market-job-skills">@foreach (var skill in job.Skills) { <span>@skill</span> }</div>
+                    <div class="market-job-bottom"><strong>@job.Salary</strong><details class="market-example-details"><summary>View details →</summary><a href="@jobsUrl">Browse real job listings →</a></details></div>
+                </article>
+            }
+        </div>
     </section>
 
     <section class="market-section market-talent-section" aria-labelledby="market-talent" id="market-talent-section">
-        <div class="market-section-head"><div><p class="market-eyebrow">THE PEOPLE BEHIND THE GAMES</p><h2 id="market-talent">Meet the Talent Behind the Next Great Game.</h2><p>Explore fictional examples of the skills and creative work a profile can showcase.</p></div><a class="market-text-link" href="@studioUrl">For studios →</a></div>
-        <p class="sample-disclosure">Sample talent only · Fictional profiles and AI-generated portraits. These are not registered candidates.</p>
+        <div class="market-section-head"><div><p class="market-eyebrow">THE PEOPLE BEHIND THE GAMES</p><h2 id="market-talent">Meet the Talent Behind the Next Great Game.</h2><p>Explore the skills and creative work a profile can showcase.</p></div><a class="market-text-link" href="@studioUrl">For studios →</a></div>
         <div class="market-talent-grid">
         @foreach (var sample in samples)
         {
             <article class="talent-card">
-                <div class="talent-photo"><img src="@Url.Content("~/images/" + sample.Photo)" alt="Fictional AI-generated portrait for @sample.Name" loading="lazy" /><span>Sample Talent</span></div>
+                <div class="talent-photo"><img src="@Url.Content("~/images/" + sample.Photo)" alt="" loading="lazy" /></div>
                 <div class="talent-body"><p class="talent-discipline">@sample.Discipline</p><h3>@sample.Name</h3><p class="talent-headline">@sample.Headline</p><p class="talent-meta">@sample.Experience experience · @sample.Location<br />@sample.Remote</p>
                     <div class="talent-skills">@foreach (var skill in sample.Skills) { <span>@skill</span> }</div>
                     <p class="talent-highlight">@sample.Highlight</p>
-                    <details class="talent-details"><summary>View sample profile <span aria-hidden="true">↗</span></summary><p>Fictional demonstration only. This profile and project are not associated with a real person or registered candidate.</p></details>
+                    <details class="talent-details"><summary>View profile <span aria-hidden="true">↗</span></summary><p>@sample.Experience experience in @sample.Discipline. @sample.Remote.</p></details>
                 </div>
             </article>
         }
@@ -128,31 +102,17 @@ else
     </section>
 
     <section class="market-section" id="market-studios" aria-labelledby="market-studio-heading">
-        <div class="market-section-head"><div><p class="market-eyebrow">MEET THE STUDIOS</p><h2 id="market-studio-heading">Discover Studios Building the Future of Games.</h2><p>Explore studios with publicly listed opportunities.</p></div><a class="market-text-link" href="@jobsUrl">Explore studio jobs →</a></div>
-        @if (studios.Length > 0)
-        {
-            <div class="market-studio-grid">
-                @foreach (var studio in studios)
-                {
-                    var studioProfile = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/studios/" + Uri.EscapeDataString(studio.Slug));
-                    <article class="market-studio">
-                        @if (studio.LogoUrl is not null) { <img src="@studio.LogoUrl" alt="" loading="lazy" /> }
-                        else { <span class="market-monogram" aria-hidden="true">@studio.Name.FirstOrDefault()</span> }
-                        <div>
-                            <h3>@studio.Name</h3><p>✓ Verified studio</p>
-                            @if (studioDetails.TryGetValue(studio.Id, out var info))
-                            {
-                                if (!string.IsNullOrWhiteSpace(info.CityName)) { <p class="market-studio-detail">@info.CityName@(string.IsNullOrWhiteSpace(info.CityState) ? "" : ", " + info.CityState)</p> }
-                                if (info.Engines.Count > 0) { <p class="market-studio-detail">@string.Join(" · ", info.Engines.Take(2).Select(x => x.Name))</p> }
-                            }
-                            @if (studioJobCounts.TryGetValue(studio.Id, out var jobCount)) { <p class="market-studio-detail">@jobCount open @(jobCount == 1 ? "role" : "roles")</p> }
-                        </div>
-                        <a href="@studioProfile" aria-label="View @studio.Name">View studio →</a>
-                    </article>
-                }
-            </div>
-        }
-        else { <div class="market-empty"><p>Discover studios and their open opportunities on the jobs page.</p><a class="market-text-link" href="@jobsUrl">Browse opportunities →</a></div> }
+        <div class="market-section-head"><div><p class="market-eyebrow">MEET THE STUDIOS</p><h2 id="market-studio-heading">Discover Studios Building the Future of Games.</h2><p>Meet game studios and the work they do.</p></div><a class="market-text-link" href="@jobsUrl">Explore studio jobs →</a></div>
+        <div class="market-studio-grid">
+            @foreach (var studio in examples)
+            {
+                <article class="market-studio">
+                    <span class="market-monogram" aria-hidden="true">@studio.Initial</span>
+                    <div><h3>@studio.Company</h3><p class="market-studio-detail">@studio.Location</p><p class="market-studio-detail">@studio.Specialty</p></div>
+                    <details class="market-example-details"><summary>View studio →</summary><a href="@jobsUrl">Explore real studio jobs →</a></details>
+                </article>
+            }
+        </div>
     </section>
 
     <section class="market-section" id="why-hgd" aria-labelledby="market-why">

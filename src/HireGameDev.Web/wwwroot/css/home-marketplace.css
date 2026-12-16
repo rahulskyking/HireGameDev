@@ -80,3 +80,11 @@ html[data-theme='dark'] body.home-landing {
 .talent-body .talent-highlight { margin:9px 0; }
 .talent-details { padding-top:9px; }
 @media(max-width:430px) { .talent-photo { height:auto; } .market-showcase-portraits img { width:min(100%, 72px); } }
+.market-demo-notice { margin:22px 0 0; padding:12px 15px; border-left:3px solid var(--market-accent); background:var(--market-soft); color:var(--market-text) !important; font-size:13px; line-height:1.5; }
+.market-job-studio strong { color:var(--market-text); font-size:13px; font-weight:600; }
+.market-example-label { color:var(--market-muted); font-size:12px; }
+.market-example-details { position:relative; color:var(--market-link); font-size:12px; font-weight:600; }
+.market-example-details summary { cursor:pointer; list-style:none; }
+.market-example-details summary::-webkit-details-marker { display:none; }
+.market-example-details a { display:block; margin-top:6px; }
+.market-example-details summary:focus-visible { outline:2px solid var(--market-accent); outline-offset:3px; }
