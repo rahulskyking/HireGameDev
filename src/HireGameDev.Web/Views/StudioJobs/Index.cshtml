@@ -23,7 +23,7 @@
         <nav aria-label="Studio workspace">
             <a class="is-active" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId" aria-current="page"><span aria-hidden="true">▦</span> Jobs &amp; overview</a>
             <a asp-controller="StudioCandidates" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">◎</span> Find candidates</a>
-            <a asp-controller="Studio" asp-action="EditProfile" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">◇</span> Studio profile</a>
+            <a asp-controller="Studio" asp-action="EditProfile" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">◇</span> Edit studio profile</a>
             <a asp-controller="Studio" asp-action="Team" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">♧</span> Team</a>
             <a asp-controller="Studio" asp-action="Verification" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">✓</span> Verification</a>
         </nav>

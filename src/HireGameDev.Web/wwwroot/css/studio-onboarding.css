@@ -8,7 +8,7 @@
 .studio-onboarding-nav span { color:var(--text-muted); margin-right:4px; }
 .studio-onboarding-nav a { padding:7px 10px; color:var(--text); text-decoration:none; border:1px solid var(--border); border-radius:8px; background:var(--surface-elevated); }
 .studio-onboarding-nav a:hover { border-color:var(--border-strong); text-decoration:underline; }
-.studio-onboarding-form section[id],.studio-onboarding-form h2[id] { scroll-margin-top:20px; }
+.studio-onboarding-form section[id],.studio-onboarding-form h2[id] { scroll-margin-top:calc(var(--navbar-height) + 20px); }
 .studio-onboarding-form .c-card__header h2 { font-size:1.15rem !important; }
 .studio-onboarding-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:16px 20px; }
 .studio-onboarding-footer p { margin:0; }

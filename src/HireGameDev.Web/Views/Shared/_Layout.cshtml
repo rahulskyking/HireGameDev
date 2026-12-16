@@ -6,6 +6,11 @@
     var landingUrl = PortalNavigator.BuildPortalUrl(PortalSite.Landing, Context, "/");
     var jobsUrl = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/");
     var studioUrl = PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/");
+    // Keep the selected workspace when navigating from a studio page that carries its ID.
+    var studioProfilePath = Guid.TryParse(Context.Request.Query["studioId"].ToString(), out var navigationStudioId)
+        ? $"/Studio/EditProfile?studioId={navigationStudioId}"
+        : "/Studio/EditProfile";
+    var studioProfileUrl = PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, studioProfilePath);
 
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var displayName = isAuthenticated
@@ -102,6 +107,7 @@
                     <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Workspace</a>
                     <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Jobs &amp; applicants</a>
                     <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/studio/candidates"))">Find candidates</a>
+                    <a class="c-nav-link" href="@studioProfileUrl" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/EditProfile") ? "page" : null)">Edit studio profile</a>
                 }
                 else
                 {
@@ -228,6 +234,7 @@
                     {
                         <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Studio workspace</a>
                         <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/Studio/Jobs"))">Jobs &amp; applicants</a>
+                        <a class="c-nav-link" href="@studioProfileUrl" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/EditProfile") ? "page" : null)">Edit studio profile</a>
                         <a class="c-nav-link" href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, "/studio/candidates"))">Discover candidates</a>
                     }
 
