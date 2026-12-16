@@ -1,8 +1,14 @@
+@inject HireGameDev.Application.Abstractions.Studios.IStudioProfileService StudioProfiles
 @using HireGameDev.Application.Features.Jobs
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
 @model HireGameDev.Web.Models.Jobs.JobManagePage
 @{
     var job = Model.Job;
+    var actorId = Guid.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var userId) ? userId : Guid.Empty;
+    var memberships = actorId == Guid.Empty ? Array.Empty<HireGameDev.Application.Features.Studios.StudioMembershipSummary>() : await StudioProfiles.GetUserMembershipsAsync(actorId, Context.RequestAborted);
+    var membership = memberships.FirstOrDefault(m => m.StudioId == job.StudioId);
+    var canViewHiring = membership is not null && membership.VerificationStatus == StudioVerificationStatus.Verified && HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment);
+    var recommendationsAvailable = canViewHiring && Context.RequestServices.GetService(typeof(HireGameDev.Application.Abstractions.Applications.IStudioCandidateRecommendationService)) is not null;
     ViewData["Title"] = job.Content.Title ?? "Job";
     var expired = job.ExpiresAt.HasValue && job.ExpiresAt <= DateTimeOffset.UtcNow && (job.Status is JobStatus.Active or JobStatus.Paused or JobStatus.Full);
     var effectiveStatus = expired ? JobStatus.Expired : job.Status;
@@ -30,8 +36,8 @@
     <header class="desk-manage-hero">
         <div><span class="desk-kicker">JOB MANAGEMENT · SAVED VERSION</span><h1>@(string.IsNullOrWhiteSpace(job.Content.Title) ? "Untitled draft" : job.Content.Title)</h1><p>@job.Content.JobType · @job.Content.WorkMode · @job.Content.SeniorityMin – @job.Content.SeniorityMax</p><span class="jw-badge" data-status="@effectiveStatus">@effectiveStatus</span></div>
         <div class="job-manage-hero-actions">
-            @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment)) { <a class="c-btn c-btn--primary" asp-controller="StudioApplications" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@job.StudioId">View applicants</a> }
-            @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment) && effectiveStatus == JobStatus.Active && job.ApplicationsCount < job.ApplicationCap) { <a class="c-btn c-btn--secondary" asp-controller="StudioCandidateRecommendations" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@job.StudioId">Find matching candidates</a> }
+            @if (canViewHiring) { <a class="c-btn c-btn--primary" asp-controller="StudioApplications" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@job.StudioId">View applicants</a> }
+            @if (recommendationsAvailable && effectiveStatus == JobStatus.Active && job.ExpiresAt.HasValue && job.ExpiresAt > DateTimeOffset.UtcNow && job.ApplicationsCount < job.ApplicationCap) { <a class="c-btn c-btn--secondary" asp-controller="StudioCandidateRecommendations" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@job.StudioId">Find matching candidates</a> }
         </div>
     </header>
     @if (!HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment)) { <div class="jw-note"><strong>Applications are not available yet</strong><p>Published jobs can be viewed, but candidates cannot apply through HireGameDev.</p></div> }

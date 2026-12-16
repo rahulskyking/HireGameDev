@@ -52,7 +52,7 @@ else
                 <button type="submit" class="market-button market-button--primary">Search Jobs <span aria-hidden="true">→</span></button>
             </form>
             <div class="market-popular"><span>Popular searches</span>@foreach (var term in new[] { "Unity", "Unreal Engine", "Game Designer", "3D Artist" }) { <a href="@(jobsPath + "?Keyword=" + Uri.EscapeDataString(term))">@term</a> }</div>
-            <a class="market-button market-button--secondary market-hero-secondary" href="#market-studios">Explore Studios <span aria-hidden="true">↗</span></a>
+            <a class="market-button market-button--secondary market-hero-secondary" href="@studioUrl">For employers <span aria-hidden="true">↗</span></a>
         </div>
         <div class="market-hero-showcase" aria-label="Talent showcase">
             <div class="market-showcase-top"><span>PEOPLE BEHIND THE PLAY</span><span>✦</span></div>
@@ -61,7 +61,7 @@ else
         </div>
     </section>
 
-    <p class="market-demo-notice" id="homepage-examples">The profiles, studios and jobs shown on this homepage are fictional examples, not real listings or registered members. Search and browse to explore actual opportunities.</p>
+    <p class="market-demo-notice" id="homepage-examples">The profiles and jobs shown on this homepage, including their studio names, are fictional examples, not real listings or registered members. Search and browse to explore actual opportunities.</p>
 
     <section class="market-section" aria-labelledby="market-disciplines">
         <div class="market-section-head"><div><p class="market-eyebrow">EXPLORE BY DISCIPLINE</p><h2 id="market-disciplines">Find Your Place in the Game Industry.</h2><p>Explore opportunities across the craft of making games.</p></div><a class="market-text-link" href="@jobsUrl">View all jobs →</a></div>
@@ -98,20 +98,6 @@ else
                 </div>
             </article>
         }
-        </div>
-    </section>
-
-    <section class="market-section" id="market-studios" aria-labelledby="market-studio-heading">
-        <div class="market-section-head"><div><p class="market-eyebrow">MEET THE STUDIOS</p><h2 id="market-studio-heading">Discover Studios Building the Future of Games.</h2><p>Meet game studios and the work they do.</p></div><a class="market-text-link" href="@jobsUrl">Explore studio jobs →</a></div>
-        <div class="market-studio-grid">
-            @foreach (var studio in examples)
-            {
-                <article class="market-studio">
-                    <span class="market-monogram" aria-hidden="true">@studio.Initial</span>
-                    <div><h3>@studio.Company</h3><p class="market-studio-detail">@studio.Location</p><p class="market-studio-detail">@studio.Specialty</p></div>
-                    <details class="market-example-details"><summary>View studio →</summary><a href="@jobsUrl">Explore real studio jobs →</a></details>
-                </article>
-            }
         </div>
     </section>
 

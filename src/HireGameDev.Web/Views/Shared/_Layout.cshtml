@@ -35,6 +35,8 @@
     ViewData["NavStudio"] = navStudio;
     ViewData["NavApplicationFeature"] = HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(HostEnvironment);
     var navFeature = ViewData["NavApplicationFeature"] is true;
+    ViewData["NavCandidateRecommendations"] = navFeature && Context.RequestServices.GetService(typeof(HireGameDev.Application.Abstractions.Applications.ICandidateJobRecommendationService)) is not null;
+    ViewData["NavStudioDiscovery"] = navFeature && Context.RequestServices.GetService(typeof(HireGameDev.Application.Abstractions.Discovery.IStudioCandidateDiscoveryService)) is not null;
     var studioNavQuery = navStudio is null ? "" : $"?studioId={navStudio.StudioId}";
     string StudioNavUrl(string path) => PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, path + studioNavQuery);
     string CandidateNavUrl(string path) => PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, path);
@@ -235,7 +237,7 @@
         <footer class="market-footer">
             <div class="l-container market-footer-inner">
                 <div><a class="market-footer-brand" href="@landingUrl">HireGameDev</a><p>Connecting the people who make games.</p><small>&copy; @DateTime.UtcNow.Year HireGameDev</small></div>
-                <nav aria-label="Explore"><strong>Explore</strong><a href="@jobsUrl">Find jobs</a><a href="#market-studios">Explore studios</a><a href="@studioUrl">For employers</a></nav>
+                <nav aria-label="Explore"><strong>Explore</strong><a href="@jobsUrl">Find jobs</a><a href="@studioUrl">For employers</a></nav>
                 <nav aria-label="Company"><strong>Company</strong><a href="#why-hgd">About us</a><a href="/Legal/Grievance">Contact</a></nav>
                 <nav aria-label="Legal"><strong>Legal</strong><a href="/Legal/Privacy">Privacy policy</a><a href="/Legal/Terms">Terms &amp; conditions</a></nav>
             </div>
@@ -276,10 +278,9 @@
             @if (navStudio is not null)
             {
                 <a class="c-bottom-nav__item" href="@StudioNavUrl("/Studio/Jobs")" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Jobs") ? "page" : null)"><span aria-hidden="true">▤</span>Jobs</a>
-                @if (navFeature && navStudio.VerificationStatus == StudioVerificationStatus.Verified)
+                @if (ViewData["NavStudioDiscovery"] is true && navStudio.VerificationStatus == StudioVerificationStatus.Verified)
                 {
                     <a class="c-bottom-nav__item" href="@StudioNavUrl("/studio/candidates")" aria-current="@(Context.Request.Path.StartsWithSegments("/studio/candidates") ? "page" : null)"><span aria-hidden="true">○</span>Candidates</a>
-                    <a class="c-bottom-nav__item" href="@(StudioNavUrl("/Studio/Jobs") + "#studio-job-list")"><span aria-hidden="true">☷</span>Applications</a>
                 }
             }
             <button class="c-bottom-nav__item" type="button" data-mobile-menu-toggle aria-controls="hgd-mobile-drawer" aria-expanded="false"><span aria-hidden="true">⋯</span>More</button>

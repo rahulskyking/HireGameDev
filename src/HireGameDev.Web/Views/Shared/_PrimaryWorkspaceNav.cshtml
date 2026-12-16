@@ -4,6 +4,8 @@
     var memberships = ViewData["NavMemberships"] as IReadOnlyList<HireGameDev.Application.Features.Studios.StudioMembershipSummary>;
     var studio = ViewData["NavStudio"] as HireGameDev.Application.Features.Studios.StudioMembershipSummary;
     var feature = ViewData["NavApplicationFeature"] is true;
+    var recommendationsAvailable = ViewData["NavCandidateRecommendations"] is true;
+    var discoveryAvailable = ViewData["NavStudioDiscovery"] is true;
     var path = Context.Request.Path;
     string UrlFor(PortalSite portal, string target) => NavPortals.BuildPortalUrl(portal, Context, target);
     string StudioUrl(string target) => UrlFor(PortalSite.Studio, target + (studio is null ? "" : $"?studioId={studio.StudioId}"));
@@ -13,7 +15,7 @@
     <div class="workspace-nav__group"><p>Workspace</p>
         <a href="@UrlFor(PortalSite.Jobs, "/Candidate/Profile")" aria-current="@(path.Equals("/Candidate/Profile", StringComparison.OrdinalIgnoreCase) ? "page" : null)">Overview</a>
         <a href="@UrlFor(PortalSite.Jobs, "/jobs")" aria-current="@(path.StartsWithSegments("/jobs") ? "page" : null)">Find jobs</a>
-        @if (feature) { <a href="@UrlFor(PortalSite.Jobs, "/candidate/recommended-jobs")" aria-current="@(path.StartsWithSegments("/candidate/recommended-jobs") ? "page" : null)">Recommended jobs</a> }
+        @if (recommendationsAvailable) { <a href="@UrlFor(PortalSite.Jobs, "/candidate/recommended-jobs")" aria-current="@(path.StartsWithSegments("/candidate/recommended-jobs") ? "page" : null)">Recommended jobs</a> }
         <a href="@UrlFor(PortalSite.Jobs, "/candidate/saved")" aria-current="@(path.StartsWithSegments("/candidate/saved") ? "page" : null)">Saved jobs</a>
         @if (feature) { <a href="@UrlFor(PortalSite.Jobs, "/candidate/applications")" aria-current="@(path.StartsWithSegments("/candidate/applications") ? "page" : null)">Applications</a><a href="@UrlFor(PortalSite.Jobs, "/candidate/invitations")" aria-current="@(path.StartsWithSegments("/candidate/invitations") ? "page" : null)">Invitations</a> }
     </div>
@@ -37,9 +39,7 @@ else if (mode == "studio")
             <a href="@StudioUrl("/Studio/Jobs")" aria-current="@(path.StartsWithSegments("/Studio/Jobs") ? "page" : null)">My jobs</a>
             @if (feature && studio.VerificationStatus == StudioVerificationStatus.Verified)
             {
-                <a href="@StudioUrl("/studio/candidates")" aria-current="@(path.StartsWithSegments("/studio/candidates") ? "page" : null)">Discover candidates</a>
-                <a href="@(StudioUrl("/Studio/Jobs") + "#studio-job-list")" aria-current="@(path.StartsWithSegments("/studio/applications") ? "page" : null)">Applications <small>Choose a job</small></a>
-                <a href="@(StudioUrl("/Studio/Jobs") + "#studio-job-list")" aria-current="@(path.StartsWithSegments("/studio/recommended-candidates") ? "page" : null)">Recommended talent <small>Choose a job</small></a>
+                @if (discoveryAvailable) { <a href="@StudioUrl("/studio/candidates")" aria-current="@(path.StartsWithSegments("/studio/candidates") ? "page" : null)">Discover candidates</a> }
                 <a href="@StudioUrl("/studio/saved-candidates")" aria-current="@(path.StartsWithSegments("/studio/saved-candidates") ? "page" : null)">Saved candidates</a>
             }
         </div>

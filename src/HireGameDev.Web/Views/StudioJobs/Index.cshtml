@@ -5,6 +5,8 @@
     var planUsage = ViewData["StudioPlanUsage"] as HireGameDev.Web.Models.Jobs.StudioPlanUsage;
     var canWrite = Model.Studio.MemberRole is StudioMemberRole.Owner or StudioMemberRole.Recruiter;
     var applicationsEnabled = HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment);
+    var canViewApplicants = applicationsEnabled && Model.Studio.VerificationStatus == StudioVerificationStatus.Verified;
+    var canDiscover = canViewApplicants && Context.RequestServices.GetService(typeof(HireGameDev.Application.Abstractions.Discovery.IStudioCandidateDiscoveryService)) is not null;
     var pipeline = ViewData["PipelineCounts"] as Dictionary<ApplicationStatus, int>;
     var activeJobs = ViewData["ActiveJobsCount"] as int?;
     var stages = new[] {
@@ -46,7 +48,7 @@
 
         <section class="swj-section swj-jobs" id="studio-job-list" aria-labelledby="studio-jobs-heading">
             <div class="swj-section-heading"><div><p class="swj-kicker">JOB LISTINGS</p><h2 id="studio-jobs-heading">@(Model.Filter.HasValue ? $"{Model.Filter} jobs" : "All jobs") <span class="swj-count">@(Model.Filter.HasValue ? Model.Jobs.Counts.GetValueOrDefault(Model.Filter.Value) : Model.Jobs.Counts.Values.Sum())</span></h2><p>Roles in @Model.Studio.Name</p></div>
-                @if (applicationsEnabled) { <a class="swj-text-link" asp-controller="StudioCandidates" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Discover candidates →</a> }
+                @if (canDiscover) { <a class="swj-text-link" asp-controller="StudioCandidates" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Discover candidates →</a> }
             </div>
             <nav aria-label="Filter jobs by status" class="swj-filters">
                 <a asp-action="Index" asp-route-studioId="@Model.Studio.StudioId" asp-fragment="studio-job-list" aria-current="@(!Model.Filter.HasValue ? "page" : null)">All <span>@Model.Jobs.Counts.Values.Sum()</span></a>
@@ -63,7 +65,7 @@
             {
                 <div class="swj-job-list">@foreach (var job in Model.Jobs.Items) { var title = string.IsNullOrWhiteSpace(job.Title) ? "Untitled draft" : job.Title;
                     <article class="swj-job"><div class="swj-job-info"><div class="swj-job-meta"><span class="swj-badge" data-status="@job.Status">@job.Status</span><span>Updated @job.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</span></div><h3><a asp-action="Manage" asp-route-id="@job.Id" asp-route-studioId="@Model.Studio.StudioId">@title</a></h3><p>Expires @(job.ExpiresAt?.ToUniversalTime().ToString("dd MMM yyyy") ?? "when published")</p></div>
-                        <div class="swj-job-actions">@if (applicationsEnabled) { <a asp-controller="StudioApplications" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@Model.Studio.StudioId" aria-label="View applicants for @title">Applicants</a> }@if (applicationsEnabled && Model.Studio.VerificationStatus == StudioVerificationStatus.Verified && job.Status == JobStatus.Active && job.ExpiresAt > DateTimeOffset.UtcNow) { <a asp-controller="StudioCandidateRecommendations" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@Model.Studio.StudioId" aria-label="Find matching candidates for @title">Find candidates</a> }<a class="swj-manage" asp-action="Manage" asp-route-id="@job.Id" asp-route-studioId="@Model.Studio.StudioId" aria-label="Manage @title">Manage job →</a></div>
+                        <div class="swj-job-actions">@if (canViewApplicants) { <a asp-controller="StudioApplications" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@Model.Studio.StudioId" aria-label="View applicants for @title">Applicants</a> }<a class="swj-manage" asp-action="Manage" asp-route-id="@job.Id" asp-route-studioId="@Model.Studio.StudioId" aria-label="Manage @title">Manage job →</a></div>
                     </article>
                 }</div>
             }
