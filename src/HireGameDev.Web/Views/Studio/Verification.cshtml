@@ -31,7 +31,8 @@
         : new List<string> { string.Empty };
 }
 
-<div class="p-sg-stack ui-refresh">
+@section Styles { <link rel="stylesheet" href="~/css/studio-workspace-shell.css" asp-append-version="true" /> }
+<div class="p-sg-stack ui-refresh studio-flow studio-verification-flow">
     <partial name="_WorkspaceNav" model="@(new StudioWorkspaceNavViewModel(w.StudioId, "verification", Model.OwnedActiveStudio, Model.Memberships))" />
 
     @if (TempData["StatusMessage"] is string statusMessage && !string.IsNullOrWhiteSpace(statusMessage))

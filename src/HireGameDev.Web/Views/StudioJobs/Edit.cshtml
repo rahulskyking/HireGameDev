@@ -5,8 +5,8 @@
     string CountryName(string code) { try { return new System.Globalization.RegionInfo(code).EnglishName; } catch (ArgumentException) { return code; } }
     var countryCodes = Model.Cities.Select(city => city.CountryCode).Where(code => !string.IsNullOrWhiteSpace(code)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(CountryName).ToArray();
 }
-@section Styles { <link rel="stylesheet" href="~/css/studio-jobs.css" asp-append-version="true" /> }
-<div class="jw job-editor-page">
+@section Styles { <link rel="stylesheet" href="~/css/studio-jobs.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/studio-workspace-shell.css" asp-append-version="true" /> }
+<div class="jw job-editor-page studio-flow">
 <a asp-action="Index" asp-route-studioId="@Model.StudioId" class="jw-help">← All jobs</a>
 <header class="jw-header"><div class="jw-heading"><span class="jw-eyebrow">Hiring workspace / Job editor</span><h1>@ViewData["Title"]</h1><p class="jw-muted">Add the role details, then preview and publish when ready.</p></div><span class="jw-badge">@(Model.JobId.HasValue ? "Autosave enabled after changes" : "Save once to enable autosave")</span></header>
 @if (TempData["StatusMessage"] is string message) { <div class="jw-notice jw-notice--success" role="status">@message</div> }

@@ -11,15 +11,13 @@
     <meta name="robots" content="noindex, nofollow" />
     <link rel="stylesheet" href="~/css/public-jobs.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/candidate-discovery.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/studio-workspace-shell.css" asp-append-version="true" />
 }
-<div class="jb candidate-discovery candidate-discovery--browse">
+<div class="jb candidate-discovery candidate-discovery--browse studio-flow">
+    <partial name="~/Views/Studio/_WorkspaceNav.cshtml" model="@(new StudioWorkspaceNavViewModel(Model.Studio.StudioId, "candidates", Model.Memberships.FirstOrDefault(m => m.MemberRole == StudioMemberRole.Owner), Model.Memberships))" />
     <div class="candidate-discovery-nav"><a asp-controller="Studio" asp-action="EditProfile" asp-route-studioId="@Model.Studio.StudioId">← Studio workspace</a><div class="candidate-discovery-nav-actions"><a asp-controller="StudioSavedCandidates" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Saved candidates</a><a asp-controller="StudioJobs" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">View jobs →</a></div></div>
     <header class="jb-hero"><div><span class="jb-eyebrow">@Model.Studio.Name · CANDIDATE DISCOVERY</span><h1>Find your next teammate.</h1><p>Browse discoverable profiles and find people with the skills your team needs.</p></div></header>
     @if (TempData["SavedCandidateMessage"] is string savedMessage) { <div class="c-alert c-alert--info" role="status">@savedMessage</div> }
-    @if (Model.Memberships.Count > 1)
-    {
-        <nav class="candidate-discovery-workspaces" aria-label="Choose studio"><span>Studio:</span>@foreach (var membership in Model.Memberships) { <a asp-action="Index" asp-route-studioId="@membership.StudioId" aria-current="@(membership.StudioId == Model.Studio.StudioId ? "page" : null)">@membership.Name</a> }</nav>
-    }
     @if (Model.Results is null)
     {
         <section class="jb-panel jb-empty"><h2>Studio verification required</h2><p>Candidate discovery is available to members of verified, active studios. Check your studio’s verification and account status.</p><a class="c-btn c-btn--secondary" asp-controller="Studio" asp-action="Verification" asp-route-studioId="@Model.Studio.StudioId">View verification →</a></section>

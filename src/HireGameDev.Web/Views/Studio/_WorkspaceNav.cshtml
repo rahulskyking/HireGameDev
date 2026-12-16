@@ -9,20 +9,22 @@
     {
         "team" => "Team",
         "verification" => "Verification",
+        "jobs" or "candidates" => "Index",
         _ => "EditProfile"
     };
+    var targetController = activeTab switch { "jobs" => "StudioJobs", "candidates" => "StudioCandidates", _ => "Studio" };
 }
 
 @if (memberships.Count > 1 || (memberships.Count > 0 && ownedStudio is null))
 {
-    <div class="c-card" style="padding: 12px 16px;">
+    <div class="c-card studio-workspace-switch" style="padding: 12px 16px;">
         <div class="p-sg-row" style="justify-content: space-between; gap: 12px;">
             <div class="p-sg-row" style="gap: 8px;">
                 <span class="c-label" style="margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;">Active Workspace:</span>
                 @foreach (var m in memberships)
                 {
                     var isCurrent = activeStudioId.HasValue && m.StudioId == activeStudioId.Value;
-                    <a asp-controller="Studio"
+                    <a asp-controller="@targetController"
                        asp-action="@targetAction"
                        asp-route-studioId="@m.StudioId"
                        class="c-btn c-btn--sm @(isCurrent ? "c-btn--primary" : "c-btn--secondary")">
@@ -44,9 +46,9 @@
 
 @if (activeStudioId.HasValue)
 {
-    <nav class="c-btn-group" aria-label="Studio workspace sections">
-        <a asp-controller="StudioJobs" asp-action="Index" asp-route-studioId="@activeStudioId.Value" class="c-btn c-btn--sm c-btn--secondary">Jobs</a>
-        @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(DiscoveryEnvironment)) { <a asp-controller="StudioCandidates" asp-action="Index" asp-route-studioId="@activeStudioId.Value" class="c-btn c-btn--sm c-btn--secondary">Discover candidates</a> }
+    <nav class="c-btn-group studio-workspace-nav" aria-label="Studio workspace sections">
+        <a asp-controller="StudioJobs" asp-action="Index" asp-route-studioId="@activeStudioId.Value" aria-current="@(activeTab == "jobs" ? "page" : null)" class="c-btn c-btn--sm @(activeTab == "jobs" ? "c-btn--primary" : "c-btn--secondary")">Jobs</a>
+        @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(DiscoveryEnvironment)) { <a asp-controller="StudioCandidates" asp-action="Index" asp-route-studioId="@activeStudioId.Value" aria-current="@(activeTab == "candidates" ? "page" : null)" class="c-btn c-btn--sm @(activeTab == "candidates" ? "c-btn--primary" : "c-btn--secondary")">Discover candidates</a> }
         <a asp-controller="Studio"
            asp-action="EditProfile"
            asp-route-studioId="@activeStudioId.Value"

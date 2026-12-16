@@ -16,8 +16,8 @@
     };
 }
 
-@section Styles { <link rel="stylesheet" href="~/css/studio-profile-editor.css" asp-append-version="true" /> }
-<div class="p-sg-stack ui-refresh studio-profile-page">
+@section Styles { <link rel="stylesheet" href="~/css/studio-profile-editor.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/studio-workspace-shell.css" asp-append-version="true" /> }
+<div class="p-sg-stack ui-refresh studio-profile-page studio-flow">
     <partial name="_WorkspaceNav" model="@(new StudioWorkspaceNavViewModel(s.Id, "profile", Model.OwnedActiveStudio, Model.Memberships))" />
 
     @if (TempData["StatusMessage"] is string statusMessage && !string.IsNullOrWhiteSpace(statusMessage))

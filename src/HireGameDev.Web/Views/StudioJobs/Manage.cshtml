@@ -24,8 +24,8 @@
     };
     var findings = Model.Findings ?? Array.Empty<JobPublishFinding>();
 }
-@section Styles { <link rel="stylesheet" href="~/css/studio-jobs.css" asp-append-version="true" /> }
-<div class="jw job-manage">
+@section Styles { <link rel="stylesheet" href="~/css/studio-jobs.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/studio-workspace-shell.css" asp-append-version="true" /> }
+<div class="jw job-manage studio-flow">
     <div class="jw-row"><a asp-action="Index" asp-route-studioId="@job.StudioId" class="jw-help">← All jobs</a><a class="c-btn c-btn--secondary" asp-action="Preview" asp-route-id="@job.Id" asp-route-studioId="@job.StudioId">Candidate-view preview →</a></div>
     <header class="desk-manage-hero">
         <div><span class="desk-kicker">JOB MANAGEMENT · SAVED VERSION</span><h1>@(string.IsNullOrWhiteSpace(job.Content.Title) ? "Untitled draft" : job.Content.Title)</h1><p>@job.Content.JobType · @job.Content.WorkMode · @job.Content.SeniorityMin – @job.Content.SeniorityMax</p><span class="jw-badge" data-status="@effectiveStatus">@effectiveStatus</span></div>

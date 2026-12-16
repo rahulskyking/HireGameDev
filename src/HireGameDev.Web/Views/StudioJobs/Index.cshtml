@@ -16,19 +16,10 @@
         (Name: "Closed", Status: (ApplicationStatus?)ApplicationStatus.Rejected)
     };
 }
-@section Styles { <link rel="stylesheet" href="~/css/studio-workspace-jobs.css" asp-append-version="true" /> }
+@section Styles { <link rel="stylesheet" href="~/css/studio-workspace-jobs.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/studio-workspace-shell.css" asp-append-version="true" /> }
+<div class="studio-flow studio-jobs-flow">
+    <partial name="~/Views/Studio/_WorkspaceNav.cshtml" model="@(new StudioWorkspaceNavViewModel(Model.Studio.StudioId, "jobs", Model.Memberships.FirstOrDefault(m => m.MemberRole == StudioMemberRole.Owner), Model.Memberships))" />
 <div class="studio-workspace-jobs">
-    <aside class="swj-sidebar" aria-label="Studio navigation">
-        <div class="swj-brand"><span aria-hidden="true">✦</span><div><strong>Hiring workspace</strong><small>@Model.Studio.Name</small></div></div>
-        <nav aria-label="Studio workspace">
-            <a class="is-active" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId" aria-current="page"><span aria-hidden="true">▦</span> Jobs &amp; overview</a>
-            <a asp-controller="StudioCandidates" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">◎</span> Find candidates</a>
-            <a asp-controller="Studio" asp-action="EditProfile" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">◇</span> Studio profile</a>
-            <a asp-controller="Studio" asp-action="Team" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">♧</span> Team</a>
-            <a asp-controller="Studio" asp-action="Verification" asp-route-studioId="@Model.Studio.StudioId"><span aria-hidden="true">✓</span> Verification</a>
-        </nav>
-    </aside>
-
     <div class="swj-main">
         <header class="swj-heading">
             <div><p class="swj-kicker">@Model.Studio.Name / HIRING</p><h1>Jobs &amp; hiring</h1><p>@(applicationsEnabled ? "Manage your roles and review your hiring activity." : "Create and manage your job listings.")</p></div>
@@ -36,10 +27,6 @@
             else { <span class="swj-access">View-only access</span> }
         </header>
 
-        @if (Model.Memberships.Count > 1)
-        {
-            <nav class="swj-workspaces" aria-label="Switch workspace"><span>Workspace</span>@foreach (var membership in Model.Memberships) { <a asp-action="Index" asp-route-studioId="@membership.StudioId" aria-current="@(membership.StudioId == Model.Studio.StudioId ? "page" : null)">@membership.Name</a> }</nav>
-        }
         @if (TempData["StatusMessage"] is string message) { <div class="swj-notice swj-notice--success" role="status">@message</div> }
         @if (!applicationsEnabled) { <div class="swj-notice"><strong>Applications are not available yet.</strong> Published jobs can be viewed, but candidates cannot apply through HireGameDev.</div> }
         @if (Model.Studio.VerificationStatus != StudioVerificationStatus.Verified)
@@ -103,4 +90,5 @@
             else { <ul>@foreach (var item in Model.Jobs.Items.OrderByDescending(x => x.UpdatedAt).Take(5)) { <li><a asp-action="Manage" asp-route-id="@item.Id" asp-route-studioId="@Model.Studio.StudioId">@(string.IsNullOrWhiteSpace(item.Title) ? "Untitled draft" : item.Title)</a><span>@item.Status</span><time datetime="@item.UpdatedAt.ToString("O")">@item.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</time></li> }</ul> }
         </section>
     </div>
+</div>
 </div>

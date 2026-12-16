@@ -1,0 +1,20 @@
+/* Studio workspace: use the same compact navigation, cards and theme tokens as the candidate workspace. */
+.studio-flow { color:var(--text); font-family:var(--font-body); }
+.studio-flow .studio-workspace-nav { display:flex; flex-wrap:wrap; gap:6px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+.studio-flow .studio-workspace-nav .c-btn { min-height:39px; font-size:13px; }
+.studio-flow .studio-workspace-switch .p-sg-row { flex-wrap:wrap; }
+.studio-flow :is(a,button,input,select,textarea,summary):focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+.studio-jobs-flow { max-width:1000px; margin:0 auto; display:grid; gap:18px; }
+.studio-jobs-flow .studio-workspace-jobs { display:block; width:100%; max-width:none; }
+.studio-flow .swj-section, .studio-flow .swj-summary, .studio-flow .swj-usage,
+.studio-flow .jw-panel, .studio-flow .jb-panel { border-color:var(--border); background:var(--surface); box-shadow:none; }
+.studio-flow .swj-heading h1, .studio-flow .jw-heading h1, .studio-flow .jb-hero h1 { font-family:var(--font-body); font-size:26px; line-height:1.2; letter-spacing:-.025em; }
+.studio-flow .swj-section-heading h2, .studio-flow .jw-panel h2 { font-family:var(--font-body); font-size:18px; letter-spacing:-.015em; }
+.candidate-discovery.studio-flow { max-width:1000px; gap:18px; }
+.candidate-discovery.studio-flow .candidate-discovery-nav { margin:0; }
+.candidate-discovery.studio-flow .jb-hero { padding:8px 0 20px; }
+@media (max-width:600px) {
+  .studio-flow .studio-workspace-nav { gap:6px; }
+  .studio-flow .studio-workspace-switch .p-sg-row { align-items:flex-start; }
+  .studio-flow .swj-heading h1, .studio-flow .jw-heading h1, .studio-flow .jb-hero h1 { font-size:24px; }
+}
