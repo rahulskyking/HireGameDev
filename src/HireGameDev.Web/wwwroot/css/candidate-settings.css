@@ -2,6 +2,8 @@
 .ui-refresh.p-sg-stack.candidate-settings { max-width: 960px; margin-inline: auto; gap: 12px; padding-block: 8px 32px; }
 .candidate-settings > nav { display: flex; flex-wrap: wrap; gap: 6px; }
 .settings-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 4px 0 0; }
+.settings-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.settings-heading-actions > a:not(.c-btn) { font-size: .86rem; }
 .settings-heading h1 { margin: 2px 0 6px; font-size: clamp(1.7rem, 3vw, 2.1rem); letter-spacing: -.03em; }
 .settings-heading p, .settings-section-heading p, .settings-status p, .settings-preferences p { margin: 0; color: var(--text-muted); line-height: 1.55; }
 .settings-heading .settings-eyebrow { color: var(--accent-ink); font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
@@ -43,10 +45,12 @@
   .settings-discovery-grid, .settings-application-grid { grid-template-columns: 1fr; gap: 12px; }
   .candidate-settings .settings-card { padding: 14px; }
   .settings-heading { align-items: stretch; flex-direction: column; }
-  .settings-heading > a { align-self: flex-start; }
+  .settings-heading-actions { align-self: flex-start; }
   .settings-status { flex-wrap: wrap; }
   .settings-status a { margin-left: 21px; }
   .settings-save { align-items: stretch; flex-direction: column; }
   .settings-save button { width: 100%; }
   .settings-blocks [data-studio-block-search-form] { flex-wrap: wrap; }
 }
+.candidate-settings .settings-card > div > h2 { margin: 0 0 5px; font-size: 1rem; }
+.candidate-settings .settings-card > div > p { margin: 0; color: var(--text-muted); line-height: 1.55; }

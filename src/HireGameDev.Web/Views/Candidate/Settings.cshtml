@@ -40,9 +40,9 @@
         <div>
             <p class="settings-eyebrow">YOUR ACCOUNT</p>
             <h1>Privacy &amp; settings</h1>
-            <p>Choose how studios discover you and what you share when you apply.</p>
+            <p>Choose what studios can see.</p>
         </div>
-        <a asp-controller="Candidate" asp-action="Preview" class="c-btn c-btn--secondary">Preview as studio</a>
+        <div class="settings-heading-actions"><a asp-controller="Candidate" asp-action="PrivacyHelp">How privacy works</a><a asp-controller="Candidate" asp-action="Preview" class="c-btn c-btn--secondary">Preview as studio</a></div>
     </header>
 
     <section class="settings-status" aria-label="Studio search visibility" role="status">
@@ -51,12 +51,12 @@
             @if (s.IsActivelyVisibleInStudioSearch)
             {
                 <strong>Visible in studio search</strong>
-                <p>Eligible verified studios can discover your profile@(Model.BlockedStudios.Count > 0 ? ", except studios you have blocked" : string.Empty). Profile completeness: @c.TotalScore%.</p>
+                <p>@c.TotalScore% complete@(Model.BlockedStudios.Count > 0 ? " · blocked studios excluded" : string.Empty).</p>
             }
             else if (!s.IsDiscoverable)
             {
                 <strong>Hidden from studio search</strong>
-                <p>Studios cannot find you in unsolicited searches. Direct applications require at least 60% profile completeness; you are at @c.TotalScore%.</p>
+                <p>Direct applications need 60% completeness; yours is @c.TotalScore%.</p>
             }
             else
             {
@@ -78,7 +78,7 @@
             <div class="settings-discovery-grid">
                 <label class="settings-check">
                     <input asp-for="PrivacyForm.IsDiscoverable" type="checkbox" />
-                    <span><strong>Allow studio discovery</strong><span>Eligible verified studios can find your skills and public work in talent search. Contact details, compensation and confidential credits are not shown. Availability and the 70% completeness requirement apply; blocked studios cannot discover you.</span></span>
+                    <span><strong>Allow studio discovery</strong><span>Verified studios can find your profile when eligible. Blocked studios are excluded.</span></span>
                 </label>
                 <div class="c-field settings-field">
                     <label asp-for="PrivacyForm.Availability" class="c-label">Current availability</label>
@@ -101,11 +101,11 @@
                         <label asp-for="PrivacyForm.Phone" class="c-label">Phone number (optional)</label>
                         <input asp-for="PrivacyForm.Phone" class="c-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="+14155552671" maxlength="16" aria-describedby="phone-privacy-help" />
                         <span asp-validation-for="PrivacyForm.Phone" class="c-field__error"></span>
-                        <p class="settings-help" id="phone-privacy-help">Use international format with a country code, for example +14155552671. No OTP required. Your number is hidden by default and never shown in studio discovery.</p>
+                        <p class="settings-help" id="phone-privacy-help">Include country code, e.g. +14155552671. No OTP. Hidden by default.</p>
                     </div>
                     <label class="settings-check">
                         <input asp-for="PrivacyForm.ShowPhoneToStudios" type="checkbox" />
-                        <span><strong>Share after shortlist or hire</strong><span>Allow the receiving studio to see the number submitted with an application only after it shortlists or hires you. Turning this off hides it in existing applications too. Changing or removing your number also hides older submitted numbers; applications keep their original snapshot.</span></span>
+                        <span><strong>Share after shortlist or hire</strong><span>Only the receiving studio, after shortlist or hire. Turning this off hides it in past applications too. Changed or removed numbers hide older snapshots.</span></span>
                     </label>
                 </div>
                 <div class="settings-subsection" data-current-ctc-group>
@@ -136,8 +136,7 @@
             <div>
                 <h2 id="hide-studios-heading">Blocked studios</h2>
                 <p class="c-hint">
-                    Hide your profile from your current employer or specific verified studios. Members of blocked studios cannot find you in talent search or open your profile or avatar unsolicited.
-                    While signed in, you also won&rsquo;t see their jobs in search or on direct job links. Unblock a studio to see its jobs again. Blocking also prevents that studio from accessing your existing applications while the block is active.
+                    Blocked studios cannot discover you or access your applications. You won&rsquo;t see their jobs while signed in.
                 </p>
             </div>
             <span class="c-badge @(Model.BlockedStudios.Count > 0 ? "c-badge--warning" : "c-badge--neutral")">
@@ -176,7 +175,7 @@
             </form>
 
             <p class="c-hint" style="margin: 0;">
-                Only verified studios appear in search so unverified workspace drafts stay confidential.
+                Search verified studios using at least 2 characters.
             </p>
 
             <!-- Hidden CSRF POST form template cloned by site.js for 1-click live search blocking -->
@@ -264,7 +263,7 @@
             @if (Model.BlockedStudios.Count == 0)
             {
                 <p class="c-hint" style="margin: 0;">
-                    You haven&rsquo;t hidden your profile from any studios yet. Search above to block your current employer or any verified studio.
+                    No studios blocked yet.
                 </p>
             }
             else

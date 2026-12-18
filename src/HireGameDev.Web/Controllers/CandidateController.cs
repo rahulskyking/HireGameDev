@@ -55,6 +55,9 @@ public sealed class CandidateController : Controller
         _portalNavigator = portalNavigator;
     }
 
+    [HttpGet("Settings/PrivacyHelp")]
+    public IActionResult PrivacyHelp() => View();
+
     [HttpGet("Profile")]
     public async Task<IActionResult> Profile(CancellationToken cancellationToken)
     {

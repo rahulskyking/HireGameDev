@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "How privacy works";
+}
+@section Styles { <link rel="stylesheet" href="~/css/candidate-settings.css" asp-append-version="true" /> }
+
+<article class="ui-refresh p-sg-stack candidate-settings" aria-labelledby="privacy-help-heading">
+    <header class="settings-heading">
+        <div><p class="settings-eyebrow">YOUR ACCOUNT</p><h1 id="privacy-help-heading">How privacy works</h1><p>Details about your discovery and application settings.</p></div>
+        <a asp-controller="Candidate" asp-action="Settings" class="c-btn c-btn--secondary">Back to settings</a>
+    </header>
+    <section class="settings-card">
+        <div><h2>Studio discovery</h2><p>When discovery is enabled, eligible verified studios can find your skills and public work. Your profile must be at least 70% complete; availability and studio blocks also apply. Phone, compensation and confidential credits are not shown in discovery. You can apply directly once your profile is at least 60% complete, even when discovery is off.</p></div>
+        <div><h2>Phone sharing</h2><p>Your optional phone number is not verified by OTP and is hidden by default. If enabled, only an authorized member of a receiving studio can see the submitted number after shortlist or hire, and only when it matches your current number. Turning sharing off hides the number in existing applications. Changing or removing your number hides older submitted numbers; applications retain their original snapshots. A studio may already have saved information it previously saw.</p></div>
+        <div><h2>Current compensation</h2><p>Your current CTC can be included in future application snapshots when you opt in. Changing this setting does not alter previously submitted applications.</p></div>
+        <div><h2>Blocked studios</h2><p>Members of a blocked studio cannot discover your profile or open it or your avatar unsolicited, and cannot access your existing applications while the block is active. While signed in, you will not see that studio&rsquo;s jobs in search or direct job links. Unblock it to see its jobs again. Only verified studios appear in block search.</p></div>
+    </section>
+</article>
