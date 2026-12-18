@@ -91,7 +91,6 @@
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/ui-refresh.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/navigation-shell.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/info-disclosures.css" asp-append-version="true" />
 </head>
 <body class="@((hasCandidateRole || hasStudioRole) ? "has-bottom-nav" : null) @(hasWorkspaceNav ? "has-workspace-nav" : null) @(hasStudioRole ? "has-studio-shell" : null) @(isAnonymousMarketplace ? "home-landing" : null)">
     <a class="c-skip-link" href="#main-content">Skip to main content</a>
@@ -358,7 +357,6 @@
         </aside>
     }
 
-    <script src="~/js/info-disclosures.js" asp-append-version="true" defer></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @if (hasStudioRole) { <script src="~/js/studio-tree.js" asp-append-version="true" defer></script> }
     @if (isAuthenticated && (hasCandidateRole || hasStudioRole)) { <script src="~/js/notification-count.js" asp-append-version="true" defer></script> }

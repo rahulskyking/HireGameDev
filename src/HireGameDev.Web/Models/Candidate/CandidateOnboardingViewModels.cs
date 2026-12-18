@@ -61,11 +61,6 @@ public sealed class Step1BasicsInputModel
     [Display(Name = "Developer bio (optional)")]
     public string? Bio { get; set; }
 
-    [StringLength(16, ErrorMessage = "Enter a phone number with no more than 15 digits after +.")]
-    [RegularExpression(@"^\+[1-9][0-9]{7,14}$", ErrorMessage = "Enter an international phone number, for example +14155552671.")]
-    [Display(Name = "Mobile number (optional)")]
-    public string? Phone { get; set; }
-
     [Display(Name = "Profile photo (optional)")]
     public IFormFile? AvatarFile { get; set; }
 }
