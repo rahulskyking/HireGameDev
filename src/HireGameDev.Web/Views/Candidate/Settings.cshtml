@@ -75,47 +75,51 @@
     <form asp-controller="Candidate" asp-action="UpdatePrivacySettings" method="post" class="settings-form">
         <section class="settings-card" aria-labelledby="discovery-heading">
             <div class="settings-section-heading"><div><h2 id="discovery-heading">Profile discovery</h2><p>Manage how verified studios find you.</p></div></div>
-            <label class="settings-check">
-                <input asp-for="PrivacyForm.IsDiscoverable" type="checkbox" />
-                <span><strong>Allow studio discovery</strong><span>Eligible verified studios can find your skills and public work in talent search. Contact details, compensation and confidential credits are not shown. Availability and the 70% completeness requirement apply; blocked studios cannot discover you.</span></span>
-            </label>
-            <div class="c-field settings-field">
-                <label asp-for="PrivacyForm.Availability" class="c-label">Current availability</label>
-                <select asp-for="PrivacyForm.Availability" class="c-select">
-                    <option value="@CandidateAvailability.ActivelyLooking">Actively looking &mdash; ready to interview</option>
-                    <option value="@CandidateAvailability.OpenToOffers">Open to offers &mdash; selective about roles</option>
-                    <option value="@CandidateAvailability.NotLooking">Not looking right now</option>
-                </select>
-                <span asp-validation-for="PrivacyForm.Availability" class="c-field__error"></span>
+            <div class="settings-discovery-grid">
+                <label class="settings-check">
+                    <input asp-for="PrivacyForm.IsDiscoverable" type="checkbox" />
+                    <span><strong>Allow studio discovery</strong><span>Eligible verified studios can find your skills and public work in talent search. Contact details, compensation and confidential credits are not shown. Availability and the 70% completeness requirement apply; blocked studios cannot discover you.</span></span>
+                </label>
+                <div class="c-field settings-field">
+                    <label asp-for="PrivacyForm.Availability" class="c-label">Current availability</label>
+                    <select asp-for="PrivacyForm.Availability" class="c-select">
+                        <option value="@CandidateAvailability.ActivelyLooking">Actively looking &mdash; ready to interview</option>
+                        <option value="@CandidateAvailability.OpenToOffers">Open to offers &mdash; selective about roles</option>
+                        <option value="@CandidateAvailability.NotLooking">Not looking right now</option>
+                    </select>
+                    <span asp-validation-for="PrivacyForm.Availability" class="c-field__error"></span>
+                </div>
             </div>
         </section>
 
         <section class="settings-card" aria-labelledby="application-privacy-heading">
             <div class="settings-section-heading"><div><h2 id="application-privacy-heading">Application privacy</h2><p>Control the contact and compensation details shared with studios.</p></div></div>
-            <div class="settings-subsection" id="phone-privacy">
-                <h3>Phone number</h3>
-                <div class="c-field settings-field">
-                    <label asp-for="PrivacyForm.Phone" class="c-label">Phone number (optional)</label>
-                    <input asp-for="PrivacyForm.Phone" class="c-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="+14155552671" maxlength="16" aria-describedby="phone-privacy-help" />
-                    <span asp-validation-for="PrivacyForm.Phone" class="c-field__error"></span>
-                    <p class="settings-help" id="phone-privacy-help">Use international format with a country code, for example +14155552671. No OTP required. Your number is hidden by default and never shown in studio discovery.</p>
+            <div class="settings-application-grid">
+                <div class="settings-subsection" id="phone-privacy">
+                    <h3>Phone number</h3>
+                    <div class="c-field settings-field">
+                        <label asp-for="PrivacyForm.Phone" class="c-label">Phone number (optional)</label>
+                        <input asp-for="PrivacyForm.Phone" class="c-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="+14155552671" maxlength="16" aria-describedby="phone-privacy-help" />
+                        <span asp-validation-for="PrivacyForm.Phone" class="c-field__error"></span>
+                        <p class="settings-help" id="phone-privacy-help">Use international format with a country code, for example +14155552671. No OTP required. Your number is hidden by default and never shown in studio discovery.</p>
+                    </div>
+                    <label class="settings-check">
+                        <input asp-for="PrivacyForm.ShowPhoneToStudios" type="checkbox" />
+                        <span><strong>Share after shortlist or hire</strong><span>Allow the receiving studio to see the number submitted with an application only after it shortlists or hires you. Turning this off hides it in existing applications too. Changing or removing your number also hides older submitted numbers; applications keep their original snapshot.</span></span>
+                    </label>
                 </div>
-                <label class="settings-check">
-                    <input asp-for="PrivacyForm.ShowPhoneToStudios" type="checkbox" />
-                    <span><strong>Share after shortlist or hire</strong><span>Allow the receiving studio to see the number submitted with an application only after it shortlists or hires you. Turning this off hides it in existing applications too. Changing or removing your number also hides older submitted numbers; applications keep their original snapshot.</span></span>
-                </label>
-            </div>
-            <div class="settings-subsection" data-current-ctc-group>
-                <div class="settings-subsection-title"><h3>Current compensation</h3><span class="c-badge @(f.CurrentCtcLpa.HasValue && f.ShowCurrentCtc ? "c-badge--info" : "c-badge--neutral")" data-current-ctc-status-badge>@(f.CurrentCtcLpa.HasValue && f.ShowCurrentCtc ? "Included in future application snapshots" : "Not included in future snapshots")</span></div>
-                <div class="c-field settings-field">
-                    <label asp-for="PrivacyForm.CurrentCtcLpa" class="c-label">Current CTC (&#8377; LPA, optional)</label>
-                    <input asp-for="PrivacyForm.CurrentCtcLpa" type="number" step="0.01" min="0" max="500" placeholder="e.g. 16.5" class="c-input" data-current-ctc-input />
-                    <span asp-validation-for="PrivacyForm.CurrentCtcLpa" class="c-field__error"></span>
+                <div class="settings-subsection" data-current-ctc-group>
+                    <div class="settings-subsection-title"><h3>Current compensation</h3><span class="c-badge @(f.CurrentCtcLpa.HasValue && f.ShowCurrentCtc ? "c-badge--info" : "c-badge--neutral")" data-current-ctc-status-badge>@(f.CurrentCtcLpa.HasValue && f.ShowCurrentCtc ? "Included in future application snapshots" : "Not included in future snapshots")</span></div>
+                    <div class="c-field settings-field">
+                        <label asp-for="PrivacyForm.CurrentCtcLpa" class="c-label">Current CTC (&#8377; LPA, optional)</label>
+                        <input asp-for="PrivacyForm.CurrentCtcLpa" type="number" step="0.01" min="0" max="500" placeholder="e.g. 16.5" class="c-input" data-current-ctc-input />
+                        <span asp-validation-for="PrivacyForm.CurrentCtcLpa" class="c-field__error"></span>
+                    </div>
+                    <label class="settings-check">
+                        <input asp-for="PrivacyForm.ShowCurrentCtc" type="checkbox" data-show-current-ctc-check />
+                        <span><strong>Include in future applications</strong><span>This does not change applications already submitted.</span></span>
+                    </label>
                 </div>
-                <label class="settings-check">
-                    <input asp-for="PrivacyForm.ShowCurrentCtc" type="checkbox" data-show-current-ctc-check />
-                    <span><strong>Include in future applications</strong><span>This does not change applications already submitted.</span></span>
-                </label>
             </div>
         </section>
         <div class="settings-save"><span>Changes to these settings are saved together.</span><button type="submit" class="c-btn c-btn--primary">Save privacy settings</button></div>

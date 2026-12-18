@@ -1,34 +1,36 @@
 /* Candidate settings: preserve native controls and shared light/dark theme tokens. */
-.candidate-settings { max-width: 960px; margin-inline: auto; gap: 18px; padding-block: 16px 48px; }
+.ui-refresh.p-sg-stack.candidate-settings { max-width: 960px; margin-inline: auto; gap: 12px; padding-block: 8px 32px; }
 .candidate-settings > nav { display: flex; flex-wrap: wrap; gap: 6px; }
-.settings-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 12px 0 2px; }
+.settings-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 4px 0 0; }
 .settings-heading h1 { margin: 2px 0 6px; font-size: clamp(1.7rem, 3vw, 2.1rem); letter-spacing: -.03em; }
 .settings-heading p, .settings-section-heading p, .settings-status p, .settings-preferences p { margin: 0; color: var(--text-muted); line-height: 1.55; }
 .settings-heading .settings-eyebrow { color: var(--accent-ink); font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
-.settings-status { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); }
+.settings-status { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); }
 .settings-status__dot { flex: 0 0 9px; width: 9px; height: 9px; margin-top: .5em; border-radius: 50%; background: var(--text-muted); }
 .settings-status__dot.is-visible { background: var(--success); }
 .settings-status div { flex: 1; min-width: 0; }
 .settings-status strong { display: block; margin-bottom: 3px; font-size: .9rem; }
 .settings-status p, .settings-status a { font-size: .84rem; }
 .settings-status a { white-space: nowrap; }
-.settings-form { display: grid; gap: 16px; }
-.candidate-settings .settings-card { display: grid; gap: 20px; padding: clamp(18px, 3vw, 26px); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: none; }
+.settings-form { display: grid; gap: 12px; }
+.candidate-settings .settings-card { display: grid; gap: 12px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: none; }
 .settings-section-heading h2, .settings-blocks h2, .settings-preferences h2 { margin: 0 0 4px; font-size: 1.1rem; letter-spacing: -.015em; }
 .settings-section-heading p, .settings-preferences p { font-size: .86rem; }
 .settings-field { width: 100%; max-width: 460px; }
 .settings-help { margin: 2px 0 0; color: var(--text-muted); font-size: .82rem; line-height: 1.55; }
-.settings-check { display: flex; align-items: flex-start; gap: 11px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); cursor: pointer; }
+.settings-check { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); cursor: pointer; }
 .settings-check input { flex: 0 0 auto; margin-top: 4px; accent-color: var(--accent); }
 .settings-check > span { display: grid; gap: 4px; min-width: 0; }
 .settings-check strong { color: var(--text); font-size: .9rem; }
 .settings-check span span { color: var(--text-muted); font-size: .82rem; line-height: 1.55; }
-.settings-subsection { display: grid; gap: 14px; padding-top: 20px; border-top: 1px solid var(--border); }
+.settings-discovery-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr); gap: 16px; align-items: start; }
+.settings-application-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.settings-subsection { display: grid; align-content: start; gap: 10px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--border); }
 .settings-subsection h3, .settings-blocks h3 { margin: 0; font-size: .95rem; }
 .settings-subsection-title { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .settings-save { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .settings-save > span { color: var(--text-muted); font-size: .8rem; }
-.settings-preferences { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.settings-preferences { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 13px 18px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
 .settings-preferences p span { padding-inline: 3px; }
 .settings-blocks .c-card__header { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .settings-blocks .c-card__header > div { flex: 1 1 360px; }
@@ -37,7 +39,9 @@
 .settings-blocks hr { width: 100%; border: 0; border-top: 1px solid var(--border); margin: 0; }
 .candidate-settings :is(a, button, input, select):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 @media (max-width: 600px) {
-  .candidate-settings { padding-block: 8px 32px; }
+  .ui-refresh.p-sg-stack.candidate-settings { gap: 10px; padding-block: 6px 24px; }
+  .settings-discovery-grid, .settings-application-grid { grid-template-columns: 1fr; gap: 12px; }
+  .candidate-settings .settings-card { padding: 14px; }
   .settings-heading { align-items: stretch; flex-direction: column; }
   .settings-heading > a { align-self: flex-start; }
   .settings-status { flex-wrap: wrap; }
