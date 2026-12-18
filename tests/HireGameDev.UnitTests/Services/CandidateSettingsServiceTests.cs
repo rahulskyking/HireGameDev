@@ -71,6 +71,8 @@ public sealed class CandidateSettingsServiceTests
         Assert.Equal("+14155552671", saved.Value.Phone);
         Assert.False(saved.Value.ShowPhoneToStudios);
         Assert.Null(saved.Value.PhoneVerifiedAt);
+        Assert.Equal(90, saved.Value.Completeness);
+        Assert.Equal(90, (await harness.DbContext.CandidateProfiles.SingleAsync(x => x.Id == harness.CandidateId)).Completeness);
         var enabled = await harness.Service.UpdatePrivacySettingsAsync(command with { ShowPhoneToStudios = true });
         Assert.True(enabled.Value.ShowPhoneToStudios);
         var disabled = await harness.Service.UpdatePrivacySettingsAsync(command);
@@ -80,6 +82,8 @@ public sealed class CandidateSettingsServiceTests
         var cleared = await harness.Service.UpdatePrivacySettingsAsync(command with { Phone = null, ShowPhoneToStudios = true });
         Assert.Null(cleared.Value.Phone);
         Assert.False(cleared.Value.ShowPhoneToStudios);
+        Assert.Equal(80, cleared.Value.Completeness);
+        Assert.Equal(80, (await harness.DbContext.CandidateProfiles.SingleAsync(x => x.Id == harness.CandidateId)).Completeness);
         var auditRows = await harness.DbContext.AuditLogs.AsNoTracking().Where(a => a.Action == "candidate.settings.privacy_updated").ToListAsync();
         Assert.DoesNotContain(auditRows, a => (a.AfterData ?? string.Empty).Contains("+14155552671", StringComparison.Ordinal));
     }

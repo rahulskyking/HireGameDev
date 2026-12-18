@@ -13,7 +13,7 @@ public sealed record CandidateCompletenessInput(
     int ShippedTitleCount,
     int PortfolioLinkCount,
     bool HasExpectedCtcAndNoticePeriod,
-    bool IsPhoneVerified,
+    bool HasPhone,
     decimal YearsExperience,
     SeniorityLevel Seniority);
 
@@ -242,12 +242,11 @@ public static class CandidateProfileRules
                 IsComplete: input.HasExpectedCtcAndNoticePeriod,
                 OnboardingStep: 5),
             new(
-                Key: "phone_verified",
-                Label: "Phone verification (not available)",
+                Key: "phone",
+                Label: "Add a phone number",
                 Points: 10,
-                IsComplete: input.IsPhoneVerified,
-                OnboardingStep: 1,
-                IsDeferred: !input.IsPhoneVerified),
+                IsComplete: input.HasPhone,
+                OnboardingStep: 1),
             new(
                 Key: "photo",
                 Label: "Upload a profile photo",

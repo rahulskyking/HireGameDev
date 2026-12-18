@@ -12,7 +12,11 @@
     </div>
     <div class="candidate-completeness-track" role="progressbar" aria-label="Profile completeness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@c.TotalScore"><span style="width: @(c.TotalScore)%"></span></div>
     <p class="c-hint">Studio search requires at least 70% completeness and discoverability to be enabled.</p>
-    @if (c.NextBestStep is not null) { <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="@c.NextBestStep.OnboardingStep" class="c-btn c-btn--secondary c-btn--sm candidate-next-step">Update @c.NextBestStep.Label</a> }
+    @if (c.NextBestStep is not null)
+    {
+        if (c.NextBestStep.Key == "phone") { <a asp-controller="Candidate" asp-action="Settings" asp-fragment="phone-privacy" class="c-btn c-btn--secondary c-btn--sm candidate-next-step">Update @c.NextBestStep.Label</a> }
+        else { <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="@c.NextBestStep.OnboardingStep" class="c-btn c-btn--secondary c-btn--sm candidate-next-step">Update @c.NextBestStep.Label</a> }
+    }
     @if (!Model.IsCompact)
     {
         <details class="candidate-completeness-details"><summary>View completeness details</summary>
@@ -20,7 +24,8 @@
                 @foreach (var item in c.Items)
                 {
                     <li><div><strong>@item.Label</strong><span>@(item.IsComplete ? "Complete" : item.IsDeferred ? "Not available yet" : "Not complete") · @item.Points points</span></div>
-                        @if (!item.IsDeferred || item.IsComplete) { <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="@item.OnboardingStep">@(item.IsComplete ? "Review" : "Update")</a> }
+                        @if (item.Key == "phone") { <a asp-controller="Candidate" asp-action="Settings" asp-fragment="phone-privacy">@(item.IsComplete ? "Review" : "Update")</a> }
+                        else if (!item.IsDeferred || item.IsComplete) { <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="@item.OnboardingStep">@(item.IsComplete ? "Review" : "Update")</a> }
                     </li>
                 }
             </ul>

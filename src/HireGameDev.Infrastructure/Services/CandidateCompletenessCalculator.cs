@@ -63,7 +63,7 @@ internal sealed class CandidateCompletenessCalculator : ICandidateCompletenessCa
             ShippedTitleCount: shippedTitleCount,
             PortfolioLinkCount: portfolioLinkCount,
             HasExpectedCtcAndNoticePeriod: hasExpectedAndNotice,
-            IsPhoneVerified: profile.PhoneVerifiedAt is not null,
+            HasPhone: CandidateProfileRules.IsValidE164Phone(profile.Phone?.Trim()),
             YearsExperience: profile.YearsExperience,
             Seniority: profile.Seniority));
     }

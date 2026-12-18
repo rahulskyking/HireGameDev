@@ -71,7 +71,7 @@ internal sealed class CandidateProfileService : ICandidateProfileService
                 ShippedTitleCount: 0,
                 PortfolioLinkCount: 0,
                 HasExpectedCtcAndNoticePeriod: false,
-                IsPhoneVerified: false,
+                HasPhone: false,
                 YearsExperience: 0m,
                 Seniority: SeniorityLevel.Fresher));
 

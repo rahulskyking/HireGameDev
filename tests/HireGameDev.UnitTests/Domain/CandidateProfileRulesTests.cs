@@ -7,7 +7,7 @@ namespace HireGameDev.UnitTests.Domain;
 public sealed class CandidateProfileRulesTests
 {
     [Fact]
-    public void CalculateCompleteness_SkipsDeferredPhoneVerificationForNextBestStep_AndReaches90WithoutOtp()
+    public void CalculateCompleteness_OffersPhoneAsNextStep_AndReaches90WithoutIt()
     {
         var breakdown = CandidateProfileRules.CalculateCompleteness(new CandidateCompletenessInput(
             HasPhoto: true,
@@ -20,23 +20,23 @@ public sealed class CandidateProfileRulesTests
             ShippedTitleCount: 1,
             PortfolioLinkCount: 0,
             HasExpectedCtcAndNoticePeriod: true,
-            IsPhoneVerified: false,
+            HasPhone: false,
             YearsExperience: 3.5m,
             Seniority: SeniorityLevel.Mid));
 
         Assert.Equal(90, breakdown.TotalScore);
         Assert.True(breakdown.MeetsApplyThreshold);
         Assert.True(breakdown.MeetsDiscoverabilityThreshold);
-        Assert.Null(breakdown.NextBestStep);
+        Assert.Equal("phone", breakdown.NextBestStep!.Key);
 
-        var phoneItem = Assert.Single(breakdown.Items, i => i.Key == "phone_verified");
+        var phoneItem = Assert.Single(breakdown.Items, i => i.Key == "phone");
         Assert.False(phoneItem.IsComplete);
-        Assert.True(phoneItem.IsDeferred);
+        Assert.False(phoneItem.IsDeferred);
         Assert.Equal(10, phoneItem.Points);
     }
 
     [Fact]
-    public void CalculateCompleteness_PicksPhotoAfter70Points_SkippingDeferredPhoneOtp()
+    public void CalculateCompleteness_OffersPhoneBeforePhoto()
     {
         var breakdown = CandidateProfileRules.CalculateCompleteness(new CandidateCompletenessInput(
             HasPhoto: false,
@@ -49,18 +49,18 @@ public sealed class CandidateProfileRulesTests
             ShippedTitleCount: 0,
             PortfolioLinkCount: 1,
             HasExpectedCtcAndNoticePeriod: true,
-            IsPhoneVerified: false,
+            HasPhone: false,
             YearsExperience: 2.0m,
             Seniority: SeniorityLevel.Junior));
 
         // Proof (20) + Skills (15) + Experience (15) + Bio (10) + Preferences (10) + Headline (5) + City (5) = 80.
         Assert.Equal(80, breakdown.TotalScore);
         Assert.NotNull(breakdown.NextBestStep);
-        Assert.Equal("photo", breakdown.NextBestStep!.Key);
+        Assert.Equal("phone", breakdown.NextBestStep!.Key);
     }
 
     [Fact]
-    public void CalculateCompleteness_FresherGetsExperienceCreditFromEducation_AndReaches100WhenPhoneVerified()
+    public void CalculateCompleteness_FresherGetsExperienceCreditFromEducation_AndReaches100WithPhone()
     {
         var breakdown = CandidateProfileRules.CalculateCompleteness(new CandidateCompletenessInput(
             HasPhoto: true,
@@ -73,7 +73,7 @@ public sealed class CandidateProfileRulesTests
             ShippedTitleCount: 1,
             PortfolioLinkCount: 1,
             HasExpectedCtcAndNoticePeriod: true,
-            IsPhoneVerified: true,
+            HasPhone: true,
             YearsExperience: 0.0m,
             Seniority: SeniorityLevel.Fresher));
 
@@ -82,7 +82,7 @@ public sealed class CandidateProfileRulesTests
         Assert.True(breakdown.MeetsDiscoverabilityThreshold);
         Assert.Null(breakdown.NextBestStep);
 
-        var phoneItem = Assert.Single(breakdown.Items, i => i.Key == "phone_verified");
+        var phoneItem = Assert.Single(breakdown.Items, i => i.Key == "phone");
         Assert.True(phoneItem.IsComplete);
         Assert.False(phoneItem.IsDeferred);
     }
