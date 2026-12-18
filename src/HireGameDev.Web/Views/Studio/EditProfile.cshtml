@@ -100,20 +100,18 @@
                 </div>
             </div>
 
-            <div class="c-btn-group">
-                <a asp-controller="Studio"
-                   asp-action="Team"
-                   asp-route-studioId="@s.Id"
-                   class="c-btn c-btn--secondary c-btn--sm">
-                    Team (@s.MemberCount)
-                </a>
+            <div class="c-btn-group studio-profile-actions">
+                @if (s.CanEditProfile)
+                {
+                    <a href="#studio-profile-edit" data-studio-edit-target="studio-identity-heading" class="c-btn c-btn--primary c-btn--sm">Edit profile</a>
+                }
                 <a asp-controller="Studio"
                    asp-action="Preview"
                    asp-route-studioId="@s.Id"
                    target="_blank"
                    rel="noopener"
-                   class="c-btn c-btn--primary c-btn--sm">
-                    @(s.VerificationStatus == StudioVerificationStatus.Verified ? "View Public Page" : "Preview Studio Page") &#8599;
+                   class="c-btn c-btn--secondary c-btn--sm">
+                    @(s.VerificationStatus == StudioVerificationStatus.Verified ? "Preview public page" : "Preview studio page") &#8599;
                 </a>
             </div>
         </div>
@@ -203,6 +201,35 @@
         }
     </section>
 
+    <section class="studio-profile-overview" aria-labelledby="studio-overview-heading">
+        <div class="studio-profile-overview-heading"><div><p class="studio-profile-kicker">YOUR STUDIO</p><h2 id="studio-overview-heading">Profile overview</h2><p>Your studio details at a glance.</p></div></div>
+        <div class="studio-profile-overview-section"><div class="studio-profile-section-heading"><h3>About</h3>@if (s.CanEditProfile) { <a class="c-btn c-btn--secondary c-btn--sm" href="#studio-profile-edit" data-studio-edit-target="studio-about-heading">Edit</a> }</div>
+            @if (!string.IsNullOrWhiteSpace(s.Description)) { <p class="studio-profile-description">@s.Description</p> }
+            else { <p class="studio-profile-empty">No studio description added yet.</p> }
+        </div>
+        <div class="studio-profile-overview-section"><div class="studio-profile-section-heading"><h3>Studio details</h3>@if (s.CanEditProfile) { <a class="c-btn c-btn--secondary c-btn--sm" href="#studio-profile-edit" data-studio-edit-target="studio-identity-heading">Edit</a> }</div><dl class="studio-profile-facts">
+            <div><dt>Studio type</dt><dd>@s.StudioType.ToDisplayLabel()</dd></div>
+            <div><dt>Team size</dt><dd>@s.SizeBand.ToDisplayLabel()</dd></div>
+            <div><dt>Location</dt><dd>@(string.IsNullOrWhiteSpace(s.CityName) ? "Not added" : s.CityName + (string.IsNullOrWhiteSpace(s.CityState) ? "" : ", " + s.CityState))</dd></div>
+            <div><dt>Founded</dt><dd>@(s.FoundedYear?.ToString() ?? "Not added")</dd></div>
+            <div><dt>Website</dt><dd>@(string.IsNullOrWhiteSpace(s.Website) ? "Not added" : s.Website)</dd></div>
+            <div><dt>Team members</dt><dd>@s.MemberCount</dd></div>
+        </dl></div>
+        <div class="studio-profile-overview-section"><div class="studio-profile-section-heading"><h3>Games and tools</h3>@if (s.CanEditProfile) { <a class="c-btn c-btn--secondary c-btn--sm" href="#studio-profile-edit" data-studio-edit-target="studio-stack-heading">Edit</a> }</div>
+            @if (s.Skills.Count > 0) { <div class="studio-profile-tags">@foreach (var skill in s.Skills) { <span>@skill.Name</span> }</div> }
+            else { <p class="studio-profile-empty">No engines, genres or platforms added yet.</p> }
+        </div>
+        <div class="studio-profile-overview-section"><div class="studio-profile-section-heading"><h3>Culture and perks</h3>@if (s.CanEditProfile) { <a class="c-btn c-btn--secondary c-btn--sm" href="#studio-profile-edit" data-studio-edit-target="studio-about-heading">Edit</a> }</div>
+            @if (s.CultureTags.Count > 0) { <div class="studio-profile-tags">@foreach (var tag in s.CultureTags) { <span>@StudioProfileRules.GetCultureTagLabel(tag)</span> }</div> }
+            else { <p class="studio-profile-empty">No culture tags added yet.</p> }
+        </div>
+        <div class="studio-profile-overview-section"><div class="studio-profile-section-heading"><h3>Games</h3>@if (s.CanEditProfile) { <a class="c-btn c-btn--secondary c-btn--sm" href="#studio-profile-edit" data-studio-edit-target="studio-titles-heading">Edit</a> }</div>
+            @if (s.Titles.Count > 0) { <ul class="studio-profile-games">@foreach (var game in s.Titles) { <li><strong>@game.GameName</strong><span>@(game.ReleaseYear?.ToString() ?? "Year not specified")
+                @if (game.Platforms.Count > 0) { <text> · @string.Join(", ", game.Platforms)</text> }</span></li> }</ul> }
+            else { <p class="studio-profile-empty">No games added yet.</p> }
+        </div>
+    </section>
+
     <details id="studio-profile-edit" class="studio-profile-edit" open="@(!ViewData.ModelState.IsValid ? "open" : null)">
         <summary class="studio-profile-edit-trigger"><span><strong>@(s.CanEditProfile ? "Edit profile" : "View full profile details")</strong><small>@(s.CanEditProfile ? "Update your studio details, games and tools." : "Review your studio details in read-only mode.")</small></span><span class="studio-profile-edit-indicator" aria-hidden="true">⌄</span></summary>
     <form asp-controller="Studio" asp-action="EditProfile" method="post" class="p-sg-stack studio-profile-form" novalidate>
@@ -225,34 +252,6 @@
     </form>
     </details>
 
-    <section class="studio-profile-overview" aria-labelledby="studio-overview-heading">
-        <div class="studio-profile-overview-heading"><div><p class="studio-profile-kicker">YOUR STUDIO</p><h2 id="studio-overview-heading">Profile overview</h2><p>Your studio details at a glance.</p></div></div>
-        <div class="studio-profile-overview-section"><h3>About</h3>
-            @if (!string.IsNullOrWhiteSpace(s.Description)) { <p class="studio-profile-description">@s.Description</p> }
-            else { <p class="studio-profile-empty">No studio description added yet.</p> }
-        </div>
-        <div class="studio-profile-overview-section"><h3>Studio details</h3><dl class="studio-profile-facts">
-            <div><dt>Studio type</dt><dd>@s.StudioType.ToDisplayLabel()</dd></div>
-            <div><dt>Team size</dt><dd>@s.SizeBand.ToDisplayLabel()</dd></div>
-            <div><dt>Location</dt><dd>@(string.IsNullOrWhiteSpace(s.CityName) ? "Not added" : s.CityName + (string.IsNullOrWhiteSpace(s.CityState) ? "" : ", " + s.CityState))</dd></div>
-            <div><dt>Founded</dt><dd>@(s.FoundedYear?.ToString() ?? "Not added")</dd></div>
-            <div><dt>Website</dt><dd>@(string.IsNullOrWhiteSpace(s.Website) ? "Not added" : s.Website)</dd></div>
-            <div><dt>Team members</dt><dd>@s.MemberCount</dd></div>
-        </dl></div>
-        <div class="studio-profile-overview-section"><h3>Games and tools</h3>
-            @if (s.Skills.Count > 0) { <div class="studio-profile-tags">@foreach (var skill in s.Skills) { <span>@skill.Name</span> }</div> }
-            else { <p class="studio-profile-empty">No engines, genres or platforms added yet.</p> }
-        </div>
-        <div class="studio-profile-overview-section"><h3>Culture and perks</h3>
-            @if (s.CultureTags.Count > 0) { <div class="studio-profile-tags">@foreach (var tag in s.CultureTags) { <span>@StudioProfileRules.GetCultureTagLabel(tag)</span> }</div> }
-            else { <p class="studio-profile-empty">No culture tags added yet.</p> }
-        </div>
-        <div class="studio-profile-overview-section"><h3>Games</h3>
-            @if (s.Titles.Count > 0) { <ul class="studio-profile-games">@foreach (var game in s.Titles) { <li><strong>@game.GameName</strong><span>@(game.ReleaseYear?.ToString() ?? "Year not specified")
-                @if (game.Platforms.Count > 0) { <text> · @string.Join(", ", game.Platforms)</text> }</span></li> }</ul> }
-            else { <p class="studio-profile-empty">No games added yet.</p> }
-        </div>
-    </section>
 
     @if (s.CanEditProfile)
     {
@@ -347,4 +346,4 @@
         </dialog>
     }
 </div>
-@section Scripts { <script src="~/js/studio-location.js" asp-append-version="true" defer></script> }
+@section Scripts { <script src="~/js/studio-location.js" asp-append-version="true" defer></script><script src="~/js/studio-profile-navigation.js" asp-append-version="true" defer></script> }

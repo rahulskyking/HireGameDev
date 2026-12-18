@@ -43,3 +43,17 @@
         </div>
     </div>
 }
+
+@if (activeStudioId.HasValue)
+{
+    <nav class="c-btn-group studio-local-nav" aria-label="Studio workspace sections">
+        <a asp-controller="Studio" asp-action="EditProfile" asp-route-studioId="@activeStudioId.Value" aria-current="@(activeTab == "profile" ? "page" : null)" class="c-btn c-btn--sm @(activeTab == "profile" ? "c-btn--primary" : "c-btn--secondary")">Studio profile</a>
+        <a asp-controller="StudioJobs" asp-action="Index" asp-route-studioId="@activeStudioId.Value" aria-current="@(activeTab == "jobs" ? "page" : null)" class="c-btn c-btn--sm @(activeTab == "jobs" ? "c-btn--primary" : "c-btn--secondary")">Jobs</a>
+        <a asp-controller="Studio" asp-action="Team" asp-route-studioId="@activeStudioId.Value" aria-current="@(activeTab == "team" ? "page" : null)" class="c-btn c-btn--sm @(activeTab == "team" ? "c-btn--primary" : "c-btn--secondary")">Team &amp; roles</a>
+        <a asp-controller="Studio" asp-action="Verification" asp-route-studioId="@activeStudioId.Value" aria-current="@(activeTab == "verification" ? "page" : null)" class="c-btn c-btn--sm @(activeTab == "verification" ? "c-btn--primary" : "c-btn--secondary")">Verification</a>
+        @if (HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(DiscoveryEnvironment) && Context.RequestServices.GetService(typeof(HireGameDev.Application.Abstractions.Discovery.IStudioCandidateDiscoveryService)) is not null && memberships.Any(m => m.StudioId == activeStudioId.Value && m.VerificationStatus == StudioVerificationStatus.Verified))
+        {
+            <a asp-controller="StudioCandidates" asp-action="Index" asp-route-studioId="@activeStudioId.Value" aria-current="@(activeTab == "candidates" ? "page" : null)" class="c-btn c-btn--sm @(activeTab == "candidates" ? "c-btn--primary" : "c-btn--secondary")">Find candidates</a>
+        }
+    </nav>
+}

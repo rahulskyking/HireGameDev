@@ -127,7 +127,7 @@
             else if (hasStudioRole)
             {
                 <nav class="c-navbar__links" aria-label="Studio quick links">
-                    <a class="c-nav-link" href="@StudioNavUrl("/Studio")">Workspace</a>
+                    <a class="c-nav-link" href="@StudioNavUrl("/Studio")" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Profile/Edit") ? "page" : null)">Studio profile</a>
                     @if (navStudio is not null)
                     {
                         <a class="c-nav-link" href="@StudioNavUrl("/Studio/Jobs")" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Jobs") ? "page" : null)">My jobs</a>
@@ -301,7 +301,7 @@
     else if (hasStudioRole)
     {
         <nav class="c-bottom-nav" aria-label="Studio quick navigation">
-            <a class="c-bottom-nav__item" href="@StudioNavUrl("/Studio")"><span aria-hidden="true">⌂</span>Overview</a>
+            <a class="c-bottom-nav__item" href="@StudioNavUrl("/Studio")"><span aria-hidden="true">⌂</span>Profile</a>
             @if (navStudio is not null)
             {
                 <a class="c-bottom-nav__item" href="@StudioNavUrl("/Studio/Jobs")" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Jobs") ? "page" : null)"><span aria-hidden="true">▤</span>Jobs</a>

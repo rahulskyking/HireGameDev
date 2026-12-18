@@ -18,3 +18,5 @@
   .studio-flow .studio-workspace-switch .p-sg-row { align-items:flex-start; }
   .studio-flow .swj-heading h1, .studio-flow .jw-heading h1, .studio-flow .jb-hero h1 { font-size:24px; }
 }
+/* Local sections mirror the candidate workspace; the hamburger remains the site-wide menu. */
+.studio-flow .studio-local-nav { display:flex; flex-wrap:wrap; gap:6px; }
