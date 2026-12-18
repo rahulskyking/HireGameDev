@@ -1,6 +1,5 @@
 /* Shared navigation shell. All colours come from the existing light/dark tokens. */
 .workspace-layout { flex:1 0 auto; min-width:0; }
-.workspace-sidebar { display:none; }
 .workspace-nav { display:grid; gap:15px; min-width:0; }
 .workspace-nav__group { display:grid; gap:2px; }
 .workspace-nav__group p { margin:0 0 4px; padding:0 10px; color:var(--text-muted); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
@@ -20,11 +19,8 @@
 .c-bottom-nav__item span[aria-hidden] { font-size:19px; line-height:1; }
 button.c-bottom-nav__item { width:100%; border:0; background:transparent; cursor:pointer; }
 @media (min-width: 900px) {
-  .has-workspace-nav .workspace-layout { display:grid; grid-template-columns:220px minmax(0,1fr); }
-  .workspace-sidebar { display:block; border-right:1px solid var(--border); background:var(--surface); }
-  .workspace-sidebar > nav { position:sticky; top:var(--navbar-height); max-height:calc(100vh - var(--navbar-height)); overflow:auto; padding:20px 12px; }
-  .workspace-layout .l-main { min-width:0; }
-  .has-workspace-nav .c-mobile-toggle { display:none; }
+  .has-workspace-nav .c-mobile-drawer.is-open { position:absolute; top:100%; right:0; width:min(320px, 100vw); max-height:calc(100dvh - var(--navbar-height)); border:1px solid var(--border); border-top:0; border-radius:0 0 0 var(--radius-sm); box-shadow:var(--shadow-md); }
+  .has-workspace-nav .c-mobile-drawer > .l-container { padding:8px 16px; }
 }
 @media (min-width:768px) and (max-width:899px) { .has-workspace-nav .c-bottom-nav { display:grid; } body.has-bottom-nav { padding-bottom:var(--bottom-nav-height); } }
 @media (max-width: 767px) {

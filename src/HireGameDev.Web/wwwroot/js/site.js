@@ -1203,3 +1203,11 @@ document.addEventListener('keydown', function (event) {
   if (event.key !== 'Escape') return;
   document.querySelectorAll('.account-menu[open]').forEach(function (menu) { menu.open = false; menu.querySelector('summary').focus(); });
 });
+
+// Dismiss the navigation drawer when the user clicks outside it.
+document.addEventListener('click', function (event) {
+  var drawer = document.getElementById('hgd-mobile-drawer');
+  if (!drawer || !drawer.classList.contains('is-open') || drawer.contains(event.target) || event.target.closest('[data-mobile-menu-toggle]')) return;
+  drawer.classList.remove('is-open');
+  document.querySelectorAll('[data-mobile-menu-toggle][aria-controls="hgd-mobile-drawer"]').forEach(function (toggle) { toggle.setAttribute('aria-expanded', 'false'); });
+});
