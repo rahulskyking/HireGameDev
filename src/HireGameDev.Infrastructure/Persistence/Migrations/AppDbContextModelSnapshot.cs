@@ -444,6 +444,12 @@ namespace HireGameDev.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("phone");
 
+                    b.Property<bool>("ShowPhoneToStudios")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasColumnName("show_phone_to_studios")
+                        .HasDefaultValueSql("false");
+
                     b.Property<DateTimeOffset?>("PhoneVerifiedAt")
                         .HasColumnType("timestamptz")
                         .HasColumnName("phone_verified_at");

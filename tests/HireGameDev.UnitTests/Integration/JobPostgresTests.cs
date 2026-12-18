@@ -2139,8 +2139,24 @@ public sealed class JobPostgresTests
             await setup.Db.SaveChangesAsync();
             setup.Db.StudioMembers.Add(new StudioMember { StudioId = h.Studio, UserId = viewer, MemberRole = StudioMemberRole.Viewer });
             var snapshot = await setup.Db.ApplicationSnapshots.SingleAsync(x => x.ApplicationId == fixture.Application);
+            snapshot.Phone = "+14155552671";
+            var phoneOwner = await setup.Db.CandidateProfiles.SingleAsync(x => x.UserId == fixture.CandidateUser);
+            phoneOwner.Phone = "+14155552671";
+            phoneOwner.ShowPhoneToStudios = false;
             snapshot.CandidateData = System.Text.Json.JsonSerializer.Serialize(candidateSnapshot);
             snapshot.JobData = System.Text.Json.JsonSerializer.Serialize(new JobApplicationSnapshot("Snapshot job", "Snapshot studio", null, null));
+            await setup.Db.SaveChangesAsync();
+        }
+        await using (var setup = h.Session())
+        {
+            (await setup.Db.Applications.SingleAsync(x => x.Id == fixture.Application)).Status = ApplicationStatus.Shortlisted;
+            await setup.Db.SaveChangesAsync();
+        }
+        await using (var session = h.Session())
+            Assert.Null((await new StudioApplicantDetailService(session.Db).GetAsync(h.Owner, fixture.Application)).Value.Phone);
+        await using (var setup = h.Session())
+        {
+            (await setup.Db.CandidateProfiles.SingleAsync(x => x.UserId == fixture.CandidateUser)).ShowPhoneToStudios = true;
             await setup.Db.SaveChangesAsync();
         }
         foreach (var status in new[] { ApplicationStatus.Submitted, ApplicationStatus.Reviewing, ApplicationStatus.Rejected, ApplicationStatus.Shortlisted, ApplicationStatus.Hired })
@@ -2158,9 +2174,26 @@ public sealed class JobPostgresTests
                 Assert.Equal("Snapshot name", result.Value.Candidate.FullName);
                 Assert.Equal(actor == h.Owner, result.Value.CanChangeStatus);
                 Assert.Equal("Snapshot job", result.Value.Job.JobTitle);
-                Assert.Equal(status is ApplicationStatus.Shortlisted or ApplicationStatus.Hired ? "1234567890" : null, result.Value.Phone);
+                Assert.Equal(status is ApplicationStatus.Shortlisted or ApplicationStatus.Hired ? "+14155552671" : null, result.Value.Phone);
             }
         }
+        // Revocation affects the existing shortlisted/hired snapshot on the next read.
+        await using (var setup = h.Session())
+        {
+            (await setup.Db.CandidateProfiles.SingleAsync(x => x.UserId == fixture.CandidateUser)).ShowPhoneToStudios = false;
+            await setup.Db.SaveChangesAsync();
+        }
+        await using (var session = h.Session())
+            Assert.Null((await new StudioApplicantDetailService(session.Db).GetAsync(h.Owner, fixture.Application)).Value.Phone);
+        // Changing a number prevents a previously submitted number from being exposed.
+        await using (var setup = h.Session())
+        {
+            var profile = await setup.Db.CandidateProfiles.SingleAsync(x => x.UserId == fixture.CandidateUser);
+            profile.Phone = "+442079460123"; profile.ShowPhoneToStudios = true;
+            await setup.Db.SaveChangesAsync();
+        }
+        await using (var session = h.Session())
+            Assert.Null((await new StudioApplicantDetailService(session.Db).GetAsync(h.Owner, fixture.Application)).Value.Phone);
         foreach (var actor in new[] { outsider, fixture.CandidateUser })
         {
             await using var session = h.Session();

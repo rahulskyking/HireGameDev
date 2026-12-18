@@ -93,6 +93,10 @@ internal sealed class CandidateProfileConfiguration : IEntityTypeConfiguration<C
         builder.Property(c => c.Phone)
             .HasColumnType("text");
 
+        builder.Property(c => c.ShowPhoneToStudios)
+            .HasDefaultValueSql("false")
+            .IsRequired();
+
         builder.Property(c => c.PhoneVerifiedAt)
             .HasColumnType("timestamptz");
 

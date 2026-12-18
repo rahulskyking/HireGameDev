@@ -61,6 +61,30 @@ public sealed class CandidateSettingsServiceTests
     }
 
     [Fact]
+    public async Task Phone_IsOptionalUnverifiedAndHiddenUntilExplicitlyEnabled()
+    {
+        await using var harness = await SettingsTestHarness.CreateAsync();
+        var command = new UpdateCandidatePrivacySettingsCommand(harness.CandidateUserId, true, CandidateAvailability.OpenToOffers, null, false,
+            Phone: "+14155552671", ShowPhoneToStudios: false);
+        var saved = await harness.Service.UpdatePrivacySettingsAsync(command);
+        Assert.True(saved.IsSuccess);
+        Assert.Equal("+14155552671", saved.Value.Phone);
+        Assert.False(saved.Value.ShowPhoneToStudios);
+        Assert.Null(saved.Value.PhoneVerifiedAt);
+        var enabled = await harness.Service.UpdatePrivacySettingsAsync(command with { ShowPhoneToStudios = true });
+        Assert.True(enabled.Value.ShowPhoneToStudios);
+        var disabled = await harness.Service.UpdatePrivacySettingsAsync(command);
+        Assert.False(disabled.Value.ShowPhoneToStudios);
+        var invalid = await harness.Service.UpdatePrivacySettingsAsync(command with { Phone = "12345" });
+        Assert.True(invalid.IsFailure);
+        var cleared = await harness.Service.UpdatePrivacySettingsAsync(command with { Phone = null, ShowPhoneToStudios = true });
+        Assert.Null(cleared.Value.Phone);
+        Assert.False(cleared.Value.ShowPhoneToStudios);
+        var auditRows = await harness.DbContext.AuditLogs.AsNoTracking().Where(a => a.Action == "candidate.settings.privacy_updated").ToListAsync();
+        Assert.DoesNotContain(auditRows, a => (a.AfterData ?? string.Empty).Contains("+14155552671", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task SearchBlockAndUnblock_OnlyExposesVerifiedStudios_AndEnforcesDiscoveryBlocks()
     {
         await using var harness = await SettingsTestHarness.CreateAsync();

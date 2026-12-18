@@ -38,7 +38,8 @@ public sealed record CandidateSettingsSnapshot(
     short Completeness,
     bool MeetsApplyThreshold,
     bool MeetsDiscoverabilityThreshold,
-    IReadOnlyList<BlockedStudioItem> BlockedStudios)
+    IReadOnlyList<BlockedStudioItem> BlockedStudios,
+    bool ShowPhoneToStudios = false)
 {
     public bool IsActivelyVisibleInStudioSearch =>
         IsDiscoverable && MeetsDiscoverabilityThreshold;
@@ -49,7 +50,9 @@ public sealed record UpdateCandidatePrivacySettingsCommand(
     bool IsDiscoverable,
     CandidateAvailability Availability,
     decimal? CurrentCtcLpa,
-    bool ShowCurrentCtc);
+    bool ShowCurrentCtc,
+    string? Phone = null,
+    bool ShowPhoneToStudios = false);
 
 public sealed record BlockStudioCommand(
     Guid UserId,

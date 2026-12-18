@@ -28,7 +28,7 @@ public sealed class ApplicationSubmissionTokenTests
         var service = new ApplicationSubmissionService(db, new StubReview(draft), clock, protection);
         var prepared = await service.PrepareAsync(actor, job.Id, null);
         Assert.True(prepared.IsSuccess);
-        Assert.Equal("application-share-v2", prepared.Value.ConsentVersion);
+        Assert.Equal("application-share-v3", prepared.Value.ConsentVersion);
         Assert.Contains("does not automatically delete", prepared.Value.ConsentText);
         var token = prepared.Value.ReviewToken;
         var oldPayload = System.Text.Json.JsonSerializer.Serialize(new {

@@ -138,7 +138,7 @@
                 else { <span>Not set · @(p.ShowCurrentCtc ? "visibility enabled for verified studios" : "hidden from studios")</span> }
             </p></div>
             <div><span class="c-label">Notice period</span><p>@(p.NoticePeriodDays.HasValue ? (p.NoticePeriodDays.Value == 0 ? "Available immediately" : $"{p.NoticePeriodDays.Value} days") : "Not set")</p></div>
-            <div><span class="c-label">Contact</span><p>Phone visible after shortlist or hire</p></div>
+            <div><span class="c-label">Contact</span><p>Phone hidden unless you enable sharing in settings; only visible after shortlist or hire. <a asp-controller="Candidate" asp-action="Settings" asp-fragment="phone-privacy">Manage phone</a></p></div>
         </div>
     </section>
 

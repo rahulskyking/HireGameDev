@@ -18,11 +18,14 @@ public sealed class CandidateProfile : IAuditableEntity, ISoftDeletable
     public string? PhotoPath { get; set; }
 
     /// <summary>
-    /// E.164 formatted phone number (e.g. +919876543210). Application snapshots may reveal it after shortlist or hire; discovery does not reveal it.
+    /// E.164 formatted optional phone number. It is hidden by default and never disclosed in discovery.
     /// </summary>
     public string? Phone { get; set; }
 
     public DateTimeOffset? PhoneVerifiedAt { get; set; }
+
+    /// <summary>Opt-in for sharing the submitted phone with an authorized studio after shortlist or hire.</summary>
+    public bool ShowPhoneToStudios { get; set; }
 
     public int CityId { get; set; }
 

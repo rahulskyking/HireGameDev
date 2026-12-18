@@ -21,12 +21,12 @@
     <div class="c-card">
         <h3>1. Personal Data We Process &amp; Purpose</h3>
         <p class="u-muted">
-            We collect only data necessary to match game developers and verified studios: account identity (name, verified email, OAuth provider identifiers), Candidate profile data (skills, shipped credits, portfolio links, work/education history, expected &#8377;&nbsp;LPA, optional phone for OTP verification), Studio profile/verification records, application status history, security audit logs, and versioned consent records.
+            We collect only data necessary to match game developers and verified studios: account identity (name, verified email, OAuth provider identifiers), Candidate profile data (skills, shipped credits, portfolio links, work/education history, expected &#8377;&nbsp;LPA, optional, unverified phone number), Studio profile/verification records, application status history, security audit logs, and versioned consent records.
         </p>
 
         <h3>2. Privacy-by-Default Protections</h3>
         <ul class="u-muted">
-            <li><strong>Application contact details:</strong> Your account email is not included as a separate application field; you may still include contact details in your text or links. Your phone number, if provided, is available to an authorized Studio member only when the application is shortlisted or hired. Withdrawing an application revokes the Studio&rsquo;s access to its snapshot.</li>
+            <li><strong>Application contact details:</strong> Your account email is not included as a separate application field; you may still include contact details in your text or links. Your submitted phone number is hidden by default. If you enable phone sharing in settings, an authorized Studio member may see it only when the application is shortlisted or hired and the submitted number matches your current number. Turning sharing off hides it in existing applications too. Withdrawing an application revokes the Studio&rsquo;s access to its snapshot.</li>
             <li><strong>Current CTC hidden by default:</strong> Studios see your expected compensation band (<code>expected_ctc_lpa</code>); current compensation is never exposed unless you explicitly opt in.</li>
             <li><strong>No raw resume storage &amp; no-training AI:</strong> When optional AI resume import is used (Phase 1, subject to explicit <code>ai_processing</code> consent), direct PII is redacted prior to extraction, only paid zero-training API tiers are used, and raw resume text is discarded immediately after draft population.</li>
         </ul>
@@ -63,7 +63,7 @@
                     <tr>
                         <td>OTP &amp; Paid AI Extraction (Phase 1+)</td>
                         <td>Configured SMS &amp; No-Training LLM API</td>
-                        <td>Phone verification &amp; opt-in PII-redacted resume parsing</td>
+                        <td>Opt-in PII-redacted resume parsing</td>
                     </tr>
                 </tbody>
             </table>

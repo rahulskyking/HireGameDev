@@ -27,6 +27,7 @@ public static class ApplicationLifecycleRules
         _ => throw new ArgumentOutOfRangeException(nameof(status))
     };
 
+    // Status eligibility only; access additionally requires the candidate's current consent and matching number.
     public static bool MayRevealSnapshotPhone(ApplicationStatus status) => status is
         ApplicationStatus.Shortlisted or ApplicationStatus.Hired;
 }

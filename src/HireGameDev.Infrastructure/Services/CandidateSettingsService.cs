@@ -99,11 +99,17 @@ public sealed class CandidateSettingsService : ICandidateSettingsService
         var previousAvailability = profile.Availability;
         var previousShowCurrentCtc = profile.ShowCurrentCtc;
         var previousHadCurrentCtc = profile.CurrentCtcLpa.HasValue;
+        var previousShowPhone = profile.ShowPhoneToStudios;
+        var previousHadPhone = !string.IsNullOrWhiteSpace(profile.Phone);
 
         var normalizedCurrentCtc = command.CurrentCtcLpa.HasValue
             ? decimal.Round(command.CurrentCtcLpa.Value, 2, MidpointRounding.AwayFromZero)
             : (decimal?)null;
 
+        var normalizedPhone = string.IsNullOrWhiteSpace(command.Phone) ? null : command.Phone.Trim();
+        if (!string.Equals(profile.Phone, normalizedPhone, StringComparison.Ordinal)) profile.PhoneVerifiedAt = null;
+        profile.Phone = normalizedPhone;
+        profile.ShowPhoneToStudios = normalizedPhone is not null && command.ShowPhoneToStudios;
         profile.IsDiscoverable = command.IsDiscoverable;
         profile.Availability = command.Availability;
         profile.CurrentCtcLpa = normalizedCurrentCtc;
@@ -125,7 +131,9 @@ public sealed class CandidateSettingsService : ICandidateSettingsService
                 IsDiscoverable = previousDiscoverable,
                 Availability = previousAvailability,
                 HasCurrentCtc = previousHadCurrentCtc,
-                ShowCurrentCtc = previousShowCurrentCtc
+                ShowCurrentCtc = previousShowCurrentCtc,
+                HadPhone = previousHadPhone,
+                ShowPhoneToStudios = previousShowPhone
             },
             AfterData: new
             {
@@ -133,6 +141,8 @@ public sealed class CandidateSettingsService : ICandidateSettingsService
                 profile.Availability,
                 HasCurrentCtc = profile.CurrentCtcLpa.HasValue,
                 profile.ShowCurrentCtc,
+                HasPhone = profile.Phone != null,
+                profile.ShowPhoneToStudios,
                 Completeness = breakdown.TotalScore
             }));
 
@@ -534,7 +544,8 @@ public sealed class CandidateSettingsService : ICandidateSettingsService
             Completeness: breakdown.TotalScore,
             MeetsApplyThreshold: breakdown.MeetsApplyThreshold,
             MeetsDiscoverabilityThreshold: breakdown.MeetsDiscoverabilityThreshold,
-            BlockedStudios: blockedStudios);
+            BlockedStudios: blockedStudios,
+            ShowPhoneToStudios: profile.ShowPhoneToStudios);
     }
 
     private static int RankStudioSearchMatch(string name, string slug, string query)

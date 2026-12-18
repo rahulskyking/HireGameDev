@@ -196,9 +196,9 @@ public static class CandidateProfileRules
         return currentCtcLpa.HasValue && showCurrentCtc;
     }
 
-    public static bool IsPhoneVisibleToStudio(bool isShortlisted = false)
+    public static bool IsPhoneVisibleToStudio(bool isShortlisted = false, bool sharingEnabled = false, bool numberMatches = false)
     {
-        return isShortlisted;
+        return isShortlisted && sharingEnabled && numberMatches;
     }
 
     public static CandidateCompletenessBreakdown CalculateCompleteness(CandidateCompletenessInput input)
@@ -243,7 +243,7 @@ public static class CandidateProfileRules
                 OnboardingStep: 5),
             new(
                 Key: "phone_verified",
-                Label: "Verify your phone number via OTP",
+                Label: "Phone verification (not available)",
                 Points: 10,
                 IsComplete: input.IsPhoneVerified,
                 OnboardingStep: 1,

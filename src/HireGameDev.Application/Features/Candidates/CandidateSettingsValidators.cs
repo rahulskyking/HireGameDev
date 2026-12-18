@@ -14,6 +14,10 @@ internal sealed class UpdateCandidatePrivacySettingsCommandValidator
         RuleFor(x => x.Availability)
             .IsInEnum().WithMessage("Select a valid availability status.");
 
+        RuleFor(x => x.Phone)
+            .Must(phone => string.IsNullOrWhiteSpace(phone) || CandidateProfileRules.IsValidE164Phone(phone.Trim()))
+            .WithMessage("Enter a phone number in international format, for example +14155552671 (8–15 digits after +).");
+
         RuleFor(x => x.CurrentCtcLpa)
             .Must(v => v is null || (v.Value >= 0m && v.Value <= CandidateProfileRules.MaxCandidateCtcLpa))
             .WithMessage($"Current CTC (₹ LPA) must be between 0 and {CandidateProfileRules.MaxCandidateCtcLpa:0} LPA.");

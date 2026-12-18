@@ -151,6 +151,18 @@
                 </div>
             </div>
 
+            <div class="c-field" id="phone-privacy">
+                <label asp-for="PrivacyForm.Phone" class="c-label">Phone number (optional)</label>
+                <input asp-for="PrivacyForm.Phone" class="c-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="+14155552671" maxlength="16" aria-describedby="phone-privacy-help" />
+                <span asp-validation-for="PrivacyForm.Phone" class="c-field__error"></span>
+                <p class="c-hint" id="phone-privacy-help">Use international format with a country code, for example +14155552671. No OTP is required. Your number is hidden by default and never shown in studio discovery.</p>
+                <label class="c-check">
+                    <input asp-for="PrivacyForm.ShowPhoneToStudios" type="checkbox" />
+                    <span>Allow the studio to see the phone number submitted with an application, only after it shortlists or hires me.</span>
+                </label>
+                <p class="c-hint">Turning this off hides it in existing applications too. Changing or removing your number also hides older submitted numbers; applications keep their original snapshot.</p>
+            </div>
+
             <!-- Read-only Step 5 Summary + Quick Link -->
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg);">
                 <div class="c-badge-row" style="gap: 8px;">

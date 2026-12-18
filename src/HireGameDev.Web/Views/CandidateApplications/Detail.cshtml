@@ -24,7 +24,7 @@
     }
     <section class="ap-card"><h2>Your submitted information</h2>
         @if (Model.SubmittedSnapshot is not null) {
-            <p>This is the saved snapshot from when you applied, not your current profile. Your phone is shown here for you; the Studio can only see it when shortlisted or hired.</p>
+            <p>This is the saved snapshot from when you applied, not your current profile. Your submitted phone is shown here for you; the Studio can only see it if phone sharing is enabled, the number still matches your current number, and you are shortlisted or hired.</p>
             @if (Model.Status == ApplicationStatus.Withdrawn) { <p>The Studio cannot access this snapshot because you withdrew. It is still stored until it is deleted.</p> }
             <details class="ap-submitted"><summary>View your submitted snapshot</summary><partial name="_ApplicationSnapshot" model="Model.SubmittedSnapshot" /></details>
         } else if (Model.SnapshotPurged) { <p>Your submitted snapshot has been removed. Your application status history remains.</p> }

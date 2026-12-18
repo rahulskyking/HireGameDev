@@ -36,7 +36,7 @@ internal sealed class StudioApplicantDetailService(AppDbContext db) : IStudioApp
                 && !db.CandidateStudioBlocks.Any(b => b.CandidateId == candidate.Id && b.StudioId == studio.Id)
             select new { app.Id, app.JobId, app.Status, app.SubmittedAt, snapshot.SnapshotVersion, snapshot.CandidateData, snapshot.JobData,
                 CanChangeStatus = member.MemberRole == StudioMemberRole.Owner || member.MemberRole == StudioMemberRole.Recruiter,
-                Phone = app.Status == ApplicationStatus.Shortlisted || app.Status == ApplicationStatus.Hired ? snapshot.Phone : null })
+                Phone = candidate.ShowPhoneToStudios && candidate.Phone != null && candidate.Phone == snapshot.Phone && (app.Status == ApplicationStatus.Shortlisted || app.Status == ApplicationStatus.Hired) ? snapshot.Phone : null })
             .SingleOrDefaultAsync(cancellationToken);
         if (row is null || row.SnapshotVersion != 1) return Unavailable();
         try

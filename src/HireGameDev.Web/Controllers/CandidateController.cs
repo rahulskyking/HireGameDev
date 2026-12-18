@@ -213,7 +213,9 @@ public sealed class CandidateController : Controller
                 IsDiscoverable: input.IsDiscoverable,
                 Availability: input.Availability,
                 CurrentCtcLpa: input.CurrentCtcLpa,
-                ShowCurrentCtc: input.ShowCurrentCtc),
+                ShowCurrentCtc: input.ShowCurrentCtc,
+                Phone: input.Phone,
+                ShowPhoneToStudios: input.ShowPhoneToStudios),
             cancellationToken);
 
         if (updateResult.IsFailure)
@@ -235,7 +237,7 @@ public sealed class CandidateController : Controller
             return View("Settings", failedVm);
         }
 
-        TempData["StatusMessage"] = "Discoverability and compensation privacy settings updated.";
+        TempData["StatusMessage"] = "Privacy settings updated.";
         return RedirectToAction(nameof(Settings));
     }
 
@@ -1297,7 +1299,9 @@ public sealed class CandidateController : Controller
             IsDiscoverable = settings.IsDiscoverable,
             Availability = settings.Availability,
             CurrentCtcLpa = settings.CurrentCtcLpa,
-            ShowCurrentCtc = settings.ShowCurrentCtc
+            ShowCurrentCtc = settings.ShowCurrentCtc,
+            Phone = settings.Phone,
+            ShowPhoneToStudios = settings.ShowPhoneToStudios
         };
 
         return new CandidateSettingsPageViewModel

@@ -99,6 +99,9 @@ public sealed class CandidateProfileRulesTests
         Assert.True(CandidateProfileRules.ShouldDisplayCurrentCtcToStudio(currentCtcLpa: 18.5m, showCurrentCtc: true));
 
         Assert.False(CandidateProfileRules.IsPhoneVisibleToStudio());
-        Assert.True(CandidateProfileRules.IsPhoneVisibleToStudio(isShortlisted: true));
+        Assert.False(CandidateProfileRules.IsPhoneVisibleToStudio(isShortlisted: true));
+        Assert.False(CandidateProfileRules.IsPhoneVisibleToStudio(isShortlisted: true, sharingEnabled: true));
+        Assert.False(CandidateProfileRules.IsPhoneVisibleToStudio(sharingEnabled: true, numberMatches: true));
+        Assert.True(CandidateProfileRules.IsPhoneVisibleToStudio(isShortlisted: true, sharingEnabled: true, numberMatches: true));
     }
 }

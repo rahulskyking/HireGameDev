@@ -24,8 +24,8 @@ namespace HireGameDev.Infrastructure.Services;
 /// </summary>
 internal sealed class ApplicationSubmissionService : IApplicationSubmissionService
 {
-    public const string ConsentVersion = "application-share-v2";
-    public const string ConsentText = "I agree to share the reviewed application snapshot with this Studio. It may include personal information and anything I put in my answers and links. My phone, if provided, is visible to the Studio only when shortlisted or hired. A profile match compares the submitted information with job requirements; it is not a hiring decision. Withdrawing stops Studio access but does not automatically delete the stored snapshot or application record.";
+    public const string ConsentVersion = "application-share-v3";
+    public const string ConsentText = "I agree to share the reviewed application snapshot with this Studio. It may include personal information and anything I put in my answers and links. My phone, if provided, is saved in the snapshot but is visible only if I enable sharing in settings, the submitted number still matches my current number, and the Studio shortlists or hires me. Turning sharing off hides it from existing applications too. A profile match compares the submitted information with job requirements; it is not a hiring decision. Withdrawing stops Studio access but does not automatically delete the stored snapshot or application record.";
     private const int TokenMinutes = 15;
     private readonly AppDbContext _db;
     private readonly IApplicationReviewService _review;

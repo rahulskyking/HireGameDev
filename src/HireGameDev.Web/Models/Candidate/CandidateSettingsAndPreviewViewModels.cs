@@ -51,6 +51,14 @@ public sealed class UpdateCandidatePrivacyInputModel
     [Display(Name = "Current CTC (₹ LPA, optional)")]
     public decimal? CurrentCtcLpa { get; set; }
 
+    [StringLength(16, ErrorMessage = "Enter a phone number with no more than 15 digits after +.")]
+    [RegularExpression(@"^\+[1-9][0-9]{7,14}$", ErrorMessage = "Enter an international phone number, for example +14155552671.")]
+    [Display(Name = "Phone number (optional)")]
+    public string? Phone { get; set; }
+
+    [Display(Name = "Share phone after shortlist or hire")]
+    public bool ShowPhoneToStudios { get; set; }
+
     [Display(Name = "Show my Current CTC to verified studios")]
     public bool ShowCurrentCtc { get; set; }
 }
