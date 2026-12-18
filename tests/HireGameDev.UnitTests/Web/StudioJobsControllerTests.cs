@@ -230,6 +230,50 @@ public sealed class StudioJobsControllerTests
         Assert.Equal(h.Actor, h.Jobs.LastSave.ActorUserId);
     }
 
+    [Fact]
+    public async Task RangeError_ShowsSpecificFieldMessagesAndPreservesInput()
+    {
+        var h = new Harness();
+        h.Jobs.SaveError = Error.Validation("Jobs.Ranges", "One or more numeric ranges are invalid.");
+        var content = new JobContent { MinYears = 8, MaxYears = 2, SalaryMin = 20, SalaryMax = 10,
+            SeniorityMin = SeniorityLevel.Senior, SeniorityMax = SeniorityLevel.Junior, Openings = 0, MaxNoticeDays = 7 };
+        var model = new JobEditorModel { StudioId = h.Studio, Content = content };
+        var view = Assert.IsType<ViewResult>(await h.Controller.Save(model, null, default));
+        Assert.Same(model, view.Model);
+        Assert.True(model.HasUnsavedChanges);
+        Assert.True(model.AutosaveStopped);
+        foreach (var field in new[] { "Content.MaxYears", "Content.SalaryMax", "Content.SeniorityMax", "Content.Openings", "Content.MaxNoticeDays" })
+            Assert.NotEmpty(h.Controller.ModelState[field]!.Errors);
+        Assert.Contains("minimum experience", h.Controller.ModelState["Content.MaxYears"]!.Errors[0].ErrorMessage);
+        Assert.Contains("minimum salary", h.Controller.ModelState["Content.SalaryMax"]!.Errors[0].ErrorMessage);
+    }
+
+    [Fact]
+    public async Task RangeError_OutOfBoundsAndAutosave_ShowSpecificLimits()
+    {
+        var h = new Harness();
+        h.Jobs.SaveError = Error.Validation("Jobs.Ranges", "One or more numeric ranges are invalid.");
+        var model = new JobEditorModel { StudioId = h.Studio, JobId = h.Jobs.Snapshot.Id, Version = 7,
+            Content = new JobContent { MinYears = -1, MaxYears = 100, SalaryMin = 0, SalaryMax = 100000000m, Openings = 51 } };
+        var result = Assert.IsType<ObjectResult>(await h.Controller.Autosave(model, default));
+        Assert.Equal(422, result.StatusCode);
+        var message = result.Value!.GetType().GetProperty("message")!.GetValue(result.Value)!.ToString()!;
+        Assert.Contains("Minimum experience", message);
+        Assert.Contains("Maximum experience", message);
+        Assert.Contains("Minimum salary", message);
+        Assert.Contains("Maximum salary", message);
+        Assert.Contains("openings", message);
+    }
+
+    [Fact]
+    public async Task RangeError_UnknownReason_KeepsOriginalMessage()
+    {
+        var h = new Harness();
+        h.Jobs.SaveError = Error.Validation("Jobs.Ranges", "One or more numeric ranges are invalid.");
+        await h.Controller.Save(new JobEditorModel { StudioId = h.Studio }, null, default);
+        Assert.Equal("One or more numeric ranges are invalid.", h.Controller.ModelState[""]!.Errors[0].ErrorMessage);
+    }
+
     private sealed class Harness
     {
         public Guid Actor { get; } = Guid.NewGuid();

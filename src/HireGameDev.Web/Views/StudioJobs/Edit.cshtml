@@ -19,8 +19,8 @@
 <div class="jw-field jw-wide"><label asp-for="Content.Title">Job title</label><input class="c-input" asp-for="Content.Title" maxlength="100" placeholder="e.g. Unity Gameplay Developer" /><span asp-validation-for="Content.Title"></span><small>5–100 characters. No salary, contact details or ALL CAPS titles.</small></div>
 <div class="jw-field"><label asp-for="Content.Category">Discipline</label><select class="c-select" asp-for="Content.Category" asp-items="Html.GetEnumSelectList<DisciplineCategory>()"><option value="">Select an option</option></select></div>
 <div class="jw-field"><label asp-for="Content.JobType">Employment type</label><select class="c-select" asp-for="Content.JobType" asp-items="Html.GetEnumSelectList<JobType>()"><option value="">Select an option</option></select></div>
-<div class="jw-field"><label asp-for="Content.SeniorityMin">Minimum seniority</label><select class="c-select" asp-for="Content.SeniorityMin" asp-items="Html.GetEnumSelectList<SeniorityLevel>()"><option value="">Select an option</option></select></div>
-<div class="jw-field"><label asp-for="Content.SeniorityMax">Maximum seniority</label><select class="c-select" asp-for="Content.SeniorityMax" asp-items="Html.GetEnumSelectList<SeniorityLevel>()"><option value="">Select an option</option></select></div>
+<div class="jw-field"><label asp-for="Content.SeniorityMin">Minimum seniority</label><select class="c-select" asp-for="Content.SeniorityMin" asp-items="Html.GetEnumSelectList<SeniorityLevel>()"><option value="">Select an option</option></select><span asp-validation-for="Content.SeniorityMin"></span></div>
+<div class="jw-field"><label asp-for="Content.SeniorityMax">Maximum seniority</label><select class="c-select" asp-for="Content.SeniorityMax" asp-items="Html.GetEnumSelectList<SeniorityLevel>()"><option value="">Select an option</option></select><span asp-validation-for="Content.SeniorityMax"></span></div>
 <div class="jw-field "><label asp-for="Content.MinYears">Minimum experience (years)</label><input class="c-input" asp-for="Content.MinYears" type="number" step="0.1" min="0" max="99.9" placeholder="e.g. 1" /><span asp-validation-for="Content.MinYears"></span></div>
 <div class="jw-field "><label asp-for="Content.MaxYears">Maximum experience (optional)</label><input class="c-input" asp-for="Content.MaxYears" type="number" step="0.1" min="0" max="99.9" placeholder="No maximum" /><span asp-validation-for="Content.MaxYears"></span></div>
 </div></section>
@@ -39,7 +39,7 @@
 <div class="jw-field "><label asp-for="Content.SalaryMax">Maximum salary</label><input class="c-input" asp-for="Content.SalaryMax" type="number" step="0.01" min="0.01" placeholder="e.g. 15" /><span asp-validation-for="Content.SalaryMax"></span></div>
 <div class="jw-field"><label asp-for="Content.MaxNoticeDays">Maximum notice period</label><select class="c-select" asp-for="Content.MaxNoticeDays"><option value="">Not specified</option>
 @foreach (var days in new[] { 0, 15, 30, 45, 60, 90 }) { <option value="@days">@days days</option> }
-</select></div>
+</select><span asp-validation-for="Content.MaxNoticeDays"></span></div>
 <label class="jw-check"><input asp-for="Content.FresherFriendly" /> Open to freshers</label>
 <div class="jw-field jw-wide"><label asp-for="Content.ScreeningQuestion">Screening question <span class="jw-muted">(optional)</span></label><textarea class="c-input" asp-for="Content.ScreeningQuestion" rows="3" maxlength="300" placeholder="One useful question about the candidate’s experience"></textarea><small>Up to 300 characters. No contact details or external links.</small></div>
 </div></section>

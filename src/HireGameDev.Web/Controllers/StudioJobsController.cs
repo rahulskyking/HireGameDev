@@ -120,7 +120,13 @@ public sealed class StudioJobsController(IJobLifecycleService jobs, IStudioProfi
                 TempData["StatusMessage"] = "Job saved.";
                 return RedirectToAction(destination == "preview" ? nameof(Preview) : destination == "manage" ? nameof(Manage) : nameof(Edit), new { id = result.Value.Id, studioId = model.StudioId });
             }
-            ModelState.AddModelError("", result.Error.Message);
+            if (result.Error.Code == "Jobs.Ranges")
+            {
+                var errors = GetRangeErrors(content);
+                if (errors.Count == 0) ModelState.AddModelError("", result.Error.Message);
+                foreach (var (field, message) in errors) ModelState.AddModelError($"Content.{field}", message);
+            }
+            else ModelState.AddModelError("", result.Error.Message);
             if (result.Error.Code == "Jobs.StaleVersion") Response.StatusCode = StatusCodes.Status409Conflict;
         }
         model.HasUnsavedChanges = true;
@@ -146,9 +152,28 @@ public sealed class StudioJobsController(IJobLifecycleService jobs, IStudioProfi
                 ErrorType.Forbidden => 403, ErrorType.NotFound => 404, ErrorType.RateLimited => 429,
                 ErrorType.Conflict => 409, _ => result.Error.Code == "Jobs.NotEditable" ? 409 : 422
             };
-            return StatusCode(status, new { code = result.Error.Code, message = result.Error.Message });
+            var rangeErrors = result.Error.Code == "Jobs.Ranges" ? GetRangeErrors(content) : null;
+            var message = rangeErrors is { Count: > 0 } ? string.Join(" ", rangeErrors.Select(x => x.Message)) : result.Error.Message;
+            return StatusCode(status, new { code = result.Error.Code, message });
         }
         return Json(new { version = result.Value.Version, jobId = result.Value.Id });
+    }
+
+    // Translate the existing draft-range rejection into actionable field errors.
+    // The lifecycle service remains authoritative for the validation and its limits.
+    private static List<(string Field, string Message)> GetRangeErrors(JobContent c)
+    {
+        var errors = new List<(string, string)>();
+        if (c.MinYears is < 0 or > 99.9m) errors.Add((nameof(c.MinYears), "Minimum experience must be between 0 and 99.9 years."));
+        if (c.MaxYears is < 0 or > 99.9m) errors.Add((nameof(c.MaxYears), "Maximum experience must be between 0 and 99.9 years."));
+        if (c.MinYears > c.MaxYears) errors.Add((nameof(c.MaxYears), "Maximum experience must be at least the minimum experience."));
+        if (c.SalaryMin is <= 0 or > 99999999.99m) errors.Add((nameof(c.SalaryMin), "Minimum salary must be greater than 0 and no more than 99,999,999.99."));
+        if (c.SalaryMax is <= 0 or > 99999999.99m) errors.Add((nameof(c.SalaryMax), "Maximum salary must be greater than 0 and no more than 99,999,999.99."));
+        if (c.SalaryMin > c.SalaryMax) errors.Add((nameof(c.SalaryMax), "Maximum salary must be at least the minimum salary."));
+        if (c.Openings is < 1 or > 50) errors.Add((nameof(c.Openings), "Number of openings must be between 1 and 50."));
+        if (c.SeniorityMin > c.SeniorityMax) errors.Add((nameof(c.SeniorityMax), "Maximum seniority must be at least the minimum seniority."));
+        if (c.MaxNoticeDays.HasValue && c.MaxNoticeDays is not (0 or 15 or 30 or 45 or 60 or 90)) errors.Add((nameof(c.MaxNoticeDays), "Maximum notice period must be 0, 15, 30, 45, 60 or 90 days."));
+        return errors;
     }
 
     [HttpPost("{id:guid}/Duplicate"), ValidateAntiForgeryToken, EnableRateLimiting(RateLimitPolicies.StudioJobsWrite)]
