@@ -116,6 +116,37 @@
                 </nav>
             }
 
+            @if (hasCandidateRole)
+            {
+                <nav class="c-navbar__links" aria-label="Candidate quick links">
+                    <a class="c-nav-link" href="@CandidateNavUrl("/Candidate/Profile")" aria-current="@(Context.Request.Path.StartsWithSegments("/Candidate/Profile") ? "page" : null)">My profile</a>
+                    <a class="c-nav-link" href="@jobsUrl" aria-current="@(Context.Request.Path.StartsWithSegments("/jobs") ? "page" : null)">Find jobs</a>
+                    @if (navFeature) { <a class="c-nav-link" href="@CandidateNavUrl("/candidate/applications")" aria-current="@(Context.Request.Path.StartsWithSegments("/candidate/applications") ? "page" : null)">Applications</a> }
+                </nav>
+            }
+            else if (hasStudioRole)
+            {
+                <nav class="c-navbar__links" aria-label="Studio quick links">
+                    <a class="c-nav-link" href="@StudioNavUrl("/Studio")">Workspace</a>
+                    @if (navStudio is not null)
+                    {
+                        <a class="c-nav-link" href="@StudioNavUrl("/Studio/Jobs")" aria-current="@(Context.Request.Path.StartsWithSegments("/Studio/Jobs") ? "page" : null)">My jobs</a>
+                        @if (ViewData["NavStudioDiscovery"] is true && navStudio.VerificationStatus == StudioVerificationStatus.Verified)
+                        {
+                            <a class="c-nav-link" href="@StudioNavUrl("/studio/candidates")" aria-current="@(Context.Request.Path.StartsWithSegments("/studio/candidates") ? "page" : null)">Find candidates</a>
+                        }
+                    }
+                </nav>
+            }
+            else if (hasAdminRole)
+            {
+                <nav class="c-navbar__links" aria-label="Admin quick links">
+                    <a class="c-nav-link" href="/Admin" aria-current="@(Context.Request.Path.Equals("/Admin", StringComparison.OrdinalIgnoreCase) ? "page" : null)">Dashboard</a>
+                    <a class="c-nav-link" href="/Admin/Studios/Verification" aria-current="@(Context.Request.Path.StartsWithSegments("/Admin/Studios/Verification") ? "page" : null)">Verification</a>
+                    <a class="c-nav-link" href="/Admin/Plans" aria-current="@(Context.Request.Path.StartsWithSegments("/Admin/Plans") ? "page" : null)">Plans</a>
+                </nav>
+            }
+
             <div class="c-navbar__actions">
                 <form asp-controller="Preferences"
                       asp-action="Theme"
