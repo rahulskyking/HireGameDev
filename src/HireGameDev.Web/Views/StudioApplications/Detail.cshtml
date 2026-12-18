@@ -2,6 +2,7 @@
 @model HireGameDev.Web.Models.Applications.StudioApplicantDetailPage
 @{
     var application = Model.Application;
+    ViewData["NavJobId"] = application.JobId;
     var candidate = application.Candidate;
     var options = Enum.GetValues<ApplicationStatus>().Where(x => ApplicationLifecycleRules.CanStudioTransition(application.Status, x)).ToArray();
     ViewData["Title"] = "Applicant snapshot";

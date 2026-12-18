@@ -32,24 +32,7 @@ else if (mode == "studio")
     {
         <details class="workspace-nav__switch"><summary>Workspace: @(studio?.Name ?? "Select studio")</summary><div>@foreach (var m in memberships) { <a href="@UrlFor(PortalSite.Studio, $"/Studio/Profile/Edit?studioId={m.StudioId}")" aria-current="@(studio?.StudioId == m.StudioId ? "true" : null)">@m.Name <small>@m.MemberRole.ToDisplayLabel()</small></a> }</div></details>
     }
-    <div class="workspace-nav__group"><p>Overview</p><a href="@StudioUrl("/Studio")" aria-current="@(path.StartsWithSegments("/Studio/Profile/Edit") ? "page" : null)">Studio profile</a></div>
-    @if (studio is not null)
-    {
-        <div class="workspace-nav__group"><p>Hiring</p>
-            <a href="@StudioUrl("/Studio/Jobs")" aria-current="@(path.StartsWithSegments("/Studio/Jobs") ? "page" : null)">My jobs</a>
-            @if (feature && studio.VerificationStatus == StudioVerificationStatus.Verified)
-            {
-                @if (discoveryAvailable) { <a href="@StudioUrl("/studio/candidates")" aria-current="@(path.StartsWithSegments("/studio/candidates") ? "page" : null)">Discover candidates</a> }
-                <a href="@StudioUrl("/studio/saved-candidates")" aria-current="@(path.StartsWithSegments("/studio/saved-candidates") ? "page" : null)">Saved candidates</a>
-            }
-        </div>
-        <div class="workspace-nav__group"><p>Studio management</p>
-            <a href="@StudioUrl("/Studio/Profile/Preview")" aria-current="@(path.StartsWithSegments("/Studio/Profile/Preview") ? "page" : null)">Public profile preview</a>
-            <a href="@StudioUrl("/Studio/Team")" aria-current="@(path.StartsWithSegments("/Studio/Team") ? "page" : null)">Team &amp; roles</a>
-            <a href="@StudioUrl("/Studio/Verification")" aria-current="@(path.StartsWithSegments("/Studio/Verification") ? "page" : null)">Verification</a>
-        </div>
-    }
-    <div class="workspace-nav__group"><p>Account</p><a href="/notifications">Notifications</a><a href="/Account/Manage">Account settings</a></div>
+    <partial name="_StudioTreeNav" />
 }
 else if (mode == "admin")
 {

@@ -1,0 +1,41 @@
+@inject HireGameDev.Web.Portals.IPortalNavigator StudioTreePortals
+@{
+    var studio = ViewData["NavStudio"] as HireGameDev.Application.Features.Studios.StudioMembershipSummary;
+    var feature = ViewData["NavApplicationFeature"] is true;
+    var discovery = ViewData["NavStudioDiscovery"] is true;
+    var path = Context.Request.Path;
+    var overview = path.Equals("/Studio/Jobs", StringComparison.OrdinalIgnoreCase) && Context.Request.Query["view"] == "overview";
+    var hiring = path.StartsWithSegments("/Studio/Jobs") || path.StartsWithSegments("/studio/candidates") || path.StartsWithSegments("/studio/saved-candidates") || path.StartsWithSegments("/studio/applications") || path.StartsWithSegments("/studio/recommended-candidates");
+    var management = path.StartsWithSegments("/Studio/Profile") || path.StartsWithSegments("/Studio/Team") || path.StartsWithSegments("/Studio/Verification");
+    var account = path.StartsWithSegments("/notifications") || path.StartsWithSegments("/Account") || path.StartsWithSegments("/account/erasure-request");
+    var canWrite = studio?.MemberRole is StudioMemberRole.Owner or StudioMemberRole.Recruiter;
+    string StudioUrl(string target, string extra = "") => StudioTreePortals.BuildPortalUrl(PortalSite.Studio, Context, target + (studio is null ? "" : $"?studioId={studio.StudioId}") + (studio is null || string.IsNullOrEmpty(extra) ? "" : "&" + extra));
+    var routeId = ViewData["NavJobId"]?.ToString() ?? ViewContext.RouteData.Values["jobId"]?.ToString() ?? ViewContext.RouteData.Values["id"]?.ToString();
+    var hasJobContext = studio is not null && Guid.TryParse(Context.Request.Query["studioId"].ToString(), out var contextStudioId) && contextStudioId == studio.StudioId && Guid.TryParse(routeId, out _) && (path.StartsWithSegments("/Studio/Jobs") || path.StartsWithSegments("/studio/applications") || path.StartsWithSegments("/studio/recommended-candidates"));
+}
+<div class="studio-tree">
+    <div class="studio-tree-home"><a href="@StudioUrl("/Studio/Jobs", "view=overview")" aria-current="@(overview ? "page" : null)" title="Studio overview"><span aria-hidden="true">⌂</span><span class="tree-label">Studio overview</span></a></div>
+    <details class="tree-group @(hiring && !overview ? "is-current" : "")" open><summary title="Hiring management"><span aria-hidden="true">▤</span><span class="tree-label">Hiring management</span></summary>
+        <div class="tree-children">
+            <a href="@StudioUrl("/Studio/Jobs")" aria-current="@(hiring && !overview && path.StartsWithSegments("/Studio/Jobs") ? "page" : null)" title="My jobs"><span aria-hidden="true">▤</span><span class="tree-label">My jobs</span></a>
+            @if (studio is not null && canWrite) { <a href="@StudioUrl("/Studio/Jobs/Create")" title="Create job"><span aria-hidden="true">＋</span><span class="tree-label">Create job</span></a> }
+            @if (hasJobContext) { <a href="@StudioUrl($"/Studio/Jobs/{routeId}")" title="Selected job"><span aria-hidden="true">↳</span><span class="tree-label">Selected job</span></a> }
+            @if (studio is not null && feature && discovery && studio.VerificationStatus == StudioVerificationStatus.Verified) { <a href="@StudioUrl("/studio/candidates")" aria-current="@(path.StartsWithSegments("/studio/candidates") ? "page" : null)" title="Discover candidates"><span aria-hidden="true">○</span><span class="tree-label">Discover candidates</span></a> }
+            @if (studio is not null && feature && studio.VerificationStatus == StudioVerificationStatus.Verified) { <a href="@StudioUrl("/studio/saved-candidates")" aria-current="@(path.StartsWithSegments("/studio/saved-candidates") ? "page" : null)" title="Saved candidates"><span aria-hidden="true">◇</span><span class="tree-label">Saved candidates</span></a> }
+        </div>
+    </details>
+    @if (studio is not null)
+    {
+        <details class="tree-group @(management ? "is-current" : "")" open><summary title="Studio management"><span aria-hidden="true">▧</span><span class="tree-label">Studio management</span></summary><div class="tree-children">
+            <a href="@StudioUrl("/Studio/Profile/Edit")" aria-current="@(path.StartsWithSegments("/Studio/Profile/Edit") ? "page" : null)" title="Studio profile"><span aria-hidden="true">○</span><span class="tree-label">Studio profile</span></a>
+            <a href="@StudioUrl("/Studio/Profile/Preview")" aria-current="@(path.StartsWithSegments("/Studio/Profile/Preview") ? "page" : null)" title="Public profile preview"><span aria-hidden="true">↗</span><span class="tree-label">Public profile preview</span></a>
+            <a href="@StudioUrl("/Studio/Team")" aria-current="@(path.StartsWithSegments("/Studio/Team") ? "page" : null)" title="Team and roles"><span aria-hidden="true">♙</span><span class="tree-label">Team &amp; roles</span></a>
+            <a href="@StudioUrl("/Studio/Verification")" aria-current="@(path.StartsWithSegments("/Studio/Verification") ? "page" : null)" title="Verification"><span aria-hidden="true">✓</span><span class="tree-label">Verification</span></a>
+        </div></details>
+    }
+    <details class="tree-group @(account ? "is-current" : "")" open><summary title="Account"><span aria-hidden="true">⚙</span><span class="tree-label">Account</span></summary><div class="tree-children">
+        <a href="/notifications" aria-current="@(path.StartsWithSegments("/notifications") ? "page" : null)" title="Notifications"><span aria-hidden="true">◦</span><span class="tree-label">Notifications</span></a>
+        <a href="/Account/Manage" aria-current="@(path.StartsWithSegments("/Account/Manage") ? "page" : null)" title="Account settings"><span aria-hidden="true">⚙</span><span class="tree-label">Account settings</span></a>
+        <a href="/account/erasure-request" aria-current="@(path.StartsWithSegments("/account/erasure-request") ? "page" : null)" title="Privacy and data erasure"><span aria-hidden="true">◇</span><span class="tree-label">Privacy / data erasure</span></a>
+    </div></details>
+</div>

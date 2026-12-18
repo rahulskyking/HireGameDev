@@ -1,13 +1,14 @@
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
 @model HireGameDev.Web.Models.Jobs.JobListPage
 @{
-    ViewData["Title"] = "Studio Jobs";
+    var isOverview = string.Equals(Context.Request.Query["view"].ToString(), "overview", StringComparison.OrdinalIgnoreCase);
+    ViewData["Title"] = isOverview ? "Studio overview" : "My jobs";
     var planUsage = ViewData["StudioPlanUsage"] as HireGameDev.Web.Models.Jobs.StudioPlanUsage;
     var canWrite = Model.Studio.MemberRole is StudioMemberRole.Owner or StudioMemberRole.Recruiter;
     var applicationsEnabled = HireGameDev.Web.Models.Applications.ApplicationFeature.Enabled(Environment);
     var canViewApplicants = applicationsEnabled && Model.Studio.VerificationStatus == StudioVerificationStatus.Verified;
     var canDiscover = canViewApplicants && Context.RequestServices.GetService(typeof(HireGameDev.Application.Abstractions.Discovery.IStudioCandidateDiscoveryService)) is not null;
-    var pipeline = ViewData["PipelineCounts"] as Dictionary<ApplicationStatus, int>;
+    var pipeline = applicationsEnabled ? ViewData["PipelineCounts"] as Dictionary<ApplicationStatus, int> : null;
     var activeJobs = ViewData["ActiveJobsCount"] as int?;
     var stages = new[] {
         (Name: "New", Status: (ApplicationStatus?)ApplicationStatus.Submitted),
@@ -24,7 +25,7 @@
 <div class="studio-workspace-jobs">
     <div class="swj-main">
         <header class="swj-heading">
-            <div><p class="swj-kicker">@Model.Studio.Name / HIRING</p><h1>Jobs &amp; hiring</h1><p>@(applicationsEnabled ? "Manage your roles and review your hiring activity." : "Create and manage your job listings.")</p></div>
+            <div><p class="swj-kicker">@Model.Studio.Name / HIRING</p><h1>@(isOverview ? "Studio overview" : "My jobs")</h1><p>@(isOverview ? "A snapshot of your hiring activity." : "Create and manage your studio’s job listings.")</p></div>
             @if (canWrite) { <a class="swj-button swj-button--primary" asp-action="Create" asp-route-studioId="@Model.Studio.StudioId">+ Create a job</a> }
             else { <span class="swj-access">View-only access</span> }
         </header>
@@ -36,20 +37,27 @@
             <div class="swj-notice"><div><strong>Prepare now. Publish once verified.</strong><p>You can save drafts while your Studio is @Model.Studio.VerificationStatus.ToString().ToLowerInvariant().</p></div><a asp-controller="Studio" asp-action="Verification" asp-route-studioId="@Model.Studio.StudioId">View verification →</a></div>
         }
 
-        <div class="swj-summary" aria-label="Hiring summary">
-            <div><span>Active jobs</span><strong>@(activeJobs?.ToString() ?? "—")</strong><small>Open and not expired</small></div>
-            <div><span>Total applications</span><strong>@(pipeline is null ? "—" : pipeline.Values.Sum().ToString())</strong><small>@(pipeline is null ? "Available for verified studios" : "Accessible applications")</small></div>
-            <div><span>Offers sent</span><strong>—</strong><small>Offer tracking is not available</small></div>
-        </div>
-
-        <nav class="swj-page-nav" aria-label="On this page">
-            <a href="#studio-job-list">Jobs</a><a href="#pipeline-heading">Application pipeline</a><a href="#activity-heading">Recent activity</a>
-        </nav>
-
+        @if (isOverview)
+        {
+            <div class="swj-summary swj-summary--overview" aria-label="Hiring summary">
+                <div><span>Active jobs</span><strong>@(activeJobs?.ToString() ?? "—")</strong><small>Open and not expired</small></div>
+                <div><span>Total applications</span><strong>@(pipeline is null ? "—" : pipeline.Values.Sum().ToString())</strong><small>@(pipeline is null ? (applicationsEnabled ? "Available for verified studios" : "Applications unavailable") : "Accessible applications")</small></div>
+                <div><span>New applications</span><strong>@(pipeline is null ? "—" : pipeline.GetValueOrDefault(ApplicationStatus.Submitted).ToString())</strong><small>Awaiting review</small></div>
+                <div><span>Shortlisted</span><strong>@(pipeline is null ? "—" : pipeline.GetValueOrDefault(ApplicationStatus.Shortlisted).ToString())</strong><small>Accessible applications</small></div>
+            </div>
+            <section class="swj-section swj-quick"><div class="swj-section-heading"><div><h2>Quick actions</h2><p>Continue hiring in your workspace.</p></div></div><div class="swj-quick-actions">
+                @if (canWrite) { <a class="swj-button swj-button--primary" asp-action="Create" asp-route-studioId="@Model.Studio.StudioId">Create a job</a> }
+                <a class="swj-button" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">View jobs</a>
+                @if (canDiscover) { <a class="swj-button" asp-controller="StudioCandidates" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Discover candidates</a> }
+            </div></section>
+        }
+        else
+        {
         <section class="swj-section swj-jobs" id="studio-job-list" aria-labelledby="studio-jobs-heading">
             <div class="swj-section-heading"><div><p class="swj-kicker">JOB LISTINGS</p><h2 id="studio-jobs-heading">@(Model.Filter.HasValue ? $"{Model.Filter} jobs" : "All jobs") <span class="swj-count">@(Model.Filter.HasValue ? Model.Jobs.Counts.GetValueOrDefault(Model.Filter.Value) : Model.Jobs.Counts.Values.Sum())</span></h2><p>Roles in @Model.Studio.Name</p></div>
                 @if (canDiscover) { <a class="swj-text-link" asp-controller="StudioCandidates" asp-action="Index" asp-route-studioId="@Model.Studio.StudioId">Discover candidates →</a> }
             </div>
+            <div class="swj-search" data-job-search-wrap hidden><label for="studio-jobs-search">Search jobs on this page</label><input id="studio-jobs-search" type="search" class="c-input" placeholder="Search job titles" data-job-search /><p data-job-search-empty hidden>No jobs on this page match your search.</p></div>
             <nav aria-label="Filter jobs by status" class="swj-filters">
                 <a asp-action="Index" asp-route-studioId="@Model.Studio.StudioId" asp-fragment="studio-job-list" aria-current="@(!Model.Filter.HasValue ? "page" : null)">All <span>@Model.Jobs.Counts.Values.Sum()</span></a>
                 @foreach (var status in Enum.GetValues<JobStatus>()) { <a asp-action="Index" asp-route-studioId="@Model.Studio.StudioId" asp-route-status="@status" asp-fragment="studio-job-list" aria-current="@(Model.Filter == status ? "page" : null)">@status <span>@Model.Jobs.Counts.GetValueOrDefault(status)</span></a> }
@@ -64,7 +72,7 @@
             else
             {
                 <div class="swj-job-list">@foreach (var job in Model.Jobs.Items) { var title = string.IsNullOrWhiteSpace(job.Title) ? "Untitled draft" : job.Title;
-                    <article class="swj-job"><div class="swj-job-info"><div class="swj-job-meta"><span class="swj-badge" data-status="@job.Status">@job.Status</span><span>Updated @job.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</span></div><h3><a asp-action="Manage" asp-route-id="@job.Id" asp-route-studioId="@Model.Studio.StudioId">@title</a></h3><p>Expires @(job.ExpiresAt?.ToUniversalTime().ToString("dd MMM yyyy") ?? "when published")</p></div>
+                    <article class="swj-job" data-search-job data-job-title="@title"><div class="swj-job-info"><div class="swj-job-meta"><span class="swj-badge" data-status="@job.Status">@job.Status</span><span>Updated @job.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</span></div><h3><a asp-action="Manage" asp-route-id="@job.Id" asp-route-studioId="@Model.Studio.StudioId">@title</a></h3><p>Expires @(job.ExpiresAt?.ToUniversalTime().ToString("dd MMM yyyy") ?? "when published")</p></div>
                         <div class="swj-job-actions">@if (canViewApplicants) { <a asp-controller="StudioApplications" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@Model.Studio.StudioId" aria-label="View applicants for @title">Applicants</a> }<a class="swj-manage" asp-action="Manage" asp-route-id="@job.Id" asp-route-studioId="@Model.Studio.StudioId" aria-label="Manage @title">Manage job →</a></div>
                     </article>
                 }</div>
@@ -78,11 +86,14 @@
             <details class="swj-usage"><summary><span>Plan &amp; job usage</span><span>@planUsage.Occupied / @(planUsage.Limit?.ToString() ?? "unlimited") slots</span></summary><div><p><strong>@planUsage.Plan plan</strong> · Unexpired active, paused and full jobs use slots.</p>@if (planUsage.Postings is { } posting) { <p>@posting.Used / @(posting.Limit?.ToString() ?? "unlimited") postings used in the last 30 days. First publication and renewal count; closing a job does not refund a posting. @if (posting.NextAvailableAt.HasValue) { <span>Next posting available: @posting.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC.</span> } else if (posting.Limit == 0) { <span>The posting allowance is currently zero.</span> }</p> }<p>Limits are checked again when you act.</p></div></details>
         }
 
+        }
+        @if (isOverview)
+        {
         <section class="swj-section" aria-labelledby="pipeline-heading">
-            <div class="swj-section-heading"><div><p class="swj-kicker">APPLICATIONS</p><h2 id="pipeline-heading">Application pipeline</h2><p>Totals across your Studio. Open a job above to review applicants.</p></div></div>
+            <div class="swj-section-heading"><div><p class="swj-kicker">APPLICATIONS</p><h2 id="pipeline-heading">Application pipeline</h2><p>Accessible applications across your studio. Open a job in My jobs to review applicants.</p></div></div>
             <div class="swj-pipeline" aria-label="Application stages">
                 @foreach (var stage in stages) {
-                    <div><span>@stage.Name</span>@if (stage.Status is null) { <strong>—</strong><small>Not tracked yet</small> } else if (pipeline is null) { <strong>—</strong><small>Available after verification</small> } else { var count = pipeline.GetValueOrDefault(stage.Status.Value); if (stage.Status == ApplicationStatus.Rejected) { count += pipeline.GetValueOrDefault(ApplicationStatus.Hired); } <strong>@count</strong><small>@(count == 1 ? "application" : "applications")</small> }</div>
+                    <div><span>@stage.Name</span>@if (stage.Status is null) { <strong>—</strong><small>Not tracked yet</small> } else if (pipeline is null) { <strong>—</strong><small>@(applicationsEnabled ? "Available after verification" : "Applications unavailable")</small> } else { var count = pipeline.GetValueOrDefault(stage.Status.Value); if (stage.Status == ApplicationStatus.Rejected) { count += pipeline.GetValueOrDefault(ApplicationStatus.Hired); } <strong>@count</strong><small>@(count == 1 ? "application" : "applications")</small>@if (pipeline.Values.Sum() > 0) { <meter class="swj-stage-meter" min="0" max="@pipeline.Values.Sum()" value="@count" aria-label="@stage.Name: @count of @pipeline.Values.Sum() applications">@count</meter> } }</div>
                 }
             </div><p class="swj-footnote">Closed includes rejected and hired applications. Interview and offer stages are not currently tracked.</p>
         </section>
@@ -91,6 +102,9 @@
             @if (Model.Jobs.Items.Count == 0) { <p>No job updates in this view yet.</p> }
             else { <ul>@foreach (var item in Model.Jobs.Items.OrderByDescending(x => x.UpdatedAt).Take(5)) { <li><a asp-action="Manage" asp-route-id="@item.Id" asp-route-studioId="@Model.Studio.StudioId">@(string.IsNullOrWhiteSpace(item.Title) ? "Untitled draft" : item.Title)</a><span>@item.Status</span><time datetime="@item.UpdatedAt.ToString("O")">@item.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</time></li> }</ul> }
         </section>
+        }
     </div>
 </div>
 </div>
+
+@section Scripts { <script src="~/js/studio-jobs-search.js" asp-append-version="true" defer></script> }

@@ -28,3 +28,11 @@
 @media(max-width:760px) { .swj-pipeline { grid-template-columns:repeat(3,minmax(0,1fr)); }.swj-job { align-items:flex-start; flex-direction:column; gap:12px; }.swj-job-actions { justify-content:flex-start; } }
 @media(max-width:520px) { .swj-heading { align-items:flex-start; }.swj-heading .swj-button { width:100%; }.swj-summary > div { padding:12px 10px; }.swj-summary strong { font-size:20px; }.swj-summary span,.swj-summary small { font-size:11px; }.swj-section { padding:17px; }.swj-pipeline { grid-template-columns:repeat(2,minmax(0,1fr)); }.swj-activity li { grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; }.swj-activity time { grid-column:1 / -1; }.swj-usage summary { flex-wrap:wrap; } }
 @media(prefers-reduced-motion:reduce) { .studio-workspace-jobs * { scroll-behavior:auto !important; transition:none !important; } }
+.swj-summary--overview { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.swj-quick-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.swj-search { display:grid; gap:6px; max-width:360px; margin-bottom:14px; }
+.swj-search[hidden], .swj-job[hidden], .swj-search [hidden] { display:none; }
+.swj-search label { font-size:13px; font-weight:600; }
+.swj-search p { margin:0; color:var(--text-muted); font-size:13px; }
+@media(max-width:600px) { .swj-summary--overview { grid-template-columns:repeat(2,minmax(0,1fr)); } .swj-summary--overview > div:nth-child(3) { border-left:0; } .swj-summary--overview > div:nth-child(n+3) { border-top:1px solid var(--border); } }
+.swj-stage-meter { width:100%; height:8px; accent-color:#8b5cf6; }

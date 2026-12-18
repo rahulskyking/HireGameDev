@@ -92,7 +92,7 @@
     <link rel="stylesheet" href="~/css/ui-refresh.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/navigation-shell.css" asp-append-version="true" />
 </head>
-<body class="@((hasCandidateRole || hasStudioRole) ? "has-bottom-nav" : null) @(hasWorkspaceNav ? "has-workspace-nav" : null) @(isAnonymousMarketplace ? "home-landing" : null)">
+<body class="@((hasCandidateRole || hasStudioRole) ? "has-bottom-nav" : null) @(hasWorkspaceNav ? "has-workspace-nav" : null) @(hasStudioRole ? "has-studio-shell" : null) @(isAnonymousMarketplace ? "home-landing" : null)">
     <a class="c-skip-link" href="#main-content">Skip to main content</a>
 
     <header class="c-navbar">
@@ -148,6 +148,11 @@
             }
 
             <div class="c-navbar__actions">
+                @if (hasStudioRole && navMemberships.Count > 1)
+                {
+                    <details class="studio-header-switch"><summary>@(navStudio?.Name ?? "Choose studio")</summary><div>@foreach (var m in navMemberships) { <a href="@(PortalNavigator.BuildPortalUrl(PortalSite.Studio, Context, $"/Studio/Profile/Edit?studioId={m.StudioId}"))" aria-current="@(navStudio?.StudioId == m.StudioId ? "true" : null)">@m.Name</a> }</div></details>
+                }
+                @if (hasStudioRole) { <a href="/notifications" class="c-shell-btn c-shell-btn--ghost studio-notification-link" aria-label="Notifications" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg></a> }
                 <form asp-controller="Preferences"
                       asp-action="Theme"
                       method="post"
@@ -254,6 +259,12 @@
     </header>
 
     <div class="@(hasWorkspaceNav ? "workspace-layout" : null)">
+        @if (hasStudioRole)
+        {
+            <aside class="studio-desktop-sidebar" aria-label="Studio workspace">
+                <div class="studio-sidebar-inner"><div class="studio-sidebar-head"><strong class="tree-label">Studio workspace</strong><button type="button" class="studio-sidebar-toggle" data-studio-sidebar-toggle aria-expanded="true" aria-label="Collapse studio sidebar">‹</button></div><nav aria-label="Studio navigation"><partial name="_StudioTreeNav" /></nav></div>
+            </aside>
+        }
         <main id="main-content" role="main" class="l-main">
             <div class="l-container">@RenderBody()</div>
         </main>
@@ -347,6 +358,7 @@
     }
 
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (hasStudioRole) { <script src="~/js/studio-tree.js" asp-append-version="true" defer></script> }
     @if (isAuthenticated && (hasCandidateRole || hasStudioRole)) { <script src="~/js/notification-count.js" asp-append-version="true" defer></script> }
     @await RenderSectionAsync("Scripts", required: false)
     <script src="~/js/searchable-selects.js" asp-append-version="true" defer></script>
