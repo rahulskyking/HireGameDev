@@ -28,6 +28,11 @@ internal sealed class SaveCandidateBasicsCommandValidator : AbstractValidator<Sa
         RuleFor(x => x.CityId)
             .GreaterThan(0).WithMessage("Select your primary city from the list.");
 
+        RuleFor(x => x.Phone)
+            .Must(phone => string.IsNullOrWhiteSpace(phone) || CandidateProfileRules.IsValidE164Phone(phone.Trim()))
+            .When(x => x.UpdatePhone)
+            .WithMessage("Enter an international phone number, for example +14155552671.");
+
         RuleFor(x => x.Bio)
             .Must(v => v is null || v.Trim().Length <= 1500)
             .WithMessage("Bio must be 1500 characters or fewer.");

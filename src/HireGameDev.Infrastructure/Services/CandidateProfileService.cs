@@ -168,6 +168,17 @@ internal sealed class CandidateProfileService : ICandidateProfileService
             profile.LastActiveAt = utcNow;
         }
 
+        if (command.UpdatePhone)
+        {
+            var phone = string.IsNullOrWhiteSpace(command.Phone) ? null : command.Phone.Trim();
+            if (!string.Equals(profile.Phone, phone, StringComparison.Ordinal))
+            {
+                profile.Phone = phone;
+                profile.PhoneVerifiedAt = null;
+            }
+            if (phone is null) profile.ShowPhoneToStudios = false;
+        }
+
         var breakdown = await BuildCompletenessBreakdownAsync(profile, isPersisted: !isNew, cancellationToken);
         profile.Completeness = breakdown.TotalScore;
 

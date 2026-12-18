@@ -43,7 +43,9 @@ public sealed record SaveCandidateBasicsCommand(
     string Headline,
     DisciplineCategory PrimaryCategory,
     int CityId,
-    string? Bio);
+    string? Bio,
+    string? Phone = null,
+    bool UpdatePhone = false);
 
 public sealed record SaveCandidateExperienceCoreCommand(
     Guid UserId,

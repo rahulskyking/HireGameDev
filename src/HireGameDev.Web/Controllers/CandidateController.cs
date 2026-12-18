@@ -370,7 +370,9 @@ public sealed class CandidateController : Controller
                 Headline: input.Headline,
                 PrimaryCategory: input.PrimaryCategory,
                 CityId: input.CityId,
-                Bio: input.Bio),
+                Bio: input.Bio,
+                Phone: input.Phone,
+                UpdatePhone: true),
             cancellationToken);
 
         if (result.IsFailure)
@@ -1155,7 +1157,8 @@ public sealed class CandidateController : Controller
             Headline = profile?.Headline ?? string.Empty,
             PrimaryCategory = profile?.PrimaryCategory ?? DisciplineCategory.Programming,
             CityId = profile?.CityId ?? 0,
-            Bio = profile?.Bio
+            Bio = profile?.Bio,
+            Phone = profile?.Phone
         };
 
         var defaultYears = profile?.YearsExperience ?? 0.0m;
