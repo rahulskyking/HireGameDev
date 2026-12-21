@@ -19,7 +19,7 @@
         </div>
         <div class="studio-candidate-facts"><span>@candidate.Category</span><span>@candidate.Seniority</span><span>@candidate.YearsExperience.ToString("0.#") years of experience</span>@if (!string.IsNullOrWhiteSpace(candidate.City)) { <span>@candidate.City</span> }</div>
     </header>
-    <p class="studio-candidate-context">Live profile, not an application. Contact details, compensation, private files and confidential game credits aren’t shown.</p>
+    <p class="studio-candidate-context">Live profile, not an application. Contact details, current compensation, private files and confidential game credits aren’t shown.</p>
     <div class="studio-candidate-layout">
         <div class="studio-candidate-content">
             <section class="studio-candidate-panel studio-candidate-overview" aria-label="Profile overview">
@@ -48,7 +48,7 @@
             </section>
         </div>
         <aside class="studio-candidate-content" aria-label="Work preferences and next steps">
-            <section class="studio-candidate-panel"><h2>Work preferences</h2><ul class="studio-candidate-preferences"><li>@(candidate.OpenToRemote ? "Open to remote work" : "Remote work not selected")</li><li>@(candidate.WillingToRelocate ? "Open to relocating" : "Relocation not selected")</li></ul></section>
+            <section class="studio-candidate-panel"><h2>Work preferences</h2>@if (candidate.ExpectedSalary is { } salary) { <p>Expected compensation: @salary.Currency @salary.Amount.ToString("0.##") / @salary.Period.ToString().ToLowerInvariant()</p> }<ul class="studio-candidate-preferences"><li>@(candidate.OpenToRemote ? "Open to remote work" : "Remote work not selected")</li><li>@(candidate.WillingToRelocate ? "Open to relocating" : "Relocation not selected")</li></ul></section>
             <section class="studio-candidate-panel"><h2>Find a role match</h2><p class="studio-candidate-muted">Compare candidates with an active job.</p><a class="studio-candidate-action" asp-controller="StudioJobs" asp-action="Index" asp-route-studioId="@Model.StudioId">Go to jobs →</a></section>
         </aside>
     </div>

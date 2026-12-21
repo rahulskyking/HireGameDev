@@ -1004,6 +1004,13 @@ public sealed class CandidateController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        if (!SupportedCurrencies.IsSupportedForNewEntry(input.ExpectedSalaryCurrency))
+            ModelState.AddModelError("Step5.ExpectedSalaryCurrency", "Select a supported currency.");
+        if (input.ExpectedSalaryPeriod.HasValue && !Enum.IsDefined(input.ExpectedSalaryPeriod.Value))
+            ModelState.AddModelError("Step5.ExpectedSalaryPeriod", "Select a valid pay period.");
+        if (input.ExpectedSalaryAmount.HasValue && decimal.Round(input.ExpectedSalaryAmount.Value, 2) != input.ExpectedSalaryAmount.Value)
+            ModelState.AddModelError("Step5.ExpectedSalaryAmount", "Expected compensation can have at most two decimal places.");
+
         if (!ModelState.IsValid)
         {
             var invalidState = await _profileService.GetOnboardingStateAsync(userId, cancellationToken);
@@ -1014,7 +1021,9 @@ public sealed class CandidateController : Controller
         var result = await _profileService.SaveStep5PreferencesAsync(
             new SaveCandidatePreferencesCommand(
                 UserId: userId,
-                ExpectedCtcLpa: input.ExpectedCtcLpa!.Value,
+                ExpectedSalaryAmount: input.ExpectedSalaryAmount!.Value,
+                ExpectedSalaryCurrency: input.ExpectedSalaryCurrency,
+                ExpectedSalaryPeriod: input.ExpectedSalaryPeriod!.Value,
                 CurrentCtcLpa: input.CurrentCtcLpa,
                 ShowCurrentCtc: input.ShowCurrentCtc,
                 NoticePeriodDays: input.NoticePeriodDays!.Value,
@@ -1207,7 +1216,9 @@ public sealed class CandidateController : Controller
 
         var step5 = step5Override ?? new Step5PreferencesInputModel
         {
-            ExpectedCtcLpa = profile?.ExpectedCtcLpa,
+            ExpectedSalaryAmount = profile?.ExpectedSalary?.Amount,
+            ExpectedSalaryCurrency = profile?.ExpectedSalary?.Currency ?? "INR",
+            ExpectedSalaryPeriod = profile?.ExpectedSalary?.Period ?? SalaryPeriod.Yearly,
             CurrentCtcLpa = profile?.CurrentCtcLpa,
             ShowCurrentCtc = profile?.ShowCurrentCtc ?? false,
             NoticePeriodDays = profile?.NoticePeriodDays ?? 30,

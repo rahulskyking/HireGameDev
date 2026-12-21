@@ -48,7 +48,7 @@ internal sealed class CandidateCompletenessCalculator : ICandidateCompletenessCa
             ? await _dbContext.PortfolioLinks.CountAsync(pl => pl.CandidateId == profile.Id, cancellationToken)
             : 0);
 
-        var hasExpectedAndNotice = profile.ExpectedCtcLpa is > 0m &&
+        var hasExpectedAndNotice = CandidateExpectedSalary.Resolve(profile) is not null &&
                                    profile.NoticePeriodDays.HasValue &&
                                    CandidateProfileRules.IsValidNoticePeriod(profile.NoticePeriodDays.Value);
 

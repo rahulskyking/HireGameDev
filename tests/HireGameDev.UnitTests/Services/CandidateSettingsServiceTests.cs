@@ -61,6 +61,34 @@ public sealed class CandidateSettingsServiceTests
     }
 
     [Fact]
+    public async Task CandidateExpectedSalary_SavesCurrencyAndPeriodWithoutChangingCurrentPrivacy()
+    {
+        await using var harness = await SettingsTestHarness.CreateAsync();
+        var calculator = new CandidateCompletenessCalculator(harness.DbContext);
+        var service = new CandidateProfileService(harness.DbContext,
+            new SaveCandidateBasicsCommandValidator(), new SaveCandidateExperienceCoreCommandValidator(),
+            new SaveCandidatePreferencesCommandValidator(), calculator,
+            new AuditLogger(harness.DbContext, new NullIpAccessor(), harness.Clock), harness.Clock);
+        var command = new SaveCandidatePreferencesCommand(harness.CandidateUserId, 75m, "USD", SalaryPeriod.Hourly,
+            24m, false, 30, true, false, CandidateAvailability.OpenToOffers);
+        var saved = await service.SaveStep5PreferencesAsync(command);
+        Assert.True(saved.IsSuccess);
+        Assert.Equal(75m, saved.Value.ExpectedSalary!.Amount);
+        Assert.Equal("USD", saved.Value.ExpectedSalary.Currency);
+        Assert.Equal(SalaryPeriod.Hourly, saved.Value.ExpectedSalary.Period);
+        Assert.False(saved.Value.ShowCurrentCtc);
+        var profile = await harness.DbContext.CandidateProfiles.SingleAsync(x => x.Id == harness.CandidateId);
+        Assert.Null(profile.ExpectedCtcLpa);
+        Assert.Equal(75m, profile.ExpectedSalaryAmount);
+        Assert.Equal("USD", profile.ExpectedSalaryCurrency);
+        Assert.Equal(SalaryPeriod.Hourly, profile.ExpectedSalaryPeriod);
+        Assert.Equal(80, profile.Completeness);
+        Assert.True((await service.SaveStep5PreferencesAsync(command with { ExpectedSalaryCurrency = "XXX" })).IsFailure);
+        Assert.True((await service.SaveStep5PreferencesAsync(command with { ExpectedSalaryAmount = 12.345m })).IsFailure);
+        Assert.Equal("USD", profile.ExpectedSalaryCurrency);
+    }
+
+    [Fact]
     public async Task Phone_IsOptionalUnverifiedAndHiddenUntilExplicitlyEnabled()
     {
         await using var harness = await SettingsTestHarness.CreateAsync();

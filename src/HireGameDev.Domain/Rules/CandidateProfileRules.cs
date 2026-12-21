@@ -237,7 +237,7 @@ public static class CandidateProfileRules
                 OnboardingStep: 1),
             new(
                 Key: "preferences",
-                Label: "Set expected CTC (₹ LPA) and notice period",
+                Label: "Set expected compensation and notice period",
                 Points: 10,
                 IsComplete: input.HasExpectedCtcAndNoticePeriod,
                 OnboardingStep: 5),

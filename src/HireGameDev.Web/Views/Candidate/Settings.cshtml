@@ -126,7 +126,7 @@
     </form>
 
     <section class="settings-preferences" aria-label="Job preferences summary">
-        <div><h2>Job preferences</h2><p>Expected: @(s.ExpectedCtcLpa.HasValue ? $"₹ {s.ExpectedCtcLpa.Value:0.##} LPA" : "Not set") <span aria-hidden="true">·</span> Notice: @(s.NoticePeriodDays.HasValue ? (s.NoticePeriodDays.Value == 0 ? "Immediate" : $"{s.NoticePeriodDays.Value} days") : "Not set") <span aria-hidden="true">·</span> Remote: @(s.OpenToRemote ? "Yes" : "No") <span aria-hidden="true">·</span> Relocate: @(s.WillingToRelocate ? "Yes" : "No")</p></div>
+        <div><h2>Job preferences</h2><p>Expected: @(s.ExpectedSalary is { } expected ? $"{expected.Currency} {expected.Amount:0.##} / {expected.Period.ToString().ToLowerInvariant()}" : "Not set") <span aria-hidden="true">·</span> Notice: @(s.NoticePeriodDays.HasValue ? (s.NoticePeriodDays.Value == 0 ? "Immediate" : $"{s.NoticePeriodDays.Value} days") : "Not set") <span aria-hidden="true">·</span> Remote: @(s.OpenToRemote ? "Yes" : "No") <span aria-hidden="true">·</span> Relocate: @(s.WillingToRelocate ? "Yes" : "No")</p></div>
         <a asp-controller="Candidate" asp-action="Onboarding" asp-route-step="5" class="c-btn c-btn--secondary c-btn--sm">Edit preferences</a>
     </section>
 

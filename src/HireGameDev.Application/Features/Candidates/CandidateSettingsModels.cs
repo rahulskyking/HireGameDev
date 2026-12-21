@@ -1,4 +1,5 @@
 using HireGameDev.Domain.Enums;
+using HireGameDev.Domain.Rules;
 
 namespace HireGameDev.Application.Features.Candidates;
 
@@ -39,7 +40,8 @@ public sealed record CandidateSettingsSnapshot(
     bool MeetsApplyThreshold,
     bool MeetsDiscoverabilityThreshold,
     IReadOnlyList<BlockedStudioItem> BlockedStudios,
-    bool ShowPhoneToStudios = false)
+    bool ShowPhoneToStudios = false,
+    SalaryAmount? ExpectedSalary = null)
 {
     public bool IsActivelyVisibleInStudioSearch =>
         IsDiscoverable && MeetsDiscoverabilityThreshold;

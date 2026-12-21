@@ -214,10 +214,18 @@ public sealed class PortfolioLinkInputRow
 
 public sealed class Step5PreferencesInputModel
 {
-    [Required(ErrorMessage = "Expected CTC (₹ LPA) is required.")]
-    [Range(0.5, 500.0, ErrorMessage = "Expected CTC must be between 0.5 and 500 ₹ LPA.")]
-    [Display(Name = "Expected CTC (₹ LPA)")]
-    public decimal? ExpectedCtcLpa { get; set; }
+    [Required(ErrorMessage = "Expected compensation is required.")]
+    [Range(typeof(decimal), "0.01", "9999999999999999.99", ErrorMessage = "Expected compensation must be between 0.01 and 9,999,999,999,999,999.99.")]
+    [Display(Name = "Expected compensation")]
+    public decimal? ExpectedSalaryAmount { get; set; }
+
+    [Required(ErrorMessage = "Select a currency.")]
+    [Display(Name = "Currency")]
+    public string ExpectedSalaryCurrency { get; set; } = "INR";
+
+    [Required(ErrorMessage = "Select a pay period.")]
+    [Display(Name = "Pay period")]
+    public SalaryPeriod? ExpectedSalaryPeriod { get; set; } = SalaryPeriod.Yearly;
 
     [Range(0.0, 500.0, ErrorMessage = "Current CTC must be between 0 and 500 ₹ LPA.")]
     [Display(Name = "Current CTC (₹ LPA, optional)")]

@@ -48,7 +48,7 @@ public sealed class JobPostgresTests
         session.Db.Cities.Add(city);
         session.Db.Users.Add(new ApplicationUser { Id = userId, AccountType = AccountType.Candidate, UserName = "detail@example.com", Email = "detail@example.com" });
         await session.Db.SaveChangesAsync();
-        session.Db.CandidateProfiles.Add(new CandidateProfile { Id = candidateId, UserId = userId, CityId = city.Id, FullName = "Developer", Headline = "Game developer", Completeness = 100, IsDiscoverable = true, Phone = "+919999999999", CurrentCtcLpa = 12 });
+        session.Db.CandidateProfiles.Add(new CandidateProfile { Id = candidateId, UserId = userId, CityId = city.Id, FullName = "Developer", Headline = "Game developer", Completeness = 100, IsDiscoverable = true, Phone = "+919999999999", CurrentCtcLpa = 12, ExpectedCtcLpa = 20 });
         await session.Db.SaveChangesAsync();
         session.Db.CandidateExperiences.Add(new CandidateExperience { Id = Guid.NewGuid(), CandidateId = candidateId, CompanyName = "Public Studio", Title = "Developer", StartDate = new DateOnly(2020, 1, 1), IsCurrent = true });
         session.Db.CandidateEducation.Add(new CandidateEducation { Id = Guid.NewGuid(), CandidateId = candidateId, Institution = "School", Degree = "Degree" });
@@ -60,6 +60,17 @@ public sealed class JobPostgresTests
         var discovery = new StudioCandidateDiscoveryService(session.Db);
         var detail = await discovery.GetAsync(h.Owner, h.Studio, candidateId);
         Assert.True(detail.IsSuccess);
+        Assert.Null(detail.Value.ExpectedSalary); // Legacy expectations were not disclosed in discovery.
+        var candidate = await session.Db.CandidateProfiles.SingleAsync(c => c.Id == candidateId);
+        candidate.ExpectedSalaryAmount = 75m;
+        candidate.ExpectedSalaryCurrency = "USD";
+        candidate.ExpectedSalaryPeriod = SalaryPeriod.Hourly;
+        await session.Db.SaveChangesAsync();
+        detail = await discovery.GetAsync(h.Owner, h.Studio, candidateId);
+        Assert.True(detail.IsSuccess);
+        Assert.Equal(75m, detail.Value.ExpectedSalary!.Amount);
+        Assert.Equal("USD", detail.Value.ExpectedSalary.Currency);
+        Assert.Equal(SalaryPeriod.Hourly, detail.Value.ExpectedSalary.Period);
         Assert.Single(detail.Value.Experience); Assert.Single(detail.Value.Education); Assert.Single(detail.Value.Portfolio);
         Assert.Equal("Released Game", Assert.Single(detail.Value.Games).Name);
         var json = System.Text.Json.JsonSerializer.Serialize(detail.Value);

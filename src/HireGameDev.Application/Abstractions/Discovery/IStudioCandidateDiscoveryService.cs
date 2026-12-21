@@ -21,10 +21,12 @@ public sealed record CandidateDiscoveryExperience(string Company, string Title, 
 public sealed record CandidateDiscoveryEducation(string Institution, string Degree, string? Field, short? StartYear, short? EndYear);
 public sealed record CandidateDiscoveryPortfolio(string? Title, PortfolioLinkType LinkType, string Url);
 public sealed record CandidateDiscoveryGame(string Name, string Studio, string Role, short? ReleaseYear, string? StoreUrl);
+public sealed record CandidateDiscoverySalary(decimal Amount, string Currency, SalaryPeriod Period);
 public sealed record CandidateDiscoveryDetail(Guid Id, string Name, string Headline, DisciplineCategory Category,
     SeniorityLevel Seniority, decimal YearsExperience, string? City, CandidateAvailability Availability,
     bool OpenToRemote, bool WillingToRelocate, string? Bio, IReadOnlyList<CandidateDiscoverySkill> Skills)
 {
+    public CandidateDiscoverySalary? ExpectedSalary { get; init; }
     public IReadOnlyList<CandidateDiscoveryExperience> Experience { get; init; } = [];
     public IReadOnlyList<CandidateDiscoveryEducation> Education { get; init; } = [];
     public IReadOnlyList<CandidateDiscoveryPortfolio> Portfolio { get; init; } = [];

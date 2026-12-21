@@ -29,7 +29,8 @@ public sealed record CandidateProfileSnapshot(
     short Completeness,
     short OnboardingStep,
     bool IsDiscoverable,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    SalaryAmount? ExpectedSalary = null);
 
 public sealed record CandidateOnboardingState(
     Guid UserId,
@@ -52,7 +53,9 @@ public sealed record SaveCandidateExperienceCoreCommand(
 
 public sealed record SaveCandidatePreferencesCommand(
     Guid UserId,
-    decimal ExpectedCtcLpa,
+    decimal ExpectedSalaryAmount,
+    string ExpectedSalaryCurrency,
+    SalaryPeriod ExpectedSalaryPeriod,
     decimal? CurrentCtcLpa,
     bool ShowCurrentCtc,
     short NoticePeriodDays,

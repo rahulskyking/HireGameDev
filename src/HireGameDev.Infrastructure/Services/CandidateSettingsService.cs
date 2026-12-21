@@ -545,7 +545,8 @@ public sealed class CandidateSettingsService : ICandidateSettingsService
             MeetsApplyThreshold: breakdown.MeetsApplyThreshold,
             MeetsDiscoverabilityThreshold: breakdown.MeetsDiscoverabilityThreshold,
             BlockedStudios: blockedStudios,
-            ShowPhoneToStudios: profile.ShowPhoneToStudios);
+            ShowPhoneToStudios: profile.ShowPhoneToStudios,
+            ExpectedSalary: CandidateExpectedSalary.Resolve(profile));
     }
 
     private static int RankStudioSearchMatch(string name, string slug, string query)

@@ -264,12 +264,14 @@ internal sealed class CandidateProfileService : ICandidateProfileService
                 Error.Validation("CandidateProfile.Step1Required", "Complete Step 1 (Basics) before saving Preferences."));
         }
 
-        var normalizedExpected = decimal.Round(command.ExpectedCtcLpa, 2, MidpointRounding.AwayFromZero);
         var normalizedCurrent = command.CurrentCtcLpa.HasValue
             ? decimal.Round(command.CurrentCtcLpa.Value, 2, MidpointRounding.AwayFromZero)
             : (decimal?)null;
 
-        profile.ExpectedCtcLpa = normalizedExpected;
+        profile.ExpectedSalaryAmount = command.ExpectedSalaryAmount;
+        profile.ExpectedSalaryCurrency = command.ExpectedSalaryCurrency;
+        profile.ExpectedSalaryPeriod = command.ExpectedSalaryPeriod;
+        profile.ExpectedCtcLpa = null;
         profile.CurrentCtcLpa = normalizedCurrent;
         profile.ShowCurrentCtc = normalizedCurrent.HasValue && command.ShowCurrentCtc;
         profile.NoticePeriodDays = command.NoticePeriodDays;
@@ -290,7 +292,7 @@ internal sealed class CandidateProfileService : ICandidateProfileService
             ActorUserId: command.UserId,
             AfterData: new
             {
-                profile.ExpectedCtcLpa,
+                HasExpectedSalary = profile.ExpectedSalaryAmount.HasValue,
                 profile.ShowCurrentCtc,
                 profile.NoticePeriodDays,
                 profile.OpenToRemote,
@@ -369,6 +371,7 @@ internal sealed class CandidateProfileService : ICandidateProfileService
             Completeness: profile.Completeness,
             OnboardingStep: profile.OnboardingStep,
             IsDiscoverable: profile.IsDiscoverable,
-            UpdatedAt: profile.UpdatedAt);
+            UpdatedAt: profile.UpdatedAt,
+            ExpectedSalary: CandidateExpectedSalary.Resolve(profile));
     }
 }

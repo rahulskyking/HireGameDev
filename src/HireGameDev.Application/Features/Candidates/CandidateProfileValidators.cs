@@ -69,9 +69,16 @@ internal sealed class SaveCandidatePreferencesCommandValidator : AbstractValidat
         RuleFor(x => x.UserId)
             .NotEmpty();
 
-        RuleFor(x => x.ExpectedCtcLpa)
-            .GreaterThan(0m).WithMessage("Expected CTC (₹ LPA) must be greater than 0.")
-            .LessThanOrEqualTo(500m).WithMessage("Expected CTC (₹ LPA) must be 500 LPA or less.");
+        RuleFor(x => x.ExpectedSalaryAmount)
+            .GreaterThan(0m).WithMessage("Expected compensation must be greater than 0.")
+            .LessThanOrEqualTo(9999999999999999.99m).WithMessage("Expected compensation must not exceed 9,999,999,999,999,999.99.")
+            .Must(v => decimal.Round(v, 2) == v).WithMessage("Expected compensation can have at most two decimal places.");
+
+        RuleFor(x => x.ExpectedSalaryCurrency)
+            .Must(SupportedCurrencies.IsSupportedForNewEntry).WithMessage("Select a supported currency.");
+
+        RuleFor(x => x.ExpectedSalaryPeriod)
+            .IsInEnum().WithMessage("Select a valid pay period.");
 
         RuleFor(x => x.CurrentCtcLpa)
             .Must(v => v is null || (v.Value >= 0m && v.Value <= 500m))

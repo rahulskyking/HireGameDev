@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HireGameDev.Infrastructure.Services;
 
 // Discovery returns an explicit allowlist. Never return
-// phone, email, compensation, application snapshots, NDA credits or private files.
+// phone, email, current compensation, application snapshots, NDA credits or private files.
 internal sealed class StudioCandidateDiscoveryService(AppDbContext db) : IStudioCandidateDiscoveryService
 {
     private const int PageSize = 20;
@@ -72,6 +72,7 @@ internal sealed class StudioCandidateDiscoveryService(AppDbContext db) : IStudio
         var row = await Visible(actorUserId, studioId).Where(c => c.Id == candidateId)
             .Select(c => new { c.Id, c.FullName, c.Headline, c.PrimaryCategory, c.Seniority, c.YearsExperience,
                 City = c.City != null ? c.City.Name : null, c.Availability, c.OpenToRemote, c.WillingToRelocate, c.Bio,
+                c.ExpectedSalaryAmount, c.ExpectedSalaryCurrency, c.ExpectedSalaryPeriod,
                 Skills = (from cs in db.CandidateSkills.AsNoTracking() join skill in db.Skills.AsNoTracking() on cs.SkillId equals skill.Id
                     where cs.CandidateId == c.Id orderby skill.Name, skill.Id
                     select new CandidateDiscoverySkill(skill.Name, cs.Proficiency)).ToList()
@@ -108,8 +109,14 @@ internal sealed class StudioCandidateDiscoveryService(AppDbContext db) : IStudio
             ExternalUrlRules.TryNormalizeHttpsUrl(item.StoreUrl, out var safeUrl, out _) ? safeUrl : null)).ToArray();
         // Fail closed if access changed while constructing this live profile.
         if (!await visible.AnyAsync(cancellationToken)) return Result.Failure<CandidateDiscoveryDetail>(Missing());
+        // Only values saved through the new informed form are shown; legacy expectations
+        // were entered when discovery explicitly excluded compensation.
+        var salary = row.ExpectedSalaryAmount is > 0m && row.ExpectedSalaryPeriod.HasValue &&
+            SalaryAmount.TryCreate(row.ExpectedSalaryAmount.Value, row.ExpectedSalaryCurrency, row.ExpectedSalaryPeriod.Value, out var parsed)
+            ? parsed : null;
         return Result.Success(new CandidateDiscoveryDetail(row.Id, row.FullName, row.Headline, row.PrimaryCategory,
             row.Seniority, row.YearsExperience, row.City, row.Availability, row.OpenToRemote, row.WillingToRelocate, row.Bio, row.Skills)
-        { Experience = experience, Education = education, Portfolio = portfolio, Games = games });
+        { ExpectedSalary = salary is null ? null : new CandidateDiscoverySalary(salary.Amount, salary.Currency, salary.Period),
+          Experience = experience, Education = education, Portfolio = portfolio, Games = games });
     }
 }
