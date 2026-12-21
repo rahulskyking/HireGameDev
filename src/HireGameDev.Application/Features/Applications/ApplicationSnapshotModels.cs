@@ -1,4 +1,5 @@
 using HireGameDev.Domain.Enums;
+using System.Text.Json.Serialization;
 
 namespace HireGameDev.Application.Features.Applications;
 
@@ -9,7 +10,14 @@ public sealed record CandidateApplicationSnapshot(
     bool OpenToRemote, bool WillingToRelocate, short? NoticePeriodDays, decimal? ExpectedCtcLpa,
     decimal? CurrentCtcLpa, IReadOnlyList<ApplicationSkillSnapshot> Skills,
     IReadOnlyList<ApplicationExperienceSnapshot> Experience, IReadOnlyList<ApplicationEducationSnapshot> Education,
-    IReadOnlyList<ApplicationPortfolioSnapshot> Portfolio, IReadOnlyList<ApplicationGameSnapshot> ShippedGames);
+    IReadOnlyList<ApplicationPortfolioSnapshot> Portfolio, IReadOnlyList<ApplicationGameSnapshot> ShippedGames)
+{
+    // Null for historical INR/LPA snapshots; omitting null preserves their JSON shape.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ApplicationSalarySnapshot? ExpectedSalary { get; init; }
+}
+
+public sealed record ApplicationSalarySnapshot(decimal Amount, string Currency, SalaryPeriod Period);
 
 public sealed record ApplicationSkillSnapshot(string Name, SkillProficiency Proficiency, decimal? YearsUsed, short? LastUsedYear, bool IsPrimary);
 public sealed record ApplicationExperienceSnapshot(string Company, string Title, DateOnly StartDate, DateOnly? EndDate, bool IsCurrent, string? Description);

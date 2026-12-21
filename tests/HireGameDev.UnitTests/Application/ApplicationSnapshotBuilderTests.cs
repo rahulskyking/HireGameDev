@@ -1,5 +1,7 @@
 using HireGameDev.Application.Features.Applications;
 using HireGameDev.Domain.Entities;
+using HireGameDev.Domain.Enums;
+using System.Text.Json;
 using Xunit;
 
 namespace HireGameDev.UnitTests.Application;
@@ -28,6 +30,36 @@ public sealed class ApplicationSnapshotBuilderTests
         Assert.Null(credit.StoreUrl);
         Assert.Equal("pc", Assert.Single(credit.Platforms));
         Assert.Equal("Because", snapshot.Job.ScreeningAnswer);
+    }
+
+    [Fact]
+    public void Snapshot_PreservesLegacyShapeAndCopiesGlobalSalaryWithoutChangingCurrentPrivacy()
+    {
+        var studio = new StudioProfile { Id = Guid.NewGuid(), Name = "Studio" };
+        var job = new Job { StudioId = studio.Id, Title = "Developer" };
+        var candidate = new CandidateProfile { City = new City { Name = "Pune" }, ExpectedCtcLpa = 12m,
+            CurrentCtcLpa = 10m, ShowCurrentCtc = false };
+        var old = ApplicationSnapshotBuilder.Create(candidate, job, studio, null).Candidate;
+        Assert.Equal(12m, old.ExpectedCtcLpa);
+        Assert.Null(old.ExpectedSalary);
+        var oldJson = JsonSerializer.Serialize(old);
+        Assert.DoesNotContain("ExpectedSalary", oldJson);
+        Assert.Null(JsonSerializer.Deserialize<CandidateApplicationSnapshot>(oldJson)!.ExpectedSalary);
+
+        candidate.ExpectedSalaryAmount = 75m;
+        candidate.ExpectedSalaryCurrency = "USD";
+        candidate.ExpectedSalaryPeriod = SalaryPeriod.Hourly;
+        var global = ApplicationSnapshotBuilder.Create(candidate, job, studio, null).Candidate;
+        candidate.ExpectedSalaryAmount = 100m;
+        Assert.Null(global.ExpectedCtcLpa);
+        Assert.Null(global.CurrentCtcLpa);
+        Assert.Equal(75m, global.ExpectedSalary!.Amount);
+        Assert.Equal("USD", global.ExpectedSalary.Currency);
+        Assert.Equal(SalaryPeriod.Hourly, global.ExpectedSalary.Period);
+        var roundtrip = JsonSerializer.Deserialize<CandidateApplicationSnapshot>(JsonSerializer.Serialize(global));
+        Assert.Equal(global.ExpectedSalary, roundtrip!.ExpectedSalary);
+        candidate.ExpectedSalaryCurrency = null;
+        Assert.Throws<InvalidOperationException>(() => ApplicationSnapshotBuilder.Create(candidate, job, studio, null));
     }
 
     [Fact]

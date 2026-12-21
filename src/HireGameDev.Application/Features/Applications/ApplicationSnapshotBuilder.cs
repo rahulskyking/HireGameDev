@@ -1,4 +1,5 @@
 using HireGameDev.Domain.Entities;
+using HireGameDev.Domain.Rules;
 
 namespace HireGameDev.Application.Features.Applications;
 
@@ -45,12 +46,21 @@ public static class ApplicationSnapshotBuilder
                 x.Role, x.Platforms.ToArray(),
                 x.EngineSkillId.HasValue ? x.EngineSkill?.Name ?? throw new InvalidOperationException("Game engine must be loaded.") : null,
                 x.ReleaseYear, x.IsNda ? null : x.StoreUrl)).ToArray();
+        var hasGlobalExpectedSalary = candidate.ExpectedSalaryAmount.HasValue ||
+            candidate.ExpectedSalaryCurrency is not null || candidate.ExpectedSalaryPeriod.HasValue;
+        var expectedSalary = hasGlobalExpectedSalary ? CandidateExpectedSalary.Resolve(candidate)
+            ?? throw new InvalidOperationException("Candidate expected salary is incomplete or invalid.") : null;
+
         var profile = new CandidateApplicationSnapshot(
             candidate.FullName, candidate.Headline, candidate.PrimaryCategory, candidate.City.Name,
             candidate.Seniority, candidate.YearsExperience, candidate.Bio, candidate.Availability,
             candidate.OpenToRemote, candidate.WillingToRelocate, candidate.NoticePeriodDays,
-            candidate.ExpectedCtcLpa, candidate.ShowCurrentCtc ? candidate.CurrentCtcLpa : null,
-            skills, experience, education, portfolio, games);
+            hasGlobalExpectedSalary ? null : candidate.ExpectedCtcLpa, candidate.ShowCurrentCtc ? candidate.CurrentCtcLpa : null,
+            skills, experience, education, portfolio, games)
+        {
+            ExpectedSalary = expectedSalary is null ? null : new ApplicationSalarySnapshot(
+                expectedSalary.Amount, expectedSalary.Currency, expectedSalary.Period)
+        };
         return new ApplicationSnapshotDraft(CurrentVersion, profile,
             new JobApplicationSnapshot(job.Title, studio.Name, job.ScreeningQuestion, screeningAnswer), candidate.Phone);
     }

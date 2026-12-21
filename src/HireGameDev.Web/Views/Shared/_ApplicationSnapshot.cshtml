@@ -7,7 +7,7 @@
 <dt>Name</dt><dd>@c.FullName</dd><dt>Headline</dt><dd>@c.Headline</dd><dt>Discipline</dt><dd>@c.PrimaryCategory</dd><dt>City</dt><dd>@c.City</dd>
 <dt>Seniority</dt><dd>@c.Seniority</dd><dt>Experience</dt><dd>@c.YearsExperience years</dd><dt>Availability</dt><dd>@c.Availability</dd>
 <dt>Remote</dt><dd>@(c.OpenToRemote ? "Yes" : "No")</dd><dt>Relocation</dt><dd>@(c.WillingToRelocate ? "Yes" : "No")</dd>
-<dt>Notice period</dt><dd>@(c.NoticePeriodDays?.ToString() ?? "Not specified")</dd><dt>Expected CTC (LPA)</dt><dd>@(c.ExpectedCtcLpa?.ToString() ?? "Not shared")</dd>
+<dt>Notice period</dt><dd>@(c.NoticePeriodDays?.ToString() ?? "Not specified")</dd><dt>Expected compensation</dt><dd>@(c.ExpectedSalary is { } salary ? $"{salary.Currency} {salary.Amount:0.##} / {salary.Period.ToString().ToLowerInvariant()}" : c.ExpectedCtcLpa.HasValue ? $"₹ {c.ExpectedCtcLpa:0.##} LPA" : "Not shared")</dd>
 <dt>Current CTC (LPA)</dt><dd>@(c.CurrentCtcLpa?.ToString() ?? "Not shared")</dd><dt>Phone</dt><dd>@(Model.Phone ?? "Not shared at this stage")</dd>
 </dl><h3>Bio</h3><p class="ap-text">@(c.Bio ?? "Not provided")</p>
 <h3>Skills</h3><ul>@foreach (var x in c.Skills) { <li>@x.Name · @x.Proficiency · @(x.YearsUsed?.ToString() ?? "—") years · last used @(x.LastUsedYear?.ToString() ?? "—") · @(x.IsPrimary ? "Primary" : "Additional")</li> }</ul>
