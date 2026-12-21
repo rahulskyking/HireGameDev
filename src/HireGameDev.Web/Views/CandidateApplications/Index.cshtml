@@ -14,7 +14,7 @@
     @if (TempData["ApplicationMessage"] is string message) { <p class="ap-note" role="status">@message</p> }
     @if (usage is not null)
     {
-        <div class="ap-application-usage"><strong>@usage.Used / @(usage.Limit?.ToString() ?? "unlimited") applications used</strong><span> in the last @usage.WindowDays days. Withdrawn applications still count.</span>@if (usage.Plan is not null) { <span> Plan: @usage.Plan.</span> }@if (usage.NextAvailableAt.HasValue) { <span> Next available: @usage.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC.</span> }</div>
+        <div class="ap-application-usage"><strong>@usage.Used / @(usage.Limit?.ToString() ?? "unlimited") applications used</strong><span> in the last @usage.WindowDays days. Withdrawn applications still count.</span>@if (usage.Plan is not null) { <span> Plan: @usage.Plan.</span> }@if (usage.NextAvailableAt.HasValue) { <span> Next available: <time data-local-time="datetime" datetime="@usage.NextAvailableAt.Value.ToUniversalTime().ToString("O")">@usage.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC</time>.</span> }</div>
     }
     <div class="ap-applications-toolbar">
         <form asp-action="Index" method="get" class="ap-applications-filter">

@@ -27,7 +27,7 @@
     }
     @if (usage is not null)
     {
-        <p class="ap-note">@usage.Used / @(usage.Limit?.ToString() ?? "unlimited") applications used in the last @usage.WindowDays days. This is checked again when you submit.@if (usage.NextAvailableAt.HasValue) { <span> Next available: @usage.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC.</span> }</p>
+        <p class="ap-note">@usage.Used / @(usage.Limit?.ToString() ?? "unlimited") applications used in the last @usage.WindowDays days. This is checked again when you submit.@if (usage.NextAvailableAt.HasValue) { <span> Next available: <time data-local-time="datetime" datetime="@usage.NextAvailableAt.Value.ToUniversalTime().ToString("O")">@usage.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC</time>.</span> }</p>
     }
     <section class="ap-card ap-review-consent" aria-labelledby="consent-heading">
         <div><h2 id="consent-heading">Consent and submit</h2><p>@Model.Offer.ConsentText</p><p class="ap-muted">Review expires at @Model.Offer.ExpiresAt.ToString("u"). If your profile or the job changes, you will need to review again.</p></div>

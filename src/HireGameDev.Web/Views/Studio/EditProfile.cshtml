@@ -241,7 +241,7 @@
             <div class="c-card studio-profile-footer" style="padding: 16px 20px;">
                 <div class="p-sg-row" style="justify-content: space-between; gap: 12px;">
                     <span class="c-hint">
-                        Last updated @s.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy, HH:mm 'UTC'")
+                        Last updated <time data-local-time="datetime" datetime="@s.UpdatedAt.ToUniversalTime().ToString("O")">@s.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC</time>
                     </span>
                     <button type="submit" class="c-btn c-btn--primary c-btn--lg">
                         Save profile

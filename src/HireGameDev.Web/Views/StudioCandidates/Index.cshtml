@@ -43,7 +43,7 @@
             </details>
         </form>
         <div class="jb-layout"><section class="jb-stack" aria-labelledby="candidate-results-heading">
-            @if (searchQuota?.Enabled == true) { <p class="jb-muted">@searchQuota.Used / @searchQuota.Limit studio searches used in the last 24 hours. Unfiltered browsing and refreshing or paging the current search do not use another search.@if (searchQuota.NextAvailableAt.HasValue) { <span> Next search available: @searchQuota.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC.</span> }</p> }
+            @if (searchQuota?.Enabled == true) { <p class="jb-muted">@searchQuota.Used / @searchQuota.Limit studio searches used in the last 24 hours. Unfiltered browsing and refreshing or paging the current search do not use another search.@if (searchQuota.NextAvailableAt.HasValue) { <span> Next search available: <time data-local-time="datetime" datetime="@searchQuota.NextAvailableAt.Value.ToUniversalTime().ToString("O")">@searchQuota.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC</time>.</span> }</p> }
             <div class="jb-results-head"><h2 id="candidate-results-heading">Candidate profiles</h2><span class="jb-muted">Page @Model.Results.Page</span></div>
             <p class="jb-muted">Profiles are self-reported and may change. Only profiles available to your studio are shown; contact details stay private.</p>
             @if (Model.Results.Items.Count == 0)

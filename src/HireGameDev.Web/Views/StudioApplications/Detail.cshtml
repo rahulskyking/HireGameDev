@@ -16,7 +16,7 @@
     @if (TempData["ApplicationMessage"] is string message) { <div class="ar-notice" role="status">@message</div> }
     <header class="ar-profile">
         <div class="ar-profile-main"><div class="ar-avatar" aria-hidden="true">@initial</div><div class="ar-identity"><h1 class="ar-eyebrow">Applicant snapshot</h1><h2 class="ar-name">@candidate.FullName</h2><p class="ar-headline">@candidate.Headline</p><div class="ar-profile-meta"><span>@candidate.PrimaryCategory</span><span>@candidate.City</span><span>@candidate.YearsExperience years experience</span></div></div></div>
-        <div class="ar-profile-status"><span class="ar-eyebrow">APPLICATION STATUS</span><span class="ap-status" data-status="@application.Status">@application.Status</span><span>Applied @application.SubmittedAt.ToUniversalTime().ToString("dd MMM yyyy") · UTC</span></div>
+        <div class="ar-profile-status"><span class="ar-eyebrow">APPLICATION STATUS</span><span class="ap-status" data-status="@application.Status">@application.Status</span><span>Applied <time data-local-time="date" datetime="@application.SubmittedAt.ToUniversalTime().ToString("O")">@application.SubmittedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</time></span></div>
     </header>
     <div class="ar-context"><span class="ar-context-icon" aria-hidden="true">↗</span><div><span>APPLIED FOR</span><strong>@application.Job.JobTitle</strong><small>@application.Job.StudioName</small></div><p>Submitted profile snapshot · Confidential</p></div>
     <div class="ar-layout">

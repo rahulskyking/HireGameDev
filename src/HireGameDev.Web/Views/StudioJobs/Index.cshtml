@@ -72,7 +72,7 @@
             else
             {
                 <div class="swj-job-list">@foreach (var job in Model.Jobs.Items) { var title = string.IsNullOrWhiteSpace(job.Title) ? "Untitled draft" : job.Title;
-                    <article class="swj-job" data-search-job data-job-title="@title"><div class="swj-job-info"><div class="swj-job-meta"><span class="swj-badge" data-status="@job.Status">@job.Status</span><span>Updated @job.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</span></div><h3><a asp-action="Manage" asp-route-id="@job.Id" asp-route-studioId="@Model.Studio.StudioId">@title</a></h3><p>Expires @(job.ExpiresAt?.ToUniversalTime().ToString("dd MMM yyyy") ?? "when published")</p></div>
+                    <article class="swj-job" data-search-job data-job-title="@title"><div class="swj-job-info"><div class="swj-job-meta"><span class="swj-badge" data-status="@job.Status">@job.Status</span><span>Updated <time data-local-time="date" datetime="@job.UpdatedAt.ToUniversalTime().ToString("O")">@job.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</time></span></div><h3><a asp-action="Manage" asp-route-id="@job.Id" asp-route-studioId="@Model.Studio.StudioId">@title</a></h3><p>Expires @if (job.ExpiresAt.HasValue) { <time data-local-time="date" datetime="@job.ExpiresAt.Value.ToUniversalTime().ToString("O")">@job.ExpiresAt.Value.ToUniversalTime().ToString("dd MMM yyyy") UTC</time> } else { <span>when published</span> }</p></div>
                         <div class="swj-job-actions">@if (canViewApplicants) { <a asp-controller="StudioApplications" asp-action="Index" asp-route-jobId="@job.Id" asp-route-studioId="@Model.Studio.StudioId" aria-label="View applicants for @title">Applicants</a> }<a class="swj-manage" asp-action="Manage" asp-route-id="@job.Id" asp-route-studioId="@Model.Studio.StudioId" aria-label="Manage @title">Manage job →</a></div>
                     </article>
                 }</div>
@@ -83,7 +83,7 @@
 
         @if (planUsage is not null)
         {
-            <details class="swj-usage"><summary><span>Plan &amp; job usage</span><span>@planUsage.Occupied / @(planUsage.Limit?.ToString() ?? "unlimited") slots</span></summary><div><p><strong>@planUsage.Plan plan</strong> · Unexpired active, paused and full jobs use slots.</p>@if (planUsage.Postings is { } posting) { <p>@posting.Used / @(posting.Limit?.ToString() ?? "unlimited") postings used in the last 30 days. First publication and renewal count; closing a job does not refund a posting. @if (posting.NextAvailableAt.HasValue) { <span>Next posting available: @posting.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC.</span> } else if (posting.Limit == 0) { <span>The posting allowance is currently zero.</span> }</p> }<p>Limits are checked again when you act.</p></div></details>
+            <details class="swj-usage"><summary><span>Plan &amp; job usage</span><span>@planUsage.Occupied / @(planUsage.Limit?.ToString() ?? "unlimited") slots</span></summary><div><p><strong>@planUsage.Plan plan</strong> · Unexpired active, paused and full jobs use slots.</p>@if (planUsage.Postings is { } posting) { <p>@posting.Used / @(posting.Limit?.ToString() ?? "unlimited") postings used in the last 30 days. First publication and renewal count; closing a job does not refund a posting. @if (posting.NextAvailableAt.HasValue) { <span>Next posting available: <time data-local-time="datetime" datetime="@posting.NextAvailableAt.Value.ToUniversalTime().ToString("O")">@posting.NextAvailableAt.Value.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC</time>.</span> } else if (posting.Limit == 0) { <span>The posting allowance is currently zero.</span> }</p> }<p>Limits are checked again when you act.</p></div></details>
         }
 
         }
@@ -100,7 +100,7 @@
 
         <section class="swj-section swj-activity" aria-labelledby="activity-heading"><div class="swj-section-heading"><div><p class="swj-kicker">UPDATES</p><h2 id="activity-heading">Recent activity</h2><p>Job updates in the current list.</p></div></div>
             @if (Model.Jobs.Items.Count == 0) { <p>No job updates in this view yet.</p> }
-            else { <ul>@foreach (var item in Model.Jobs.Items.OrderByDescending(x => x.UpdatedAt).Take(5)) { <li><a asp-action="Manage" asp-route-id="@item.Id" asp-route-studioId="@Model.Studio.StudioId">@(string.IsNullOrWhiteSpace(item.Title) ? "Untitled draft" : item.Title)</a><span>@item.Status</span><time datetime="@item.UpdatedAt.ToString("O")">@item.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</time></li> }</ul> }
+            else { <ul>@foreach (var item in Model.Jobs.Items.OrderByDescending(x => x.UpdatedAt).Take(5)) { <li><a asp-action="Manage" asp-route-id="@item.Id" asp-route-studioId="@Model.Studio.StudioId">@(string.IsNullOrWhiteSpace(item.Title) ? "Untitled draft" : item.Title)</a><span>@item.Status</span><time data-local-time="date" datetime="@item.UpdatedAt.ToUniversalTime().ToString("O")">@item.UpdatedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</time></li> }</ul> }
         </section>
         }
     </div>
