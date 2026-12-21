@@ -62,7 +62,7 @@ else { <h2>Save for later</h2><p>Saving jobs is available to active developer ac
 </section>
 <section class="jb-panel jb-job-details" aria-labelledby="job-details-heading">
 <h2 id="job-details-heading">Job details</h2>
-<dl><div><dt>Seniority</dt><dd>@detail.SeniorityMin – @detail.SeniorityMax</dd></div><div><dt>Openings</dt><dd>@detail.Openings</dd></div><div><dt>Notice period</dt><dd>@(detail.MaxNoticeDays.HasValue ? $"Up to {detail.MaxNoticeDays} days" : "Not specified")</dd></div><div><dt>Published</dt><dd><time datetime="@job.PublishedAt.ToString("O")">@job.PublishedAt.ToString("dd MMM yyyy")</time></dd></div><div><dt>Closes</dt><dd><time datetime="@job.ExpiresAt.ToString("O")">@job.ExpiresAt.ToString("dd MMM yyyy, HH:mm") UTC</time></dd></div></dl>
+<dl><div><dt>Seniority</dt><dd>@detail.SeniorityMin – @detail.SeniorityMax</dd></div><div><dt>Openings</dt><dd>@detail.Openings</dd></div><div><dt>Notice period</dt><dd>@(detail.MaxNoticeDays.HasValue ? $"Up to {detail.MaxNoticeDays} days" : "Not specified")</dd></div><div><dt>Published</dt><dd><time data-local-time="date" datetime="@job.PublishedAt.ToUniversalTime().ToString("O")">@job.PublishedAt.ToUniversalTime().ToString("dd MMM yyyy") UTC</time></dd></div><div><dt>Closes</dt><dd><time data-local-time="datetime" datetime="@job.ExpiresAt.ToUniversalTime().ToString("O")">@job.ExpiresAt.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC</time></dd></div></dl>
 </section>
 <section class="jb-panel jb-studio-context" aria-labelledby="studio-context-heading">
     <div><h2 id="studio-context-heading">About @job.Studio.Name</h2><span class="jb-verified">✓ Verified studio</span></div>

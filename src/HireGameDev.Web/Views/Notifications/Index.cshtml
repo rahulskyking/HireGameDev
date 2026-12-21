@@ -18,7 +18,7 @@
                 _ => (string?)null
             };
             <article class="notification-item @(item.IsRead ? "" : "notification-item--unread")">
-                <div class="notification-body"><div class="notification-title"><strong>@message</strong>@if (!item.IsRead) { <span class="c-badge c-badge--accent">Unread</span> }</div><time class="jb-muted" datetime="@item.CreatedAt.ToUniversalTime().ToString("O")">@item.CreatedAt.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC</time></div>
+                <div class="notification-body"><div class="notification-title"><strong>@message</strong>@if (!item.IsRead) { <span class="c-badge c-badge--accent">Unread</span> }</div><time class="jb-muted" data-local-time="datetime" datetime="@item.CreatedAt.ToUniversalTime().ToString("O")">@item.CreatedAt.ToUniversalTime().ToString("dd MMM yyyy, HH:mm") UTC</time></div>
                 <div class="notification-actions">@if (target is not null) { <a href="@target" aria-label="View update: @message">View update →</a> }@if (!item.IsRead) { <form asp-action="Read" asp-route-id="@item.Id" method="post"><button type="submit" class="c-btn c-btn--ghost c-btn--sm" aria-label="Mark as read: @message">Mark as read</button></form> }</div>
             </article>
         }
