@@ -13,6 +13,9 @@ public sealed class StudioProfile : IAuditableEntity, ISoftDeletable
 
     public string Slug { get; set; } = string.Empty;
 
+    // Reserved for global salary rollout; existing job amounts remain INR.
+    public string DefaultCurrency { get; set; } = "INR";
+
     /// <summary>
     /// Normalized relative object key under <c>StorageVisibility.Public</c>
     /// (for example, <c>logos/4c2b...a9.webp</c>).

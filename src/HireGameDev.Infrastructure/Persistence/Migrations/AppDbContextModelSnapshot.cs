@@ -1636,6 +1636,13 @@ namespace HireGameDev.Infrastructure.Persistence.Migrations
                         .HasColumnName("culture_tags")
                         .HasDefaultValueSql("'{}'::text[]");
 
+                    b.Property<string>("DefaultCurrency")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasColumnName("default_currency")
+                        .HasDefaultValueSql("'INR'");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamptz")
                         .HasColumnName("deleted_at");
@@ -1811,6 +1818,8 @@ namespace HireGameDev.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_studio_profiles_apps_90d", "apps_90d >= 0");
 
                             t.HasCheckConstraint("ck_studio_profiles_culture_tags", "cardinality(culture_tags) <= 6 AND culture_tags <@ ARRAY['remote_friendly', 'hybrid_work', 'flexible_hours', 'no_crunch', 'indie_spirit', 'original_ip', 'co_dev_partner', 'learning_budget', 'health_insurance', 'relocation_support', 'revenue_share', 'diverse_inclusive']::text[]");
+
+                            t.HasCheckConstraint("ck_studio_profiles_default_currency", "default_currency ~ '^[A-Z]{3}$'");
 
                             t.HasCheckConstraint("ck_studio_profiles_description_len", "description IS NULL OR char_length(description) <= 3000");
 

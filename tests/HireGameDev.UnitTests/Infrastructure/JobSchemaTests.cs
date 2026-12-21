@@ -64,5 +64,11 @@ public sealed class JobSchemaTests
             skills.FindPrimaryKey()!.Properties.Select(p => p.Name).ToArray());
         var studio = model.FindEntityType(typeof(StudioProfile))!;
         Assert.Contains(studio.GetCheckConstraints(), c => c.Name == "ck_studio_profiles_suspension");
+        Assert.Contains(studio.GetCheckConstraints(), c => c.Name == "ck_studio_profiles_default_currency");
+        var currency = studio.FindProperty(nameof(StudioProfile.DefaultCurrency))!;
+        Assert.False(currency.IsNullable);
+        Assert.Equal("default_currency", currency.GetColumnName());
+        Assert.Equal("'INR'", currency.GetDefaultValueSql());
+        Assert.Equal("INR", new StudioProfile().DefaultCurrency);
     }
 }

@@ -13,6 +13,7 @@ internal sealed class StudioProfileConfiguration : IEntityTypeConfiguration<Stud
     {
         builder.ToTable("studio_profiles", t =>
         {
+            t.HasCheckConstraint("ck_studio_profiles_default_currency", "default_currency ~ '^[A-Z]{3}$'");
             t.HasCheckConstraint("ck_studio_profiles_suspension", "(suspended_at IS NULL AND suspended_by_user_id IS NULL AND suspension_reason IS NULL) OR (suspended_at IS NOT NULL AND suspended_by_user_id IS NOT NULL AND suspension_reason IS NOT NULL AND char_length(btrim(suspension_reason)) BETWEEN 1 AND 1000)");
             t.HasCheckConstraint(
                 "ck_studio_profiles_name_len",
@@ -97,6 +98,11 @@ internal sealed class StudioProfileConfiguration : IEntityTypeConfiguration<Stud
             .HasDefaultValueSql("gen_random_uuid()");
 
         builder.Property(s => s.OwnerUserId)
+            .IsRequired();
+
+        builder.Property(s => s.DefaultCurrency)
+            .HasColumnType("text")
+            .HasDefaultValueSql("'INR'")
             .IsRequired();
 
         builder.Property(s => s.Name)
