@@ -19,6 +19,13 @@ public sealed class ApplicationSchemaTests
             .UseNpgsql("Host=localhost;Database=schema_only;Username=schema_only")
             .UseSnakeCaseNamingConvention().Options, new SystemClock());
         var model = db.GetService<IDesignTimeModel>().Model;
+        var candidate = model.FindEntityType(typeof(CandidateProfile))!;
+        Assert.True(candidate.FindProperty(nameof(CandidateProfile.ExpectedSalaryAmount))!.IsNullable);
+        Assert.Equal("numeric(18,2)", candidate.FindProperty(nameof(CandidateProfile.ExpectedSalaryAmount))!.GetColumnType());
+        Assert.True(candidate.FindProperty(nameof(CandidateProfile.ExpectedSalaryCurrency))!.IsNullable);
+        Assert.True(candidate.FindProperty(nameof(CandidateProfile.ExpectedSalaryPeriod))!.IsNullable);
+        Assert.Equal("hourly", candidate.FindProperty(nameof(CandidateProfile.ExpectedSalaryPeriod))!.GetValueConverter()!.ConvertToProvider(SalaryPeriod.Hourly));
+        Assert.Contains(candidate.GetCheckConstraints(), c => c.Name == "ck_candidate_profiles_expected_salary");
         var application = model.FindEntityType(typeof(JobApplication))!;
         Assert.Equal("applications", application.GetTableName());
         Assert.Contains(application.GetIndexes(), i => i.IsUnique &&

@@ -407,6 +407,18 @@ namespace HireGameDev.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("full_name");
 
+                    b.Property<decimal?>("ExpectedSalaryAmount")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("expected_salary_amount");
+
+                    b.Property<string>("ExpectedSalaryCurrency")
+                        .HasColumnType("text")
+                        .HasColumnName("expected_salary_currency");
+
+                    b.Property<string>("ExpectedSalaryPeriod")
+                        .HasColumnType("text")
+                        .HasColumnName("expected_salary_period");
+
                     b.Property<string>("Headline")
                         .IsRequired()
                         .HasColumnType("text")
@@ -523,6 +535,8 @@ namespace HireGameDev.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_candidate_profiles_current_ctc_lpa", "current_ctc_lpa IS NULL OR current_ctc_lpa >= 0");
 
                             t.HasCheckConstraint("ck_candidate_profiles_expected_ctc_lpa", "expected_ctc_lpa IS NULL OR expected_ctc_lpa > 0");
+
+                            t.HasCheckConstraint("ck_candidate_profiles_expected_salary", "(expected_salary_amount IS NULL AND expected_salary_currency IS NULL AND expected_salary_period IS NULL) OR (expected_salary_amount IS NOT NULL AND expected_salary_amount > 0 AND expected_salary_currency IS NOT NULL AND expected_salary_currency ~ '^[A-Z]{3}$' AND expected_salary_period IS NOT NULL AND expected_salary_period IN ('hourly', 'monthly', 'yearly'))");
 
                             t.HasCheckConstraint("ck_candidate_profiles_full_name_len", "char_length(btrim(full_name)) BETWEEN 2 AND 80");
 

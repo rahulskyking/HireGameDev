@@ -46,6 +46,10 @@ internal sealed class CandidateProfileConfiguration : IEntityTypeConfiguration<C
                 "expected_ctc_lpa IS NULL OR expected_ctc_lpa > 0");
 
             t.HasCheckConstraint(
+                "ck_candidate_profiles_expected_salary",
+                "(expected_salary_amount IS NULL AND expected_salary_currency IS NULL AND expected_salary_period IS NULL) OR (expected_salary_amount IS NOT NULL AND expected_salary_amount > 0 AND expected_salary_currency IS NOT NULL AND expected_salary_currency ~ '^[A-Z]{3}$' AND expected_salary_period IS NOT NULL AND expected_salary_period IN ('hourly', 'monthly', 'yearly'))");
+
+            t.HasCheckConstraint(
                 "ck_candidate_profiles_notice_period_days",
                 "notice_period_days IS NULL OR notice_period_days IN (0, 15, 30, 45, 60, 90)");
 
@@ -123,6 +127,16 @@ internal sealed class CandidateProfileConfiguration : IEntityTypeConfiguration<C
 
         builder.Property(c => c.ExpectedCtcLpa)
             .HasColumnType("numeric(6,2)");
+
+        builder.Property(c => c.ExpectedSalaryAmount)
+            .HasColumnType("numeric(18,2)");
+
+        builder.Property(c => c.ExpectedSalaryCurrency)
+            .HasColumnType("text");
+
+        builder.Property(c => c.ExpectedSalaryPeriod)
+            .HasConversion(new SnakeCaseEnumValueConverter<SalaryPeriod>())
+            .HasColumnType("text");
 
         builder.Property(c => c.NoticePeriodDays)
             .HasColumnType("smallint");

@@ -47,6 +47,12 @@ public sealed class CandidateProfile : IAuditableEntity, ISoftDeletable
     /// </summary>
     public decimal? ExpectedCtcLpa { get; set; }
 
+    // Reserved for the global salary rollout. Legacy INR/LPA remains authoritative
+    // until all writers, snapshots and authorized studio reads switch together.
+    public decimal? ExpectedSalaryAmount { get; set; }
+    public string? ExpectedSalaryCurrency { get; set; }
+    public SalaryPeriod? ExpectedSalaryPeriod { get; set; }
+
     /// <summary>
     /// Notice period in days (0, 15, 30, 45, 60, 90). Nullable on Step 1-4 onboarding drafts; required in Step 5.
     /// </summary>
