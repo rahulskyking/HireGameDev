@@ -26,6 +26,11 @@ public sealed class ApplicationSchemaTests
         Assert.True(candidate.FindProperty(nameof(CandidateProfile.ExpectedSalaryPeriod))!.IsNullable);
         Assert.Equal("hourly", candidate.FindProperty(nameof(CandidateProfile.ExpectedSalaryPeriod))!.GetValueConverter()!.ConvertToProvider(SalaryPeriod.Hourly));
         Assert.Contains(candidate.GetCheckConstraints(), c => c.Name == "ck_candidate_profiles_expected_salary");
+        Assert.True(candidate.FindProperty(nameof(CandidateProfile.CurrentSalaryAmount))!.IsNullable);
+        Assert.Equal("numeric(18,2)", candidate.FindProperty(nameof(CandidateProfile.CurrentSalaryAmount))!.GetColumnType());
+        Assert.True(candidate.FindProperty(nameof(CandidateProfile.CurrentSalaryCurrency))!.IsNullable);
+        Assert.Equal("hourly", candidate.FindProperty(nameof(CandidateProfile.CurrentSalaryPeriod))!.GetValueConverter()!.ConvertToProvider(SalaryPeriod.Hourly));
+        Assert.Contains(candidate.GetCheckConstraints(), c => c.Name == "ck_candidate_profiles_current_salary");
         var application = model.FindEntityType(typeof(JobApplication))!;
         Assert.Equal("applications", application.GetTableName());
         Assert.Contains(application.GetIndexes(), i => i.IsUnique &&

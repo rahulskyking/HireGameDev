@@ -109,11 +109,27 @@
                     </label>
                 </div>
                 <div class="settings-subsection" data-current-ctc-group>
-                    <div class="settings-subsection-title"><h3>Current compensation</h3><span class="c-badge @(f.CurrentCtcLpa.HasValue && f.ShowCurrentCtc ? "c-badge--info" : "c-badge--neutral")" data-current-ctc-status-badge>@(f.CurrentCtcLpa.HasValue && f.ShowCurrentCtc ? "Included in future application snapshots" : "Not included in future snapshots")</span></div>
-                    <div class="c-field settings-field">
-                        <label asp-for="PrivacyForm.CurrentCtcLpa" class="c-label">Current CTC (&#8377; LPA, optional)</label>
-                        <input asp-for="PrivacyForm.CurrentCtcLpa" type="number" step="0.01" min="0" max="500" placeholder="e.g. 16.5" class="c-input" data-current-ctc-input />
-                        <span asp-validation-for="PrivacyForm.CurrentCtcLpa" class="c-field__error"></span>
+                    <div class="settings-subsection-title"><h3>Current compensation</h3><span class="c-badge @(f.CurrentSalaryAmount.HasValue && f.ShowCurrentCtc ? "c-badge--info" : "c-badge--neutral")" data-current-ctc-status-badge>@(f.CurrentSalaryAmount.HasValue && f.ShowCurrentCtc ? "Included in future application snapshots" : "Not included in future snapshots")</span></div>
+                    <input type="hidden" name="PrivacyForm.CurrentSalaryFormVersion" value="true" />
+                    <div class="settings-current-salary-grid">
+                        <div class="c-field settings-field">
+                            <label asp-for="PrivacyForm.CurrentSalaryCurrency" class="c-label">Currency</label>
+                            <select asp-for="PrivacyForm.CurrentSalaryCurrency" class="c-select" data-native-search="true">
+                                @if (!SupportedCurrencies.IsSupportedForNewEntry(f.CurrentSalaryCurrency)) { <option value="@f.CurrentSalaryCurrency">@f.CurrentSalaryCurrency (choose another)</option> }
+                                @foreach (var currency in SupportedCurrencies.All) { <option value="@currency.Code">@currency.Code — @currency.Name</option> }
+                            </select>
+                            <span asp-validation-for="PrivacyForm.CurrentSalaryCurrency" class="c-field__error"></span>
+                        </div>
+                        <div class="c-field settings-field">
+                            <label asp-for="PrivacyForm.CurrentSalaryAmount" class="c-label">Amount (optional)</label>
+                            <input asp-for="PrivacyForm.CurrentSalaryAmount" type="number" step="0.01" min="0" max="9999999999999999.99" class="c-input" data-current-ctc-input />
+                            <span asp-validation-for="PrivacyForm.CurrentSalaryAmount" class="c-field__error"></span>
+                        </div>
+                        <div class="c-field settings-field">
+                            <label asp-for="PrivacyForm.CurrentSalaryPeriod" class="c-label">Pay period</label>
+                            <select asp-for="PrivacyForm.CurrentSalaryPeriod" class="c-select"><option value="">Select pay period</option><option value="@SalaryPeriod.Hourly">Per hour</option><option value="@SalaryPeriod.Monthly">Per month</option><option value="@SalaryPeriod.Yearly">Per year</option></select>
+                            <span asp-validation-for="PrivacyForm.CurrentSalaryPeriod" class="c-field__error"></span>
+                        </div>
                     </div>
                     <label class="settings-check">
                         <input asp-for="PrivacyForm.ShowCurrentCtc" type="checkbox" data-show-current-ctc-check />

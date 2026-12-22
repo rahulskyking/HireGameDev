@@ -63,6 +63,32 @@ public sealed class ApplicationSnapshotBuilderTests
     }
 
     [Fact]
+    public void Snapshot_GlobalCurrentSalary_RequiresOptInAndKeepsHistoricalSnapshot()
+    {
+        var studio = new StudioProfile { Id = Guid.NewGuid(), Name = "Studio" };
+        var job = new Job { StudioId = studio.Id, Title = "Developer" };
+        var candidate = new CandidateProfile { City = new City { Name = "Pune" }, CurrentCtcLpa = 12m, ShowCurrentCtc = true };
+        var old = ApplicationSnapshotBuilder.Create(candidate, job, studio, null).Candidate;
+        candidate.CurrentSalaryAmount = 75m;
+        candidate.CurrentSalaryCurrency = "USD";
+        candidate.CurrentSalaryPeriod = SalaryPeriod.Hourly;
+        candidate.ShowCurrentCtc = false;
+        var hidden = ApplicationSnapshotBuilder.Create(candidate, job, studio, null).Candidate;
+        Assert.Null(hidden.CurrentSalary);
+        Assert.Null(hidden.CurrentCtcLpa);
+        candidate.ShowCurrentCtc = true;
+        var shared = ApplicationSnapshotBuilder.Create(candidate, job, studio, null).Candidate;
+        Assert.Equal(75m, shared.CurrentSalary!.Amount);
+        Assert.Equal("USD", shared.CurrentSalary.Currency);
+        Assert.Equal(SalaryPeriod.Hourly, shared.CurrentSalary.Period);
+        Assert.Null(shared.CurrentCtcLpa);
+        Assert.Equal(12m, old.CurrentCtcLpa);
+        Assert.Null(JsonSerializer.Deserialize<CandidateApplicationSnapshot>(JsonSerializer.Serialize(old))!.CurrentSalary);
+        candidate.CurrentSalaryCurrency = null;
+        Assert.Throws<InvalidOperationException>(() => ApplicationSnapshotBuilder.Create(candidate, job, studio, null));
+    }
+
+    [Fact]
     public void Snapshot_CopiesOnlyOptedInCtc_AndFailsClosedForMissingReferences()
     {
         var studio = new StudioProfile { Id = Guid.NewGuid(), Name = "Studio" };

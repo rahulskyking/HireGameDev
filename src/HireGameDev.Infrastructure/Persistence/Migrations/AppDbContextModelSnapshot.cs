@@ -394,6 +394,10 @@ namespace HireGameDev.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(6,2)")
                         .HasColumnName("current_ctc_lpa");
 
+                    b.Property<decimal?>("CurrentSalaryAmount").HasColumnType("numeric(18,2)").HasColumnName("current_salary_amount");
+                    b.Property<string>("CurrentSalaryCurrency").HasColumnType("text").HasColumnName("current_salary_currency");
+                    b.Property<string>("CurrentSalaryPeriod").HasColumnType("text").HasColumnName("current_salary_period");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamptz")
                         .HasColumnName("deleted_at");
@@ -533,6 +537,8 @@ namespace HireGameDev.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_candidate_profiles_completeness", "completeness >= 0 AND completeness <= 100");
 
                             t.HasCheckConstraint("ck_candidate_profiles_current_ctc_lpa", "current_ctc_lpa IS NULL OR current_ctc_lpa >= 0");
+
+                            t.HasCheckConstraint("ck_candidate_profiles_current_salary", "(current_salary_amount IS NULL AND current_salary_currency IS NULL AND current_salary_period IS NULL) OR (current_salary_amount IS NOT NULL AND current_salary_amount >= 0 AND current_salary_currency IS NOT NULL AND current_salary_currency ~ '^[A-Z]{3}$' AND current_salary_period IS NOT NULL AND current_salary_period IN ('hourly', 'monthly', 'yearly'))");
 
                             t.HasCheckConstraint("ck_candidate_profiles_expected_ctc_lpa", "expected_ctc_lpa IS NULL OR expected_ctc_lpa > 0");
 

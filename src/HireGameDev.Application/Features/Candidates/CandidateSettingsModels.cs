@@ -41,7 +41,8 @@ public sealed record CandidateSettingsSnapshot(
     bool MeetsDiscoverabilityThreshold,
     IReadOnlyList<BlockedStudioItem> BlockedStudios,
     bool ShowPhoneToStudios = false,
-    SalaryAmount? ExpectedSalary = null)
+    SalaryAmount? ExpectedSalary = null,
+    SalaryAmount? CurrentSalary = null)
 {
     public bool IsActivelyVisibleInStudioSearch =>
         IsDiscoverable && MeetsDiscoverabilityThreshold;
@@ -54,7 +55,11 @@ public sealed record UpdateCandidatePrivacySettingsCommand(
     decimal? CurrentCtcLpa,
     bool ShowCurrentCtc,
     string? Phone = null,
-    bool ShowPhoneToStudios = false);
+    bool ShowPhoneToStudios = false,
+    bool UseGlobalCurrentSalary = false,
+    decimal? CurrentSalaryAmount = null,
+    string? CurrentSalaryCurrency = null,
+    SalaryPeriod? CurrentSalaryPeriod = null);
 
 public sealed record BlockStudioCommand(
     Guid UserId,

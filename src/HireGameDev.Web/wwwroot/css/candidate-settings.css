@@ -54,3 +54,6 @@
 }
 .candidate-settings .settings-card > div > h2 { margin: 0 0 5px; font-size: 1rem; }
 .candidate-settings .settings-card > div > p { margin: 0; color: var(--text-muted); line-height: 1.55; }
+
+.settings-current-salary-grid { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:12px; }
+@media(max-width:650px) { .settings-current-salary-grid { grid-template-columns:1fr; } }

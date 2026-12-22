@@ -40,6 +40,10 @@ public sealed class CandidateProfile : IAuditableEntity, ISoftDeletable
     /// </summary>
     public decimal? CurrentCtcLpa { get; set; }
 
+    public decimal? CurrentSalaryAmount { get; set; }
+    public string? CurrentSalaryCurrency { get; set; }
+    public SalaryPeriod? CurrentSalaryPeriod { get; set; }
+
     public bool ShowCurrentCtc { get; set; }
 
     /// <summary>

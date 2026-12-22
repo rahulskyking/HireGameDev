@@ -192,6 +192,9 @@ public sealed class CandidateController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        if (!input.CurrentSalaryFormVersion) ModelState.AddModelError(string.Empty, "This form is out of date. Reload the page before saving.");
+        ValidateCurrentSalary("PrivacyForm", input.CurrentSalaryAmount, input.CurrentSalaryCurrency, input.CurrentSalaryPeriod);
+
         if (!ModelState.IsValid)
         {
             var currentSettings = await _settingsService.GetSettingsAsync(userId, cancellationToken);
@@ -218,7 +221,9 @@ public sealed class CandidateController : Controller
                 CurrentCtcLpa: input.CurrentCtcLpa,
                 ShowCurrentCtc: input.ShowCurrentCtc,
                 Phone: input.Phone,
-                ShowPhoneToStudios: input.ShowPhoneToStudios),
+                ShowPhoneToStudios: input.ShowPhoneToStudios,
+                UseGlobalCurrentSalary: true, CurrentSalaryAmount: input.CurrentSalaryAmount,
+                CurrentSalaryCurrency: input.CurrentSalaryCurrency, CurrentSalaryPeriod: input.CurrentSalaryPeriod),
             cancellationToken);
 
         if (updateResult.IsFailure)
@@ -1004,6 +1009,9 @@ public sealed class CandidateController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        if (!input.CurrentSalaryFormVersion) ModelState.AddModelError(string.Empty, "This form is out of date. Reload the page before saving.");
+        ValidateCurrentSalary("Step5", input.CurrentSalaryAmount, input.CurrentSalaryCurrency, input.CurrentSalaryPeriod);
+
         if (!SupportedCurrencies.IsSupportedForNewEntry(input.ExpectedSalaryCurrency))
             ModelState.AddModelError("Step5.ExpectedSalaryCurrency", "Select a supported currency.");
         if (input.ExpectedSalaryPeriod.HasValue && !Enum.IsDefined(input.ExpectedSalaryPeriod.Value))
@@ -1029,7 +1037,9 @@ public sealed class CandidateController : Controller
                 NoticePeriodDays: input.NoticePeriodDays!.Value,
                 OpenToRemote: input.OpenToRemote,
                 WillingToRelocate: input.WillingToRelocate,
-                Availability: input.Availability),
+                Availability: input.Availability,
+                UseGlobalCurrentSalary: true, CurrentSalaryAmount: input.CurrentSalaryAmount,
+                CurrentSalaryCurrency: input.CurrentSalaryCurrency, CurrentSalaryPeriod: input.CurrentSalaryPeriod),
             cancellationToken);
 
         if (result.IsFailure)
@@ -1042,6 +1052,17 @@ public sealed class CandidateController : Controller
 
         TempData["StatusMessage"] = "Preferences saved. Your core developer profile is live on your workspace.";
         return RedirectToAction(nameof(Profile));
+    }
+
+    private void ValidateCurrentSalary(string prefix, decimal? amount, string? currency, SalaryPeriod? period)
+    {
+        if (!amount.HasValue) return;
+        if (decimal.Round(amount.Value, 2) != amount.Value)
+            ModelState.AddModelError($"{prefix}.CurrentSalaryAmount", "Current compensation can have at most two decimal places.");
+        if (!SupportedCurrencies.IsSupportedForNewEntry(currency))
+            ModelState.AddModelError($"{prefix}.CurrentSalaryCurrency", "Select a supported currency.");
+        if (!period.HasValue || !Enum.IsDefined(period.Value))
+            ModelState.AddModelError($"{prefix}.CurrentSalaryPeriod", "Select a valid pay period.");
     }
 
     private async Task<CandidateOnboardingWizardViewModel> BuildWizardViewModelAsync(
@@ -1219,7 +1240,9 @@ public sealed class CandidateController : Controller
             ExpectedSalaryAmount = profile?.ExpectedSalary?.Amount,
             ExpectedSalaryCurrency = profile?.ExpectedSalary?.Currency ?? "INR",
             ExpectedSalaryPeriod = profile?.ExpectedSalary?.Period ?? SalaryPeriod.Yearly,
-            CurrentCtcLpa = profile?.CurrentCtcLpa,
+            CurrentSalaryAmount = profile?.CurrentSalary?.Amount,
+            CurrentSalaryCurrency = profile?.CurrentSalary?.Currency ?? "INR",
+            CurrentSalaryPeriod = profile?.CurrentSalary?.Period ?? SalaryPeriod.Yearly,
             ShowCurrentCtc = profile?.ShowCurrentCtc ?? false,
             NoticePeriodDays = profile?.NoticePeriodDays ?? 30,
             OpenToRemote = profile?.OpenToRemote ?? true,
@@ -1312,7 +1335,9 @@ public sealed class CandidateController : Controller
         {
             IsDiscoverable = settings.IsDiscoverable,
             Availability = settings.Availability,
-            CurrentCtcLpa = settings.CurrentCtcLpa,
+            CurrentSalaryAmount = settings.CurrentSalary?.Amount,
+            CurrentSalaryCurrency = settings.CurrentSalary?.Currency ?? "INR",
+            CurrentSalaryPeriod = settings.CurrentSalary?.Period ?? SalaryPeriod.Yearly,
             ShowCurrentCtc = settings.ShowCurrentCtc,
             Phone = settings.Phone,
             ShowPhoneToStudios = settings.ShowPhoneToStudios

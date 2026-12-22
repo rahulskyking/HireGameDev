@@ -1472,10 +1472,28 @@
                         <div class="compensation-group-heading">
                             <h3>Current compensation <span class="compensation-optional">Optional</span></h3>
                         </div>
-                        <div class="compensation-current-field c-field form-field">
-                            <label asp-for="Step5.CurrentCtcLpa" class="c-label form-field-label">Current annual compensation (₹ lakh)</label>
-                            <input asp-for="Step5.CurrentCtcLpa" class="c-input form-control" type="number" min="0" max="500" step="0.5" placeholder="e.g. 12" />
-                            <span asp-validation-for="Step5.CurrentCtcLpa"></span>
+                        <input type="hidden" name="Step5.CurrentSalaryFormVersion" value="true" />
+                        <div class="compensation-expected-grid">
+                            <div class="c-field form-field">
+                                <label asp-for="Step5.CurrentSalaryCurrency" class="c-label">Currency</label>
+                                <select asp-for="Step5.CurrentSalaryCurrency" class="c-select form-control" data-native-search="true">
+                                    @if (!SupportedCurrencies.IsSupportedForNewEntry(Model.Step5.CurrentSalaryCurrency)) { <option value="@Model.Step5.CurrentSalaryCurrency">@Model.Step5.CurrentSalaryCurrency (choose another)</option> }
+                                    @foreach (var currency in SupportedCurrencies.All) { <option value="@currency.Code">@currency.Code — @currency.Name</option> }
+                                </select>
+                                <span asp-validation-for="Step5.CurrentSalaryCurrency"></span>
+                            </div>
+                            <div class="c-field form-field">
+                                <label asp-for="Step5.CurrentSalaryAmount" class="c-label">Amount</label>
+                                <input asp-for="Step5.CurrentSalaryAmount" class="c-input form-control" type="number" min="0" max="9999999999999999.99" step="0.01" placeholder="Optional" />
+                                <span asp-validation-for="Step5.CurrentSalaryAmount"></span>
+                            </div>
+                            <div class="c-field form-field">
+                                <label asp-for="Step5.CurrentSalaryPeriod" class="c-label">Pay period</label>
+                                <select asp-for="Step5.CurrentSalaryPeriod" class="c-select form-control">
+                                    <option value="">Select pay period</option><option value="@SalaryPeriod.Hourly">Per hour</option><option value="@SalaryPeriod.Monthly">Per month</option><option value="@SalaryPeriod.Yearly">Per year</option>
+                                </select>
+                                <span asp-validation-for="Step5.CurrentSalaryPeriod"></span>
+                            </div>
                         </div>
                         <label class="c-check preference-privacy compensation-privacy-section">
                             <input asp-for="Step5.ShowCurrentCtc" type="checkbox" />

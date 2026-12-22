@@ -62,6 +62,10 @@ public sealed class JobPostgresTests
         Assert.True(detail.IsSuccess);
         Assert.Null(detail.Value.ExpectedSalary); // Legacy expectations were not disclosed in discovery.
         var candidate = await session.Db.CandidateProfiles.SingleAsync(c => c.Id == candidateId);
+        candidate.CurrentSalaryAmount = 2468m;
+        candidate.CurrentSalaryCurrency = "EUR";
+        candidate.CurrentSalaryPeriod = SalaryPeriod.Monthly;
+        candidate.ShowCurrentCtc = true;
         candidate.ExpectedSalaryAmount = 75m;
         candidate.ExpectedSalaryCurrency = "USD";
         candidate.ExpectedSalaryPeriod = SalaryPeriod.Hourly;
@@ -76,6 +80,7 @@ public sealed class JobPostgresTests
         var json = System.Text.Json.JsonSerializer.Serialize(detail.Value);
         Assert.DoesNotContain("Secret Project", json); Assert.DoesNotContain("Secret Studio", json);
         Assert.DoesNotContain("919999999999", json); Assert.DoesNotContain("CurrentCtc", json);
+        Assert.DoesNotContain("CurrentSalary", json); Assert.DoesNotContain("2468", json);
         Assert.True((await discovery.GetAsync(Guid.NewGuid(), h.Studio, candidateId)).IsFailure);
         session.Db.CandidateStudioBlocks.Add(new CandidateStudioBlock { CandidateId = candidateId, StudioId = h.Studio, CreatedAt = new TestClock().UtcNow });
         await session.Db.SaveChangesAsync();

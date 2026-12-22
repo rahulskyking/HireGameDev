@@ -80,6 +80,10 @@ internal sealed class SaveCandidatePreferencesCommandValidator : AbstractValidat
         RuleFor(x => x.ExpectedSalaryPeriod)
             .IsInEnum().WithMessage("Select a valid pay period.");
 
+        RuleFor(x => x)
+            .Must(x => !x.UseGlobalCurrentSalary || CandidateCurrentSalary.IsValidEntry(x.CurrentSalaryAmount, x.CurrentSalaryCurrency, x.CurrentSalaryPeriod))
+            .WithMessage("Enter a valid current compensation amount, supported currency and pay period.");
+
         RuleFor(x => x.CurrentCtcLpa)
             .Must(v => v is null || (v.Value >= 0m && v.Value <= 500m))
             .WithMessage("Current CTC (₹ LPA) must be between 0 and 500 LPA.");

@@ -51,6 +51,12 @@ public sealed class UpdateCandidatePrivacyInputModel
     [Display(Name = "Current CTC (₹ LPA, optional)")]
     public decimal? CurrentCtcLpa { get; set; }
 
+    [Range(typeof(decimal), "0", "9999999999999999.99", ErrorMessage = "Current compensation must be between 0 and 9,999,999,999,999,999.99.")]
+    public decimal? CurrentSalaryAmount { get; set; }
+    public bool CurrentSalaryFormVersion { get; set; }
+    public string CurrentSalaryCurrency { get; set; } = "INR";
+    public SalaryPeriod? CurrentSalaryPeriod { get; set; } = SalaryPeriod.Yearly;
+
     [StringLength(16, ErrorMessage = "Enter a phone number with no more than 15 digits after +.")]
     [RegularExpression(@"^\+[1-9][0-9]{7,14}$", ErrorMessage = "Enter an international phone number, for example +14155552671.")]
     [Display(Name = "Phone number (optional)")]

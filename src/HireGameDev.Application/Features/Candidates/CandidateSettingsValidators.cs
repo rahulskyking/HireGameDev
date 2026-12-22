@@ -18,6 +18,10 @@ internal sealed class UpdateCandidatePrivacySettingsCommandValidator
             .Must(phone => string.IsNullOrWhiteSpace(phone) || CandidateProfileRules.IsValidE164Phone(phone.Trim()))
             .WithMessage("Enter a phone number in international format, for example +14155552671 (8–15 digits after +).");
 
+        RuleFor(x => x)
+            .Must(x => !x.UseGlobalCurrentSalary || CandidateCurrentSalary.IsValidEntry(x.CurrentSalaryAmount, x.CurrentSalaryCurrency, x.CurrentSalaryPeriod))
+            .WithMessage("Enter a valid current compensation amount, supported currency and pay period.");
+
         RuleFor(x => x.CurrentCtcLpa)
             .Must(v => v is null || (v.Value >= 0m && v.Value <= CandidateProfileRules.MaxCandidateCtcLpa))
             .WithMessage($"Current CTC (₹ LPA) must be between 0 and {CandidateProfileRules.MaxCandidateCtcLpa:0} LPA.");

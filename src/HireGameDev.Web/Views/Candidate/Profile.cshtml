@@ -133,9 +133,8 @@
                 else { <span class="c-hint">Not set</span> }
             </p></div>
             <div><span class="c-label">Current compensation</span><p>
-                @if (p.CurrentCtcLpa.HasValue && p.ShowCurrentCtc) { <span>₹ @p.CurrentCtcLpa.Value.ToString("0.##") lakh per year · included in future applications</span> }
-                else if (p.CurrentCtcLpa.HasValue) { <span>₹ @p.CurrentCtcLpa.Value.ToString("0.##") lakh per year · hidden from studios</span> }
-                else { <span>Not set · @(p.ShowCurrentCtc ? "visibility enabled for verified studios" : "hidden from studios")</span> }
+                @if (p.CurrentSalary is { } current) { <span>@current.Currency @current.Amount.ToString("0.##") / @current.Period.ToString().ToLowerInvariant() · @(p.ShowCurrentCtc ? "included in future applications" : "hidden from studios")</span> }
+                else { <span>Not set · hidden from studios</span> }
             </p></div>
             <div><span class="c-label">Notice period</span><p>@(p.NoticePeriodDays.HasValue ? (p.NoticePeriodDays.Value == 0 ? "Available immediately" : $"{p.NoticePeriodDays.Value} days") : "Not set")</p></div>
             <div><span class="c-label">Contact</span><p>Phone hidden unless you enable sharing in settings; only visible after shortlist or hire. <a asp-controller="Candidate" asp-action="Settings" asp-fragment="phone-privacy">Manage phone</a></p></div>

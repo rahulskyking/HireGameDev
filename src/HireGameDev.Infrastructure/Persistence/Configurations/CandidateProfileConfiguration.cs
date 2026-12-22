@@ -41,6 +41,8 @@ internal sealed class CandidateProfileConfiguration : IEntityTypeConfiguration<C
                 "ck_candidate_profiles_current_ctc_lpa",
                 "current_ctc_lpa IS NULL OR current_ctc_lpa >= 0");
 
+            t.HasCheckConstraint("ck_candidate_profiles_current_salary", "(current_salary_amount IS NULL AND current_salary_currency IS NULL AND current_salary_period IS NULL) OR (current_salary_amount IS NOT NULL AND current_salary_amount >= 0 AND current_salary_currency IS NOT NULL AND current_salary_currency ~ '^[A-Z]{3}$' AND current_salary_period IS NOT NULL AND current_salary_period IN ('hourly', 'monthly', 'yearly'))");
+
             t.HasCheckConstraint(
                 "ck_candidate_profiles_expected_ctc_lpa",
                 "expected_ctc_lpa IS NULL OR expected_ctc_lpa > 0");
@@ -120,6 +122,10 @@ internal sealed class CandidateProfileConfiguration : IEntityTypeConfiguration<C
 
         builder.Property(c => c.CurrentCtcLpa)
             .HasColumnType("numeric(6,2)");
+
+        builder.Property(c => c.CurrentSalaryAmount).HasColumnType("numeric(18,2)");
+        builder.Property(c => c.CurrentSalaryCurrency).HasColumnType("text");
+        builder.Property(c => c.CurrentSalaryPeriod).HasConversion(new SnakeCaseEnumValueConverter<SalaryPeriod>()).HasColumnType("text");
 
         builder.Property(c => c.ShowCurrentCtc)
             .HasDefaultValueSql("false")

@@ -98,7 +98,7 @@ public sealed class CandidateSettingsService : ICandidateSettingsService
         var previousDiscoverable = profile.IsDiscoverable;
         var previousAvailability = profile.Availability;
         var previousShowCurrentCtc = profile.ShowCurrentCtc;
-        var previousHadCurrentCtc = profile.CurrentCtcLpa.HasValue;
+        var previousHadCurrentCtc = CandidateCurrentSalary.Resolve(profile) is not null;
         var previousShowPhone = profile.ShowPhoneToStudios;
         var previousHadPhone = !string.IsNullOrWhiteSpace(profile.Phone);
 
@@ -112,8 +112,11 @@ public sealed class CandidateSettingsService : ICandidateSettingsService
         profile.ShowPhoneToStudios = normalizedPhone is not null && command.ShowPhoneToStudios;
         profile.IsDiscoverable = command.IsDiscoverable;
         profile.Availability = command.Availability;
-        profile.CurrentCtcLpa = normalizedCurrentCtc;
-        profile.ShowCurrentCtc = normalizedCurrentCtc.HasValue && command.ShowCurrentCtc;
+        profile.CurrentCtcLpa = command.UseGlobalCurrentSalary ? null : normalizedCurrentCtc;
+        profile.CurrentSalaryAmount = command.UseGlobalCurrentSalary ? command.CurrentSalaryAmount : null;
+        profile.CurrentSalaryCurrency = command.UseGlobalCurrentSalary && command.CurrentSalaryAmount.HasValue ? command.CurrentSalaryCurrency : null;
+        profile.CurrentSalaryPeriod = command.UseGlobalCurrentSalary && command.CurrentSalaryAmount.HasValue ? command.CurrentSalaryPeriod : null;
+        profile.ShowCurrentCtc = (command.UseGlobalCurrentSalary ? command.CurrentSalaryAmount.HasValue : normalizedCurrentCtc.HasValue) && command.ShowCurrentCtc;
         profile.LastActiveAt = _clock.UtcNow;
 
         var breakdown = await _completenessCalculator.RecalculateAndApplyAsync(
@@ -139,7 +142,7 @@ public sealed class CandidateSettingsService : ICandidateSettingsService
             {
                 profile.IsDiscoverable,
                 profile.Availability,
-                HasCurrentCtc = profile.CurrentCtcLpa.HasValue,
+                HasCurrentCtc = CandidateCurrentSalary.Resolve(profile) is not null,
                 profile.ShowCurrentCtc,
                 HasPhone = profile.Phone != null,
                 profile.ShowPhoneToStudios,
@@ -546,7 +549,8 @@ public sealed class CandidateSettingsService : ICandidateSettingsService
             MeetsDiscoverabilityThreshold: breakdown.MeetsDiscoverabilityThreshold,
             BlockedStudios: blockedStudios,
             ShowPhoneToStudios: profile.ShowPhoneToStudios,
-            ExpectedSalary: CandidateExpectedSalary.Resolve(profile));
+            ExpectedSalary: CandidateExpectedSalary.Resolve(profile),
+            CurrentSalary: CandidateCurrentSalary.Resolve(profile));
     }
 
     private static int RankStudioSearchMatch(string name, string slug, string query)

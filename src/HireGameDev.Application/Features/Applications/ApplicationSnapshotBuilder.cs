@@ -51,15 +51,20 @@ public static class ApplicationSnapshotBuilder
         var expectedSalary = hasGlobalExpectedSalary ? CandidateExpectedSalary.Resolve(candidate)
             ?? throw new InvalidOperationException("Candidate expected salary is incomplete or invalid.") : null;
 
+        var hasGlobalCurrentSalary = candidate.CurrentSalaryAmount.HasValue || candidate.CurrentSalaryCurrency is not null || candidate.CurrentSalaryPeriod.HasValue;
+        var currentSalary = candidate.ShowCurrentCtc && hasGlobalCurrentSalary
+            ? CandidateCurrentSalary.Resolve(candidate) ?? throw new InvalidOperationException("Candidate current compensation is incomplete or invalid.") : null;
+
         var profile = new CandidateApplicationSnapshot(
             candidate.FullName, candidate.Headline, candidate.PrimaryCategory, candidate.City.Name,
             candidate.Seniority, candidate.YearsExperience, candidate.Bio, candidate.Availability,
             candidate.OpenToRemote, candidate.WillingToRelocate, candidate.NoticePeriodDays,
-            hasGlobalExpectedSalary ? null : candidate.ExpectedCtcLpa, candidate.ShowCurrentCtc ? candidate.CurrentCtcLpa : null,
+            hasGlobalExpectedSalary ? null : candidate.ExpectedCtcLpa, candidate.ShowCurrentCtc && !hasGlobalCurrentSalary ? candidate.CurrentCtcLpa : null,
             skills, experience, education, portfolio, games)
         {
             ExpectedSalary = expectedSalary is null ? null : new ApplicationSalarySnapshot(
-                expectedSalary.Amount, expectedSalary.Currency, expectedSalary.Period)
+                expectedSalary.Amount, expectedSalary.Currency, expectedSalary.Period),
+            CurrentSalary = currentSalary is null ? null : new ApplicationSalarySnapshot(currentSalary.Amount, currentSalary.Currency, currentSalary.Period)
         };
         return new ApplicationSnapshotDraft(CurrentVersion, profile,
             new JobApplicationSnapshot(job.Title, studio.Name, job.ScreeningQuestion, screeningAnswer), candidate.Phone);

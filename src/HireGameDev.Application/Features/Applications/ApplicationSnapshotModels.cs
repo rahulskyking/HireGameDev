@@ -15,6 +15,8 @@ public sealed record CandidateApplicationSnapshot(
     // Null for historical INR/LPA snapshots; omitting null preserves their JSON shape.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ApplicationSalarySnapshot? ExpectedSalary { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ApplicationSalarySnapshot? CurrentSalary { get; init; }
 }
 
 public sealed record ApplicationSalarySnapshot(decimal Amount, string Currency, SalaryPeriod Period);

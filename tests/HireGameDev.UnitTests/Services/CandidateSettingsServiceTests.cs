@@ -89,6 +89,29 @@ public sealed class CandidateSettingsServiceTests
     }
 
     [Fact]
+    public async Task CurrentSalary_SavesGloballyAndRemainsPrivateUnlessOptedIn()
+    {
+        await using var harness = await SettingsTestHarness.CreateAsync();
+        var command = new UpdateCandidatePrivacySettingsCommand(harness.CandidateUserId, true,
+            CandidateAvailability.OpenToOffers, null, false, UseGlobalCurrentSalary: true,
+            CurrentSalaryAmount: 75m, CurrentSalaryCurrency: "USD", CurrentSalaryPeriod: SalaryPeriod.Hourly);
+        var saved = await harness.Service.UpdatePrivacySettingsAsync(command);
+        Assert.True(saved.IsSuccess);
+        Assert.Equal(75m, saved.Value.CurrentSalary!.Amount);
+        Assert.Equal("USD", saved.Value.CurrentSalary.Currency);
+        Assert.False(saved.Value.ShowCurrentCtc);
+        var profile = await harness.DbContext.CandidateProfiles.SingleAsync(x => x.Id == harness.CandidateId);
+        Assert.Null(profile.CurrentCtcLpa);
+        Assert.Equal(SalaryPeriod.Hourly, profile.CurrentSalaryPeriod);
+        Assert.True((await harness.Service.UpdatePrivacySettingsAsync(command with { CurrentSalaryCurrency = "XXX" })).IsFailure);
+        Assert.Equal("USD", profile.CurrentSalaryCurrency);
+        var removed = await harness.Service.UpdatePrivacySettingsAsync(command with { CurrentSalaryAmount = null, ShowCurrentCtc = true });
+        Assert.True(removed.IsSuccess);
+        Assert.Null(removed.Value.CurrentSalary);
+        Assert.False(removed.Value.ShowCurrentCtc);
+    }
+
+    [Fact]
     public async Task Phone_IsOptionalUnverifiedAndHiddenUntilExplicitlyEnabled()
     {
         await using var harness = await SettingsTestHarness.CreateAsync();

@@ -272,8 +272,11 @@ internal sealed class CandidateProfileService : ICandidateProfileService
         profile.ExpectedSalaryCurrency = command.ExpectedSalaryCurrency;
         profile.ExpectedSalaryPeriod = command.ExpectedSalaryPeriod;
         profile.ExpectedCtcLpa = null;
-        profile.CurrentCtcLpa = normalizedCurrent;
-        profile.ShowCurrentCtc = normalizedCurrent.HasValue && command.ShowCurrentCtc;
+        profile.CurrentCtcLpa = command.UseGlobalCurrentSalary ? null : normalizedCurrent;
+        profile.CurrentSalaryAmount = command.UseGlobalCurrentSalary ? command.CurrentSalaryAmount : null;
+        profile.CurrentSalaryCurrency = command.UseGlobalCurrentSalary && command.CurrentSalaryAmount.HasValue ? command.CurrentSalaryCurrency : null;
+        profile.CurrentSalaryPeriod = command.UseGlobalCurrentSalary && command.CurrentSalaryAmount.HasValue ? command.CurrentSalaryPeriod : null;
+        profile.ShowCurrentCtc = (command.UseGlobalCurrentSalary ? command.CurrentSalaryAmount.HasValue : normalizedCurrent.HasValue) && command.ShowCurrentCtc;
         profile.NoticePeriodDays = command.NoticePeriodDays;
         profile.OpenToRemote = command.OpenToRemote;
         profile.WillingToRelocate = command.WillingToRelocate;
@@ -372,6 +375,7 @@ internal sealed class CandidateProfileService : ICandidateProfileService
             OnboardingStep: profile.OnboardingStep,
             IsDiscoverable: profile.IsDiscoverable,
             UpdatedAt: profile.UpdatedAt,
-            ExpectedSalary: CandidateExpectedSalary.Resolve(profile));
+            ExpectedSalary: CandidateExpectedSalary.Resolve(profile),
+            CurrentSalary: CandidateCurrentSalary.Resolve(profile));
     }
 }

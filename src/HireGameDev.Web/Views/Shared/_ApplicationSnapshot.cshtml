@@ -8,7 +8,7 @@
 <dt>Seniority</dt><dd>@c.Seniority</dd><dt>Experience</dt><dd>@c.YearsExperience years</dd><dt>Availability</dt><dd>@c.Availability</dd>
 <dt>Remote</dt><dd>@(c.OpenToRemote ? "Yes" : "No")</dd><dt>Relocation</dt><dd>@(c.WillingToRelocate ? "Yes" : "No")</dd>
 <dt>Notice period</dt><dd>@(c.NoticePeriodDays?.ToString() ?? "Not specified")</dd><dt>Expected compensation</dt><dd>@(c.ExpectedSalary is { } salary ? $"{salary.Currency} {salary.Amount:0.##} / {salary.Period.ToString().ToLowerInvariant()}" : c.ExpectedCtcLpa.HasValue ? $"₹ {c.ExpectedCtcLpa:0.##} LPA" : "Not shared")</dd>
-<dt>Current CTC (LPA)</dt><dd>@(c.CurrentCtcLpa?.ToString() ?? "Not shared")</dd><dt>Phone</dt><dd>@(Model.Phone ?? "Not shared at this stage")</dd>
+<dt>Current compensation</dt><dd>@(c.CurrentSalary is { } current ? $"{current.Currency} {current.Amount:0.##} / {current.Period.ToString().ToLowerInvariant()}" : c.CurrentCtcLpa.HasValue ? $"₹ {c.CurrentCtcLpa} LPA" : "Not shared")</dd><dt>Phone</dt><dd>@(Model.Phone ?? "Not shared at this stage")</dd>
 </dl><h3>Bio</h3><p class="ap-text">@(c.Bio ?? "Not provided")</p>
 <h3>Skills</h3><ul>@foreach (var x in c.Skills) { <li>@x.Name · @x.Proficiency · @(x.YearsUsed?.ToString() ?? "—") years · last used @(x.LastUsedYear?.ToString() ?? "—") · @(x.IsPrimary ? "Primary" : "Additional")</li> }</ul>
 <h3>Experience</h3><ul>@foreach (var x in c.Experience) { <li><strong>@x.Title at @x.Company</strong> · @x.StartDate – @(x.IsCurrent ? "Present" : x.EndDate?.ToString() ?? "—")<p class="ap-text">@x.Description</p></li> }</ul>

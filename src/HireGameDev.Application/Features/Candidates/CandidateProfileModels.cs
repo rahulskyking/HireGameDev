@@ -30,7 +30,8 @@ public sealed record CandidateProfileSnapshot(
     short OnboardingStep,
     bool IsDiscoverable,
     DateTimeOffset UpdatedAt,
-    SalaryAmount? ExpectedSalary = null);
+    SalaryAmount? ExpectedSalary = null,
+    SalaryAmount? CurrentSalary = null);
 
 public sealed record CandidateOnboardingState(
     Guid UserId,
@@ -61,4 +62,8 @@ public sealed record SaveCandidatePreferencesCommand(
     short NoticePeriodDays,
     bool OpenToRemote,
     bool WillingToRelocate,
-    CandidateAvailability Availability);
+    CandidateAvailability Availability,
+    bool UseGlobalCurrentSalary = false,
+    decimal? CurrentSalaryAmount = null,
+    string? CurrentSalaryCurrency = null,
+    SalaryPeriod? CurrentSalaryPeriod = null);

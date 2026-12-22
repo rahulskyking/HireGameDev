@@ -231,6 +231,12 @@ public sealed class Step5PreferencesInputModel
     [Display(Name = "Current CTC (₹ LPA, optional)")]
     public decimal? CurrentCtcLpa { get; set; }
 
+    [Range(typeof(decimal), "0", "9999999999999999.99", ErrorMessage = "Current compensation must be between 0 and 9,999,999,999,999,999.99.")]
+    public decimal? CurrentSalaryAmount { get; set; }
+    public bool CurrentSalaryFormVersion { get; set; }
+    public string CurrentSalaryCurrency { get; set; } = "INR";
+    public SalaryPeriod? CurrentSalaryPeriod { get; set; } = SalaryPeriod.Yearly;
+
     [Display(Name = "Allow verified studios to see my current CTC")]
     public bool ShowCurrentCtc { get; set; }
 
