@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const page = fs.readFileSync('src/HireGameDev.Web/Views/Home/Index.cshtml', 'utf8');
+const css = fs.readFileSync('src/HireGameDev.Web/wwwroot/css/premium-home.css', 'utf8');
+assert.match(page, /action="@jobsPath" method="get"/);
+assert.match(page, /name="Keyword"/);
+assert.match(page, /\?Category=/);
+assert.match(page, /JobsRegisterUrl/);
+assert.match(page, /StudioRegisterUrl/);
+assert.match(page, /<partial name="_HomeExisting"/);
+assert.doesNotMatch(page, /Moonfern Games|Pixel Banyan Studio|demo-talent-/);
+assert.match(css, /max-width:650px/);
+assert.match(css, /prefers-reduced-motion:reduce/);
+assert.ok(fs.existsSync('src/HireGameDev.Web/wwwroot/images/landing-creative-studio.jpg'));
+console.log('Premium landing route, content and responsive checks passed.');
