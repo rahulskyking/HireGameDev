@@ -1443,9 +1443,9 @@
                             <p class="c-hint" id="compensation-help">Visible to authorized studios when your profile is discoverable. Salary does not affect recommendations.</p>
                         </div>
                         <div class="compensation-expected-grid">
-                            <div class="c-field form-field compensation-currency">
+                            <div class="c-field form-field">
                                 <label asp-for="Step5.ExpectedSalaryCurrency" class="c-label form-field-label"></label>
-                                <select asp-for="Step5.ExpectedSalaryCurrency" class="c-select form-control">
+                                <select asp-for="Step5.ExpectedSalaryCurrency" class="c-select form-control" data-native-search="true">
                                     @if (!SupportedCurrencies.IsSupportedForNewEntry(Model.Step5.ExpectedSalaryCurrency)) { <option value="@Model.Step5.ExpectedSalaryCurrency">@Model.Step5.ExpectedSalaryCurrency (no longer supported; choose another)</option> }
                                     @foreach (var currency in SupportedCurrencies.All) { <option value="@currency.Code">@currency.Code — @currency.Name</option> }
                                 </select>
