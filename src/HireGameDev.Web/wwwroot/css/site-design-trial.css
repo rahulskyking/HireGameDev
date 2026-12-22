@@ -1,0 +1,102 @@
+/* Reversible site-wide design trial: neutral surfaces, fine borders and compact controls.
+   Existing purple brand accents, semantic colors, interaction states and page layouts remain intact. */
+:root,
+[data-theme='light'] {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --surface-2: #f1f1f4;
+  --surface-elevated: #ffffff;
+  --text: #1c1c22;
+  --text-muted: #565661;
+  --border: #dedee5;
+  --border-strong: #94949f;
+  --control-bg: #ffffff;
+  --control-border: #72727d;
+  --control-border-hover: #555560;
+  --shadow-sm: 0 1px 2px rgba(20, 20, 30, .04);
+  --shadow-md: 0 12px 28px rgba(20, 20, 30, .12);
+}
+
+:root[data-theme='dark'],
+[data-theme='dark'] {
+  --bg: #101012;
+  --surface: #19191d;
+  --surface-2: #232328;
+  --surface-elevated: #1d1d22;
+  --text: #efeff2;
+  --text-muted: #bcbcc5;
+  --border: #3b3b43;
+  --border-strong: #85858f;
+  --control-bg: #19191d;
+  --control-border: #9696a0;
+  --control-border-hover: #bcbcc5;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .18);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, .42);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='dark']) {
+    --bg: #101012;
+    --surface: #19191d;
+    --surface-2: #232328;
+    --surface-elevated: #1d1d22;
+    --text: #efeff2;
+    --text-muted: #bcbcc5;
+    --border: #3b3b43;
+    --border-strong: #85858f;
+    --control-bg: #19191d;
+    --control-border: #9696a0;
+    --control-border-hover: #bcbcc5;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .18);
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, .42);
+  }
+}
+
+/* The public landing page has its own token aliases; keep it in the same family. */
+body.home-landing {
+  --market-bg: #f7f7f8;
+  --market-surface: #ffffff;
+  --market-soft: #f1f1f4;
+  --market-text: #1c1c22;
+  --market-muted: #565661;
+  --market-border: #dedee5;
+}
+html[data-theme='dark'] body.home-landing {
+  --market-bg: #101012;
+  --market-surface: #19191d;
+  --market-soft: #232328;
+  --market-text: #efeff2;
+  --market-muted: #bcbcc5;
+  --market-border: #3b3b43;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']):not([data-theme='dark']) body.home-landing {
+    --market-bg: #101012;
+    --market-surface: #19191d;
+    --market-soft: #232328;
+    --market-text: #efeff2;
+    --market-muted: #bcbcc5;
+    --market-border: #3b3b43;
+  }
+}
+
+/* Shared elements used by public, candidate, studio and account pages. */
+.c-navbar { border-bottom-color: var(--border); }
+.c-btn { border-radius: 8px; letter-spacing: -.01em; }
+.c-input, .c-select, .c-textarea { border-radius: 8px; }
+.c-card, .c-auth-card { border-radius: 12px; }
+.c-card__header h2, .c-auth-card__title { letter-spacing: -.025em; }
+.c-badge { letter-spacing: 0; }
+.workspace-nav__group a, .studio-tree a, .tree-group summary { border-radius: 8px; }
+.account-menu__panel, .searchable-select-menu { border-radius: 10px; }
+
+/* Harmonize the major product surfaces without changing their grids or controls. */
+.jb-discovery .jb-job, .jb-discovery .jb-filter-form,
+.candidate-settings .settings-card,
+.studio-dashboard-stats article, .studio-dashboard-panel {
+  border-color: var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.jb-discovery .jb-job:hover { border-color: var(--border-strong); }
+.market-search, .market-hero-showcase { border-color: var(--market-border); }

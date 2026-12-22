@@ -91,6 +91,7 @@
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/ui-refresh.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/navigation-shell.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site-design-trial.css" asp-append-version="true" />
 </head>
 <body class="@((hasCandidateRole || hasStudioRole) ? "has-bottom-nav" : null) @(hasWorkspaceNav ? "has-workspace-nav" : null) @(hasStudioRole ? "has-studio-shell" : null) @(isAnonymousMarketplace ? "home-landing" : null)">
     <a class="c-skip-link" href="#main-content">Skip to main content</a>
