@@ -186,14 +186,28 @@ body:has(.candidate-onboarding) { background:var(--bg); }
 .candidate-onboarding .skill-last .c-input { padding-left:60px; padding-right:5px; appearance:textfield; -moz-appearance:textfield; }
 .candidate-onboarding :is(.skill-years,.skill-last) input::-webkit-inner-spin-button,.candidate-onboarding :is(.skill-years,.skill-last) input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
 
-/* Keep expected pay together and visually separate the optional current-pay setting. */
-.candidate-onboarding .compensation-group { display:grid; gap:14px; }
-.candidate-onboarding .compensation-group + .compensation-group { margin-top:22px; padding-top:20px; border-top:1px solid var(--border); }
-.candidate-onboarding .compensation-group-heading h3 { margin:0 0 5px; font-size:14px !important; }
+/* Compensation: compact, theme-aware panels with the existing form controls. */
+.candidate-onboarding .compensation-group {
+  display:grid; gap:12px; min-width:0; padding:16px;
+  border:1px solid var(--border); border-radius:10px; background:var(--surface-2);
+}
+.candidate-onboarding .compensation-group + .compensation-group { margin-top:10px; }
+.candidate-onboarding .compensation-group-heading h3 { margin:0 0 4px; font-size:14px !important; line-height:1.4; }
 .candidate-onboarding .compensation-group-heading p { margin:0; max-width:75ch; }
-.candidate-onboarding .compensation-expected-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.9fr); gap:16px; align-items:start; }
-.candidate-onboarding .compensation-current-field { max-width:320px; }
-.candidate-onboarding .compensation-optional { margin-left:4px; color:var(--text-muted); font-size:12px; font-weight:400; }
-.candidate-onboarding .compensation-privacy-section { margin-top:0; }
-@media (max-width:700px) { .candidate-onboarding .compensation-expected-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .candidate-onboarding .compensation-expected-grid > :first-child { grid-column:1 / -1; } }
-@media (max-width:480px) { .candidate-onboarding .compensation-expected-grid { grid-template-columns:1fr; } .candidate-onboarding .compensation-expected-grid > :first-child { grid-column:auto; } .candidate-onboarding .compensation-current-field { max-width:none; } }
+.candidate-onboarding .compensation-expected-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.9fr); gap:12px; align-items:start; }
+.candidate-onboarding .compensation-group .c-field { min-width:0; }
+.candidate-onboarding .compensation-group :is(.c-input,.c-select) { background-color:var(--control-bg); }
+.candidate-onboarding .compensation-optional {
+  display:inline-block; margin-left:6px; padding:1px 7px; border:1px solid var(--border-strong);
+  border-radius:999px; color:var(--text-muted); font-size:11px; font-weight:500; vertical-align:middle;
+}
+.candidate-onboarding .compensation-privacy-section { margin-top:0; align-items:flex-start; }
+@media (max-width:700px) {
+  .candidate-onboarding .compensation-expected-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .candidate-onboarding .compensation-expected-grid > :first-child { grid-column:1 / -1; }
+}
+@media (max-width:480px) {
+  .candidate-onboarding .compensation-group { padding:12px; }
+  .candidate-onboarding .compensation-expected-grid { grid-template-columns:1fr; }
+  .candidate-onboarding .compensation-expected-grid > :first-child { grid-column:auto; }
+}
