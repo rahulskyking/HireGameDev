@@ -1437,42 +1437,54 @@
 
                 <fieldset class="preference-section form-section compensation-section">
                     <legend>Compensation</legend>
-                    <p class="c-hint preference-section-note" id="compensation-help">After you save, authorized studios can see your expected compensation when your profile is discoverable. Salary does not affect recommendations.</p>
-                    <div class="preference-grid">
-                        <div class="c-field form-field">
-                            <label asp-for="Step5.ExpectedSalaryAmount" class="c-label form-field-label"></label>
-                            <input asp-for="Step5.ExpectedSalaryAmount" class="c-input form-control" type="number" min="0.01" max="9999999999999999.99" step="0.01" aria-describedby="compensation-help" />
-                            <span asp-validation-for="Step5.ExpectedSalaryAmount"></span>
+                    <div class="compensation-group">
+                        <div class="compensation-group-heading">
+                            <h3>Expected compensation</h3>
+                            <p class="c-hint" id="compensation-help">Enter one amount in your chosen currency and pay period. Authorized studios can see it when your profile is discoverable; it does not affect recommendations.</p>
                         </div>
-                        <div class="c-field form-field">
-                            <label asp-for="Step5.ExpectedSalaryCurrency" class="c-label form-field-label"></label>
-                            <input type="search" class="c-input form-control" id="currency-search" placeholder="Search currency code or name" aria-label="Search currencies" />
-                            <select asp-for="Step5.ExpectedSalaryCurrency" class="c-select form-control" id="currency-select">
-                                @if (!SupportedCurrencies.IsSupportedForNewEntry(Model.Step5.ExpectedSalaryCurrency)) { <option value="@Model.Step5.ExpectedSalaryCurrency">@Model.Step5.ExpectedSalaryCurrency (no longer supported; choose another)</option> }
-                                @foreach (var currency in SupportedCurrencies.All) { <option value="@currency.Code">@currency.Code — @currency.Name</option> }
-                            </select>
-                            <span asp-validation-for="Step5.ExpectedSalaryCurrency"></span>
-                        </div>
-                        <div class="c-field form-field">
-                            <label asp-for="Step5.ExpectedSalaryPeriod" class="c-label form-field-label"></label>
-                            <select asp-for="Step5.ExpectedSalaryPeriod" class="c-select form-control">
-                                <option value="">Select pay period</option>
-                                <option value="@SalaryPeriod.Hourly">Hourly</option>
-                                <option value="@SalaryPeriod.Monthly">Monthly</option>
-                                <option value="@SalaryPeriod.Yearly">Yearly</option>
-                            </select>
-                            <span asp-validation-for="Step5.ExpectedSalaryPeriod"></span>
-                        </div>
-                        <div class="c-field form-field">
-                            <label asp-for="Step5.CurrentCtcLpa" class="c-label form-field-label">Current annual compensation (₹ lakh, optional)</label><p class="c-hint">Current compensation remains INR per year in lakhs (₹100,000); it is not converted.</p>
-                            <input asp-for="Step5.CurrentCtcLpa" class="c-input form-control" type="number" min="0" max="500" step="0.5" placeholder="Optional" aria-describedby="compensation-help current-compensation-privacy" />
-                            <span asp-validation-for="Step5.CurrentCtcLpa"></span>
+                        <div class="compensation-expected-grid">
+                            <div class="c-field form-field">
+                                <label asp-for="Step5.ExpectedSalaryCurrency" class="c-label form-field-label"></label>
+                                <select asp-for="Step5.ExpectedSalaryCurrency" class="c-select form-control" aria-describedby="currency-help">
+                                    @if (!SupportedCurrencies.IsSupportedForNewEntry(Model.Step5.ExpectedSalaryCurrency)) { <option value="@Model.Step5.ExpectedSalaryCurrency">@Model.Step5.ExpectedSalaryCurrency (no longer supported; choose another)</option> }
+                                    @foreach (var currency in SupportedCurrencies.All) { <option value="@currency.Code">@currency.Code — @currency.Name</option> }
+                                </select>
+                                <span class="c-hint" id="currency-help">Search by code or currency name.</span>
+                                <span asp-validation-for="Step5.ExpectedSalaryCurrency"></span>
+                            </div>
+                            <div class="c-field form-field">
+                                <label asp-for="Step5.ExpectedSalaryAmount" class="c-label form-field-label">Amount</label>
+                                <input asp-for="Step5.ExpectedSalaryAmount" class="c-input form-control" type="number" min="0.01" max="9999999999999999.99" step="0.01" placeholder="e.g. 5000" aria-describedby="compensation-help" />
+                                <span asp-validation-for="Step5.ExpectedSalaryAmount"></span>
+                            </div>
+                            <div class="c-field form-field">
+                                <label asp-for="Step5.ExpectedSalaryPeriod" class="c-label form-field-label">Pay period</label>
+                                <select asp-for="Step5.ExpectedSalaryPeriod" class="c-select form-control">
+                                    <option value="">Select pay period</option>
+                                    <option value="@SalaryPeriod.Hourly">Per hour</option>
+                                    <option value="@SalaryPeriod.Monthly">Per month</option>
+                                    <option value="@SalaryPeriod.Yearly">Per year</option>
+                                </select>
+                                <span asp-validation-for="Step5.ExpectedSalaryPeriod"></span>
+                            </div>
                         </div>
                     </div>
-                    <label class="c-check preference-privacy compensation-privacy-section" id="current-compensation-privacy">
-                        <input asp-for="Step5.ShowCurrentCtc" type="checkbox" />
-                        <span>Allow verified studios to see my current compensation</span>
-                    </label>
+                    <div class="compensation-group compensation-current">
+                        <div class="compensation-group-heading">
+                            <h3>Current compensation <span class="compensation-optional">Optional</span></h3>
+                            <p class="c-hint" id="current-compensation-help">Enter your current annual compensation in Indian lakhs (1 lakh = ₹100,000). This is separate from your expected compensation and is not converted.</p>
+                        </div>
+                        <div class="compensation-current-field c-field form-field">
+                            <label asp-for="Step5.CurrentCtcLpa" class="c-label form-field-label">Current annual compensation (₹ lakh)</label>
+                            <input asp-for="Step5.CurrentCtcLpa" class="c-input form-control" type="number" min="0" max="500" step="0.5" placeholder="e.g. 12" aria-describedby="current-compensation-help current-compensation-privacy-help" />
+                            <span asp-validation-for="Step5.CurrentCtcLpa"></span>
+                        </div>
+                        <label class="c-check preference-privacy compensation-privacy-section">
+                            <input asp-for="Step5.ShowCurrentCtc" type="checkbox" aria-describedby="current-compensation-privacy-help" />
+                            <span>Allow verified studios to see my current compensation</span>
+                        </label>
+                        <p class="c-hint compensation-privacy-help" id="current-compensation-privacy-help">Current compensation is hidden by default and is not shown in studio discovery. Your choice applies to future application snapshots.</p>
+                    </div>
                 </fieldset>
 
                 <div class="c-card__footer onboarding-footer">
@@ -1485,17 +1497,3 @@
 </div>
 
 @section Scripts { <script src="~/js/candidate-skill-rows.js" asp-append-version="true" defer></script><script src="~/js/candidate-profile-editor.js" asp-append-version="true" defer></script><script src="~/js/experience-suggestions.js" asp-append-version="true" defer></script><script src="~/js/candidate-country-city.js" asp-append-version="true" defer></script> }
-
-<script>
-(() => {
-    const search = document.getElementById('currency-search');
-    const select = document.getElementById('currency-select');
-    if (!search || !select) return;
-    search.addEventListener('input', () => {
-        const query = search.value.trim().toLocaleLowerCase();
-        for (const option of select.options) {
-            option.hidden = !option.selected && !option.text.toLocaleLowerCase().includes(query);
-        }
-    });
-})();
-</script>
