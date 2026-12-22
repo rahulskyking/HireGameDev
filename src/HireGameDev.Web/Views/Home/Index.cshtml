@@ -7,6 +7,19 @@
     var jobsUrl = ViewData["JobsUrl"] as string ?? "/jobs";
     var studioUrl = ViewData["StudioUrl"] as string ?? "/for-studios";
     var jobsPath = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs");
+    // Homepage-only illustrative content. Search and other platform pages use their normal data.
+    var examples = new[] {
+        new { Company = "Moonfern Games", Initial = "M", Role = "Senior Unity Developer", Location = "Bengaluru", Mode = "Hybrid", Type = "Full-time", Experience = "5–8 years", Salary = "₹18–28 LPA", Skills = new[] { "Unity", "C#", "Gameplay" }, Specialty = "Indie adventure games" },
+        new { Company = "Copper Kite Interactive", Initial = "C", Role = "3D Character Artist", Location = "Pune", Mode = "Remote", Type = "Full-time", Experience = "3–5 years", Salary = "₹12–20 LPA", Skills = new[] { "Blender", "ZBrush", "Maya" }, Specialty = "Character art & animation" },
+        new { Company = "Pixel Banyan Studio", Initial = "P", Role = "Gameplay Programmer", Location = "Hyderabad", Mode = "Hybrid", Type = "Full-time", Experience = "4–7 years", Salary = "₹16–25 LPA", Skills = new[] { "Unreal Engine", "C++", "AI" }, Specialty = "Action & multiplayer" },
+        new { Company = "Lumen Lotus Games", Initial = "L", Role = "Game Designer", Location = "Mumbai", Mode = "Remote", Type = "Contract", Experience = "3–6 years", Salary = "₹10–18 LPA", Skills = new[] { "Level Design", "Systems", "Unity" }, Specialty = "Puzzle & narrative games" }
+    };
+    var samples = new[] {
+        new { Name = "Ananya Rao", Headline = "Senior Unity Developer", Discipline = "Programming", Experience = "7 years", Location = "Bengaluru", Remote = "Open to remote", Skills = new[] { "Unity", "C#", "Gameplay" }, Highlight = "Built a co-op adventure prototype." },
+        new { Name = "Arjun Mehta", Headline = "3D Character Artist", Discipline = "Art & Tech Art", Experience = "5 years", Location = "Pune", Remote = "Open to remote", Skills = new[] { "Blender", "ZBrush", "Maya" }, Highlight = "Created character art for an action game." },
+        new { Name = "Kavya Nair", Headline = "Game Designer", Discipline = "Game Design", Experience = "6 years", Location = "Hyderabad", Remote = "Open to remote", Skills = new[] { "Level Design", "Systems", "Unity" }, Highlight = "Designed levels for a puzzle adventure." },
+        new { Name = "Rohan Desai", Headline = "Technical Artist", Discipline = "Art & Tech Art", Experience = "8 years", Location = "Mumbai", Remote = "Open to remote", Skills = new[] { "Houdini", "Shaders", "VFX" }, Highlight = "Created procedural game environments." }
+    };
     var categories = new[] {
         ("Programming", "Programming", "Gameplay, engines & tools", "M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14"),
         ("Art", "Art & animation", "Characters, worlds & VFX", "M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4h-.5a1.5 1.5 0 0 1 0-3H16a5 5 0 0 0 5-5c0-3.3-4-6-9-6ZM7.5 10h.01M10 6.8h.01M15 7h.01"),
@@ -31,7 +44,28 @@ else
 {
 <div class="premium-home">
     <section class="premium-hero" aria-labelledby="premium-heading">
-        <div class="premium-hero-art" aria-hidden="true"></div>
+        <div class="premium-hero-art" aria-hidden="true">
+            <svg class="premium-hero-vector" viewBox="0 0 760 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="heroOrb" x1="178" y1="95" x2="574" y2="540" gradientUnits="userSpaceOnUse"><stop stop-color="#c4b3ff"/><stop offset=".48" stop-color="#7963d6"/><stop offset="1" stop-color="#373155"/></linearGradient>
+                    <radialGradient id="heroGlow"><stop stop-color="#9b80ff" stop-opacity=".35"/><stop offset="1" stop-color="#9b80ff" stop-opacity="0"/></radialGradient>
+                    <pattern id="heroGrid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" stroke="#aba0d8" stroke-opacity=".11"/></pattern>
+                </defs>
+                <rect width="760" height="620" fill="url(#heroGrid)"/>
+                <circle cx="404" cy="310" r="290" fill="url(#heroGlow)"/>
+                <circle cx="404" cy="310" r="208" stroke="#aa97f3" stroke-opacity=".28"/>
+                <circle cx="404" cy="310" r="157" stroke="#c9bbff" stroke-opacity=".26" stroke-dasharray="4 10"/>
+                <ellipse cx="404" cy="310" rx="285" ry="105" stroke="#c0aaff" stroke-opacity=".48" transform="rotate(-24 404 310)"/>
+                <ellipse cx="404" cy="310" rx="285" ry="105" stroke="#c0aaff" stroke-opacity=".22" transform="rotate(30 404 310)"/>
+                <path d="M404 156 536 232v156l-132 76-132-76V232l132-76Z" fill="#1c192d" fill-opacity=".9" stroke="url(#heroOrb)" stroke-width="2"/>
+                <path d="m272 232 132 77 132-77M404 309v155M313 258l91-53 91 53M313 361l91 53 91-53" stroke="url(#heroOrb)" stroke-opacity=".75"/>
+                <path d="m404 243 58 33v68l-58 34-58-34v-68l58-33Z" fill="#514380" stroke="#c3b2ff" stroke-width="1.5"/>
+                <path d="m346 276 58 34 58-34M404 310v68" stroke="#c3b2ff" stroke-opacity=".8"/>
+                <circle cx="191" cy="246" r="5" fill="#c9bbff"/><circle cx="638" cy="354" r="4" fill="#a48df3"/><circle cx="548" cy="125" r="3" fill="#e1d9ff"/>
+                <path d="M165 397h33m-16.5-16.5v33M597 190h23m-11.5-11.5v23" stroke="#c9bbff" stroke-opacity=".65"/>
+                <path d="M95 512h100M612 89h72" stroke="#c9bbff" stroke-opacity=".35"/>
+            </svg>
+        </div>
         <div class="premium-hero-content">
             <p class="premium-kicker"><span></span> MADE FOR THE PEOPLE WHO MAKE GAMES</p>
             <h1 id="premium-heading">Great games<br />start with <em>you.</em></h1>
@@ -44,7 +78,7 @@ else
             </form>
             <div class="premium-hero-links"><span>Explore</span>@foreach (var term in new[] { "Unity", "Unreal Engine", "Game Designer" }) { <a href="@(jobsPath + "?Keyword=" + Uri.EscapeDataString(term))">@term <span aria-hidden="true">↗</span></a> }</div>
         </div>
-        <div class="premium-hero-caption" aria-hidden="true"><span>THE CRAFT BEHIND THE PLAY</span><span>01 / 03</span></div>
+        <div class="premium-hero-caption" aria-hidden="true"><span>THE CRAFT BEHIND THE PLAY</span><span>HIREGAMEDEV</span></div>
     </section>
 
     <div class="premium-intro-strip"><span>FOR THE WORLDS WE MAKE</span><p>One industry. <strong>Many ways to make your mark.</strong></p><a href="@jobsUrl">Explore opportunities <span aria-hidden="true">↗</span></a></div>
@@ -57,6 +91,35 @@ else
                     <span class="premium-discipline-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="@icon" /></svg></span>
                     <span class="premium-discipline-copy"><strong>@label</strong><small>@description</small></span><span class="premium-arrow" aria-hidden="true">↗</span>
                 </a>
+            }
+        </div>
+    </section>
+
+    <section class="premium-section premium-examples" aria-labelledby="premium-jobs-heading">
+        <div class="premium-section-heading"><div><p class="premium-label">EXAMPLE OPPORTUNITIES</p><h2 id="premium-jobs-heading">Imagine your<br /><span>next role.</span></h2></div><div><p>These are fictional examples, not live listings. Browse jobs to find real opportunities.</p><a href="@jobsUrl" class="premium-text-link">Browse real jobs <span aria-hidden="true">↗</span></a></div></div>
+        <div class="premium-example-grid premium-job-grid">
+            @foreach (var job in examples) {
+                <article class="premium-example-card">
+                    <div class="premium-example-top"><span class="premium-monogram" aria-hidden="true">@job.Initial</span><div><strong>@job.Company</strong><small>Example studio</small></div><span class="premium-example-badge">Example</span></div>
+                    <h3>@job.Role</h3><p class="premium-example-meta">@job.Mode · @job.Location &nbsp;·&nbsp; @job.Type &nbsp;·&nbsp; @job.Experience</p>
+                    <div class="premium-example-skills">@foreach (var skill in job.Skills) { <span>@skill</span> }</div>
+                    <div class="premium-example-bottom"><strong>@job.Salary</strong><span>Illustrative pay</span></div>
+                    <details class="premium-example-details"><summary>Example details</summary><p>@job.Specialty</p><a href="@jobsUrl">Browse real jobs ↗</a></details>
+                </article>
+            }
+        </div>
+    </section>
+    <section class="premium-section premium-examples" aria-labelledby="premium-people-heading">
+        <div class="premium-section-heading"><div><p class="premium-label">EXAMPLE PROFILES</p><h2 id="premium-people-heading">The craft behind<br /><span>the games.</span></h2></div><div><p>Fictional examples showing how game professionals can present their work.</p><a href="@studioUrl" class="premium-text-link">Explore studio hiring <span aria-hidden="true">↗</span></a></div></div>
+        <div class="premium-example-grid premium-profile-grid">
+            @foreach (var sample in samples) {
+                <article class="premium-example-card premium-person-card">
+                    <div class="premium-example-top"><span class="premium-avatar" aria-hidden="true">@sample.Name[0]</span><div><strong>@sample.Name</strong><small>@sample.Discipline</small></div><span class="premium-example-badge">Example</span></div>
+                    <h3>@sample.Headline</h3><p class="premium-example-meta">@sample.Experience experience · @sample.Location<br />@sample.Remote</p>
+                    <div class="premium-example-skills">@foreach (var skill in sample.Skills) { <span>@skill</span> }</div>
+                    <p class="premium-example-highlight">@sample.Highlight</p>
+                    <details class="premium-example-details"><summary>Example details</summary><p>@sample.Experience experience in @sample.Discipline. @sample.Remote.</p></details>
+                </article>
             }
         </div>
     </section>
