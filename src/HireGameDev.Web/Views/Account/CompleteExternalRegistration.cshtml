@@ -17,6 +17,7 @@
 
         <form asp-controller="Account" asp-action="CompleteExternalRegistration" method="post" class="c-form" novalidate>
             <input type="hidden" asp-for="ReturnUrl" />
+            <input type="hidden" asp-for="SeparateRegistration" />
 
             <div asp-validation-summary="ModelOnly" class="c-alert c-alert--danger" role="alert"></div>
 

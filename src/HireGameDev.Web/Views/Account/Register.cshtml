@@ -1,183 +1,74 @@
 @model RegisterViewModel
-@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
 @{
-    var isStudioPortal = Model.Portal == PortalSite.Studio ||
-                         (Model.IsPortalRoleLocked && Model.AccountType == AccountType.Studio);
-
-    var eyebrow = Model.IsPortalRoleLocked
-        ? (isStudioPortal ? "Studio Hiring Portal" : "Candidate Portal")
-        : "Get Started";
-
-    var heading = Model.IsPortalRoleLocked
-        ? (isStudioPortal ? "Create your Studio workspace" : "Create your Developer profile")
-        : "Create your HireGameDev account";
-
-    var subtitle = Model.IsPortalRoleLocked
-        ? (isStudioPortal
-            ? "Register with your company or personal email to create a studio account."
-            : "Showcase your skills, experience and shipped work.")
-        : "Choose whether you are joining as a Game Developer or a Game Studio first.";
-
-    ViewData["Title"] = heading;
+    var isStudio = Model.AccountType == AccountType.Studio;
+    var roleType = isStudio ? "studio" : "candidate";
+    ViewData["Title"] = isStudio ? "Create a studio account" : "Create a candidate account";
 }
 
-<section class="l-auth l-auth--wide ui-refresh" aria-labelledby="register-heading">
+<section class="l-auth ui-refresh" aria-labelledby="register-heading">
     <div class="c-auth-card">
         <header class="c-auth-card__header">
-            <span class="c-auth-card__eyebrow">@eyebrow</span>
-            <h1 id="register-heading" class="c-auth-card__title">@heading</h1>
-            <p class="c-auth-card__subtitle">@subtitle</p>
+            <span class="c-auth-card__eyebrow">@(isStudio ? "FOR STUDIOS" : "FOR GAME PROFESSIONALS")</span>
+            <h1 id="register-heading" class="c-auth-card__title">@(isStudio ? "Create your studio account" : "Create your candidate account")</h1>
+            <p class="c-auth-card__subtitle">@(isStudio ? "Create your studio profile and get ready to hire for your team." : "Showcase your skills and discover opportunities in games.")</p>
         </header>
 
         <div asp-validation-summary="ModelOnly" class="c-alert c-alert--danger" role="alert"></div>
 
         @if (Model.ExternalProviders.Count > 0)
         {
-            <form asp-controller="Account" asp-action="ExternalLogin" method="post" id="external-register-form">
+            <form asp-controller="Account" asp-action="ExternalLogin" method="post" class="c-sso-grid">
                 <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
-                <input type="hidden" name="preferredAccountType" id="external-preferred-account-type" value="@Model.AccountType" />
+                <input type="hidden" name="preferredAccountType" value="@Model.AccountType" />
+                @foreach (var provider in Model.ExternalProviders)
+                {
+                    <button type="submit" name="provider" value="@provider.Scheme" class="c-btn c-btn--secondary c-btn--block">Sign up with @provider.DisplayName</button>
+                }
             </form>
+            <p class="c-hint">Social sign-up confirms age and consent on the next step.</p>
+            <div class="c-divider" role="separator">Or sign up with email</div>
         }
 
-        <form asp-controller="Account" asp-action="Register" method="post" id="email-register-form" class="c-form" novalidate>
+        <form asp-controller="Account" asp-action="Register" asp-route-type="@roleType" method="post" class="c-form" novalidate>
             <input type="hidden" asp-for="ReturnUrl" />
-
-            @if (Model.IsPortalRoleLocked)
-            {
-                <input type="hidden" asp-for="AccountType" />
-                <div class="c-alert c-alert--neutral">
-                    <div class="c-alert__content">
-                        @if (isStudioPortal)
-                        {
-                            <span class="c-alert__title">Joining as a Game Studio</span>
-                            <p>
-                                Company-domain emails follow standard domain verification; indie studios using Gmail or Outlook can submit for manual admin review after completing studio essentials.
-                                Looking for jobs instead? <a href="@Model.AlternatePortalUrl">Switch to Candidate sign-up</a>.
-                            </p>
-                        }
-                        else
-                        {
-                            <span class="c-alert__title">Joining as a Game Developer (Candidate)</span>
-                            <p>
-                                Build a profile and choose whether studios can discover you.
-                                Hiring for a studio? <a href="@Model.AlternatePortalUrl">Switch to Studio sign-up</a>.
-                            </p>
-                        }
-                    </div>
-                </div>
-            }
-            else
-            {
-                <fieldset class="c-fieldset">
-                    <legend class="c-fieldset__legend">1. I am joining as a</legend>
-                    <div class="c-role-grid">
-                        <label class="c-role-card @(Model.AccountType == AccountType.Candidate ? "is-selected" : null)">
-                            <input type="radio" asp-for="AccountType" value="@AccountType.Candidate" data-account-type-radio />
-                            <span class="c-role-card__body">
-                                <span class="c-role-card__title">Game Developer</span>
-                                <span class="c-role-card__desc">Create a profile and explore game development roles.</span>
-                            </span>
-                        </label>
-
-                        <label class="c-role-card @(Model.AccountType == AccountType.Studio ? "is-selected" : null)">
-                            <input type="radio" asp-for="AccountType" value="@AccountType.Studio" data-account-type-radio />
-                            <span class="c-role-card__body">
-                                <span class="c-role-card__title">Game Studio</span>
-                                <span class="c-role-card__desc">Studio page, domain or indie verification, and structured hiring.</span>
-                            </span>
-                        </label>
-                    </div>
-                    <span asp-validation-for="AccountType"></span>
-                </fieldset>
-            }
-
-            @if (Model.ExternalProviders.Count > 0)
-            {
-                <section class="c-field" aria-label="Quick social sign-up">
-                    <span class="c-label">@(Model.IsPortalRoleLocked ? "Quick sign-up with a connected account" : "2. Quick sign-up with a connected account")</span>
-                    <div class="c-sso-grid">
-                        @foreach (var provider in Model.ExternalProviders)
-                        {
-                            var disabledForSelectedRole = Model.AccountType == AccountType.Studio && !provider.AllowedForStudios;
-                            <button type="submit"
-                                    form="external-register-form"
-                                    name="provider"
-                                    value="@provider.Scheme"
-                                    class="c-btn c-btn--secondary c-btn--block"
-                                    data-allowed-for-studios="@provider.AllowedForStudios.ToString().ToLowerInvariant()"
-                                    disabled="@(disabledForSelectedRole ? "disabled" : null)">
-                                Sign up with @provider.DisplayName@(!Model.IsPortalRoleLocked && !provider.AllowedForStudios ? " (Candidates only)" : string.Empty)
-                            </button>
-                        }
-                    </div>
-                    <p class="c-hint">First-time social sign-up confirms age &amp; DPDP consent on the next step.</p>
-                </section>
-
-                <div class="c-divider" role="separator">Or register with email</div>
-            }
-            else if (HostEnvironment.IsDevelopment())
-            {
-                <aside class="c-alert c-alert--info" aria-label="Local OAuth setup note">
-                    <svg class="c-alert__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8" /><line x1="10" y1="9" x2="10" y2="14" /><circle cx="10" cy="6.2" r="0.8" fill="currentColor" /></svg>
-                    <div class="c-alert__content">
-                        <span class="c-alert__title">Local Development Note</span>
-                        <p>
-                            Add <code>Authentication:Google</code> and/or <code>Authentication:GitHub</code> in
-                            <code>appsettings.Development.local.json</code> to enable social sign-up.
-                        </p>
-                    </div>
-                </aside>
-            }
-
+            <input type="hidden" asp-for="AccountType" />
+            <span asp-validation-for="AccountType"></span>
             <div class="c-field">
-                <label asp-for="DisplayName" class="c-label">@(isStudioPortal ? "Your full name (founder or hiring lead)" : "Full name")</label>
-                <input asp-for="DisplayName" class="c-input" autocomplete="name" placeholder="@(isStudioPortal ? "e.g. Priya Krishnan" : "e.g. Aarav Sharma")" />
+                <label asp-for="DisplayName" class="c-label">@(isStudio ? "Your name" : "Full name")</label>
+                <input asp-for="DisplayName" class="c-input" autocomplete="name" />
                 <span asp-validation-for="DisplayName"></span>
             </div>
-
             <div class="c-field">
-                <label asp-for="Email" class="c-label">@(isStudioPortal ? "Work or founder email address" : "Email address")</label>
-                <input asp-for="Email" class="c-input" type="email" autocomplete="email" placeholder="@(isStudioPortal ? "founder@yourstudio.in or Gmail" : "you@example.com")" />
+                <label asp-for="Email" class="c-label">@(isStudio ? "Work or personal email" : "Email address")</label>
+                <input asp-for="Email" class="c-input" type="email" autocomplete="email" />
                 <span asp-validation-for="Email"></span>
             </div>
-
             <div class="c-field">
                 <label asp-for="Password" class="c-label"></label>
                 <input asp-for="Password" class="c-input" autocomplete="new-password" />
                 <p class="c-hint">At least 10 characters with uppercase, lowercase, and a number.</p>
                 <span asp-validation-for="Password"></span>
             </div>
-
             <div class="c-field">
                 <label asp-for="ConfirmPassword" class="c-label"></label>
                 <input asp-for="ConfirmPassword" class="c-input" autocomplete="new-password" />
                 <span asp-validation-for="ConfirmPassword"></span>
             </div>
-
             <div class="c-field">
-                <label class="c-check">
-                    <input asp-for="ConfirmAge18Plus" />
-                    <span>@Html.DisplayNameFor(m => m.ConfirmAge18Plus)</span>
-                </label>
+                <label class="c-check"><input asp-for="ConfirmAge18Plus" /><span>@Html.DisplayNameFor(m => m.ConfirmAge18Plus)</span></label>
                 <span asp-validation-for="ConfirmAge18Plus"></span>
             </div>
-
             <div class="c-field">
-                <label class="c-check">
-                    <input asp-for="AcceptTermsAndPrivacy" />
-                    <span>I agree to the <a href="/Legal/Terms">Terms of Use</a> and <a href="/Legal/Privacy">Privacy Notice</a>.</span>
-                </label>
+                <label class="c-check"><input asp-for="AcceptTermsAndPrivacy" /><span>I agree to the <a href="/Legal/Terms">Terms of Use</a> and <a href="/Legal/Privacy">Privacy Notice</a>.</span></label>
                 <span asp-validation-for="AcceptTermsAndPrivacy"></span>
             </div>
-
-            <button type="submit" class="c-btn c-btn--primary c-btn--lg c-btn--block">
-                @(isStudioPortal ? "Create Studio account" : "Create Developer account")
-            </button>
+            <button type="submit" class="c-btn c-btn--primary c-btn--lg c-btn--block">@(isStudio ? "Create studio account" : "Create candidate account")</button>
         </form>
 
         <footer class="c-auth-card__footer">
-            <span>Already have a HireGameDev account?</span>
-            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in (supports both Candidate &amp; Studio)</a>
+            <span>Already have an account? <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a></span>
+            <span>@(isStudio ? "Looking for work?" : "Hiring for a studio?") <a href="@Model.AlternatePortalUrl">@(isStudio ? "Candidate sign-up" : "Studio sign-up")</a></span>
+            <span class="c-hint">Candidate and studio accounts require different email addresses.</span>
         </footer>
     </div>
 </section>

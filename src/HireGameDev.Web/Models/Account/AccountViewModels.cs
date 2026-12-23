@@ -57,7 +57,8 @@ public sealed class LoginViewModel
 
     public string AlternatePortalLoginUrl { get; set; } = "/";
 
-    public string RegisterUrl { get; set; } = "/Account/Register";
+    public string RegisterUrl { get; set; } = "/Account/Register?type=candidate";
+    public string StudioRegisterUrl { get; set; } = "/Account/Register?type=studio";
 
     [Required(ErrorMessage = "Email address is required.")]
     [EmailAddress(ErrorMessage = "Enter a valid email address.")]
@@ -86,6 +87,9 @@ public sealed class CompleteExternalRegistrationViewModel
     public PortalSite Portal { get; set; } = PortalSite.Jobs;
 
     public bool IsPortalRoleLocked { get; set; }
+
+    // Controls presentation only; account authorization remains in the auth service.
+    public bool SeparateRegistration { get; set; }
 
     public string ProviderDisplayName { get; set; } = string.Empty;
 

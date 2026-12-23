@@ -69,14 +69,7 @@ public sealed class AccountController : Controller
             return RedirectAfterAuth(returnUrl, GetCurrentUserRoles());
         }
 
-        var selectedType = portal switch
-        {
-            PortalSite.Studio => AccountType.Studio,
-            PortalSite.Jobs => AccountType.Candidate,
-            _ => string.Equals(type, "studio", StringComparison.OrdinalIgnoreCase)
-                ? AccountType.Studio
-                : AccountType.Candidate
-        };
+        var selectedType = RegistrationRole.Resolve(portal, type);
 
         var viewModel = new RegisterViewModel
         {
@@ -90,16 +83,21 @@ public sealed class AccountController : Controller
 
     [HttpPost]
     [EnableRateLimiting(RateLimitPolicies.AuthRegister)]
-    public async Task<IActionResult> Register(RegisterViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Register(RegisterViewModel model, CancellationToken cancellationToken, [FromQuery] string? type = null)
     {
         var portal = _portalNavigator.ResolvePortal(HttpContext);
-        if (portal == PortalSite.Jobs)
+        // Existing pre-change forms on a single host posted a role without a type query.
+        // Keep those submissions compatible; explicit new pages and dedicated portals
+        // are authoritative over a posted hidden field.
+        if (portal == PortalSite.Landing && string.IsNullOrWhiteSpace(type))
         {
-            model.AccountType = AccountType.Candidate;
+            if (!Enum.IsDefined(model.AccountType))
+                ModelState.AddModelError(nameof(RegisterViewModel.AccountType), "Select a valid account type.");
         }
-        else if (portal == PortalSite.Studio)
+        else
         {
-            model.AccountType = AccountType.Studio;
+            model.AccountType = RegistrationRole.Resolve(portal, type);
+            ModelState.Remove(nameof(RegisterViewModel.AccountType));
         }
 
         if (!ModelState.IsValid)
@@ -377,7 +375,8 @@ public sealed class AccountController : Controller
         return View(new CompleteExternalRegistrationViewModel
         {
             Portal = portal,
-            IsPortalRoleLocked = portal is PortalSite.Jobs or PortalSite.Studio,
+            IsPortalRoleLocked = portal is PortalSite.Jobs or PortalSite.Studio || preferredAccountType.HasValue,
+            SeparateRegistration = preferredAccountType.HasValue,
             ProviderDisplayName = pending.ProviderDisplayName,
             Email = pending.Email,
             AllowedForStudios = pending.AllowedForStudios,
@@ -403,7 +402,7 @@ public sealed class AccountController : Controller
 
         var pending = pendingResult.Value;
         model.Portal = portal;
-        model.IsPortalRoleLocked = portal is PortalSite.Jobs or PortalSite.Studio;
+        model.IsPortalRoleLocked = portal is PortalSite.Jobs or PortalSite.Studio || model.SeparateRegistration;
         model.ProviderDisplayName = pending.ProviderDisplayName;
         model.Email = pending.Email;
         model.AllowedForStudios = pending.AllowedForStudios;
@@ -817,13 +816,11 @@ public sealed class AccountController : Controller
         var allProviders = await _authService.GetConfiguredExternalProvidersAsync(cancellationToken);
 
         model.Portal = portal;
-        model.IsPortalRoleLocked = portal is PortalSite.Jobs or PortalSite.Studio;
-        model.ExternalProviders = portal == PortalSite.Studio
+        model.IsPortalRoleLocked = true;
+        model.ExternalProviders = model.AccountType == AccountType.Studio
             ? allProviders.Where(p => p.AllowedForStudios).ToArray()
             : allProviders;
-        model.AlternatePortalUrl = portal == PortalSite.Studio
-            ? _portalNavigator.BuildPortalUrl(PortalSite.Jobs, HttpContext, "/Account/Register")
-            : _portalNavigator.BuildPortalUrl(PortalSite.Studio, HttpContext, "/Account/Register");
+        model.AlternatePortalUrl = RegistrationUrl(model.AccountType == AccountType.Studio ? AccountType.Candidate : AccountType.Studio);
     }
 
     private async Task PopulateLoginPortalMetadataAsync(
@@ -832,8 +829,6 @@ public sealed class AccountController : Controller
         CancellationToken cancellationToken)
     {
         var allProviders = await _authService.GetConfiguredExternalProvidersAsync(cancellationToken);
-        var subdomainActive = _portalNavigator.IsSubdomainRoutingActive(HttpContext);
-
         model.Portal = portal;
         model.ExternalProviders = portal == PortalSite.Studio
             ? allProviders.Where(p => p.AllowedForStudios).ToArray()
@@ -841,11 +836,26 @@ public sealed class AccountController : Controller
         model.AlternatePortalLoginUrl = portal == PortalSite.Studio
             ? _portalNavigator.BuildPortalUrl(PortalSite.Jobs, HttpContext, "/Account/Login")
             : _portalNavigator.BuildPortalUrl(PortalSite.Studio, HttpContext, "/Account/Login");
-        model.RegisterUrl = portal == PortalSite.Landing && subdomainActive
-            ? _portalNavigator.BuildPortalUrl(PortalSite.Jobs, HttpContext, "/Account/Register")
-            : "/Account/Register";
+        model.RegisterUrl = RegistrationUrl(AccountType.Candidate);
+        model.StudioRegisterUrl = RegistrationUrl(AccountType.Studio);
         var safeReturn = SafeLocalReturn(model.ReturnUrl);
-        if (safeReturn is not null) model.RegisterUrl += "?returnUrl=" + Uri.EscapeDataString(safeReturn);
+        if (safeReturn is not null)
+        {
+            if (portal == PortalSite.Studio) model.StudioRegisterUrl += "&returnUrl=" + Uri.EscapeDataString(safeReturn);
+            else model.RegisterUrl += "&returnUrl=" + Uri.EscapeDataString(safeReturn);
+        }
+    }
+
+    private string RegistrationUrl(AccountType type)
+    {
+        var target = type == AccountType.Studio ? PortalSite.Studio : PortalSite.Jobs;
+        var path = type == AccountType.Studio ? "/Account/Register?type=studio" : "/Account/Register?type=candidate";
+        var current = _portalNavigator.ResolvePortal(HttpContext);
+        // A single-host deployment needs role-bearing local links; subdomain deployments
+        // retain their existing portal boundaries and cross-portal URLs.
+        if (current == target || (_portalNavigator.DeploymentMode == PortalDeploymentMode.All && !_portalNavigator.IsSubdomainRoutingActive(HttpContext)))
+            return path;
+        return _portalNavigator.BuildPortalUrl(target, HttpContext, path);
     }
 
     private string? SafeLocalReturn(string? value) => !string.IsNullOrWhiteSpace(value) && Url.IsLocalUrl(value) ? value : null;
