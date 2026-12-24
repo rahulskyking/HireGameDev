@@ -1,6 +1,11 @@
 @model LegalDocumentViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     ViewData["Title"] = "Privacy Notice (DPDP Act 2023)";
+    var emailProvider = Configuration["Email:Provider"];
+    var emailProviderLabel = string.Equals(emailProvider, "Brevo", StringComparison.OrdinalIgnoreCase) ? "Brevo API"
+        : string.Equals(emailProvider, "Resend", StringComparison.OrdinalIgnoreCase) ? "Resend API"
+        : "Local development previews";
 }
 @section Styles {
     <link rel="canonical" href="@Model.CanonicalUrl" />
@@ -47,7 +52,7 @@
                 <tbody>
                     <tr>
                         <td>Transactional Email</td>
-                        <td>Resend API</td>
+                        <td>@emailProviderLabel</td>
                         <td>Account verification, password links, application &amp; security alerts</td>
                     </tr>
                     <tr>

@@ -150,7 +150,15 @@ public static class DependencyInjection
         services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
 
         var emailProvider = configuration[$"{EmailOptions.SectionName}:Provider"] ?? "Dev";
-        if (emailProvider.Equals("Resend", StringComparison.OrdinalIgnoreCase))
+        if (emailProvider.Equals("Brevo", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddHttpClient<IEmailSender, BrevoEmailSender>(client =>
+            {
+                client.BaseAddress = new Uri("https://api.brevo.com/v3/");
+                client.Timeout = TimeSpan.FromSeconds(15);
+            });
+        }
+        else if (emailProvider.Equals("Resend", StringComparison.OrdinalIgnoreCase))
         {
             services.AddHttpClient<IEmailSender, ResendEmailSender>(client =>
             {
@@ -158,9 +166,13 @@ public static class DependencyInjection
                 client.Timeout = TimeSpan.FromSeconds(15);
             });
         }
-        else
+        else if (emailProvider.Equals("Dev", StringComparison.OrdinalIgnoreCase))
         {
             services.AddScoped<IEmailSender, DevEmailSender>();
+        }
+        else
+        {
+            throw new InvalidOperationException($"Unsupported email provider '{emailProvider}'. Use Dev, Brevo, or Resend.");
         }
 
         services.Configure<AdminOptions>(configuration.GetSection(AdminOptions.SectionName));

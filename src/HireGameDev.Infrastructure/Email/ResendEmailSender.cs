@@ -9,7 +9,7 @@ namespace HireGameDev.Infrastructure.Email;
 
 /// <summary>
 /// Production transactional email adapter using Resend's HTTPS REST API (`POST https://api.resend.com/emails`).
-/// Built on standard HttpClient so switching to another provider (Brevo, ZeptoMail, SES) only swaps the DI adapter.
+/// Selected through Email:Provider when using Resend.
 /// </summary>
 internal sealed class ResendEmailSender : IEmailSender
 {

@@ -63,12 +63,14 @@ git add .github/workflows/ci.yml && git commit -m "chore(ci): enable GitHub Acti
 ```
 
 
-## Transactional email: starting with Resend Free
+## Transactional email: starting with Brevo Free
 
-1. Create a Resend account and check its current free-plan limits and terms at https://resend.com/pricing. The free tier has a daily cap; verification, recovery and other transactional messages all consume capacity. At the cap, sends can fail; this application does not queue or automatically retry them.
-2. Add and verify a domain you control in Resend, publishing the exact DNS records Resend provides. Set `Email__FromAddress` to an address on that verified domain. A domain and hosting may have separate costs.
-3. In the protected environment file set `Email__Provider=Resend` and **`Email__ResendApiKey`** to the API key. The older example used `Email__Resend__ApiKey`; that nested name is not read by the application. Never commit or paste keys into tickets/chat. Restart the service after updating the environment.
-4. Before allowing real signups, send test candidate and studio confirmations and password resets to real test inboxes, follow each HTTPS link on the correct portal, and test resend, expiry, spam folder and an intentionally unavailable provider in staging. Dev mode only writes local HTML previews and must not be used for real email.
-5. Monitor Resend usage, bounces and application error logs; alert an operator when sending fails or quota is nearly exhausted. Provider acceptance is not proof of inbox delivery. Failed account emails are logged and users can try again; password/confirmation recovery responses stay generic to protect account privacy. An account created during an email outage remains unconfirmed and can request a new link. Set a support contact and an operational plan for an extended outage. Never log API keys or email links.
+1. Create a Brevo account and check the current free plan and terms at https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans. Request activation of transactional sending if needed. The daily quota is shared across emails, including marketing. Domain and hosting may have separate costs.
+2. Verify the sender and authenticate a domain you control with Brevo, publishing the DNS records Brevo provides. Set `Email__FromAddress` to an address on that domain. Never use the SMTP login as the sender address.
+3. In the protected environment file set `Email__Provider=Brevo` and `Email__BrevoApiKey` to a Brevo **API key** (not an SMTP key). Never commit or paste keys into tickets/chat. Restart after changing configuration. Production config defaults to Brevo; an existing environment variable overrides that default, so check the deployed environment.
+4. Before allowing real signups, test candidate and studio confirmations and password resets in actual inboxes; follow each HTTPS link on the correct portal. Test resends, expiry, spam folder and an unavailable provider in staging. Dev mode only writes local previews and must not be used for real email.
+5. Monitor Brevo usage, bounces, queued messages and application errors; set up operational alerts for failures and quota pressure. API acceptance is not inbox delivery. Brevo may queue transactional emails after the daily limit; a delayed verification or reset link can expire, so users may need to request a fresh one. The application itself does not queue or automatically retry. Failed account emails are logged and users can retry; recovery responses remain generic. Establish a support contact and outage plan. Never log API keys or email links.
+
+To switch to Resend later, verify the sender domain with Resend, set `Email__Provider=Resend` and `Email__ResendApiKey` in the protected environment, restart, and repeat the delivery tests. The old nested `Email__Resend__ApiKey` name is not read by the application. Never set both provider values; only the selected provider sends messages.
 
 This configuration does not establish production readiness; complete the other release and privacy checks in `docs/FREE_RELEASE_READINESS.md`.
