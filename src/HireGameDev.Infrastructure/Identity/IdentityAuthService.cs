@@ -15,6 +15,7 @@ using HireGameDev.Application.Features.Settings;
 using HireGameDev.Domain.Constants;
 using HireGameDev.Domain.Enums;
 using HireGameDev.Infrastructure.Persistence.Converters;
+using HireGameDev.Infrastructure.Email;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
@@ -1495,10 +1496,10 @@ internal sealed class IdentityAuthService : IAuthService
             var encodedName = WebUtility.HtmlEncode(user.DisplayName);
             var encodedSummary = WebUtility.HtmlEncode(summaryLine);
             var htmlBody = $"""
-                <h2>Security notice for your HireGameDev account</h2>
-                <p>Hi {encodedName},</p>
-                <p>{encodedSummary}</p>
-                <p>If you made this change, no further action is required. If you did not authorize this change, reset your password immediately and contact us.</p>
+                <h2 style="margin:0 0 20px;color:#24202c;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">Security notice for your HireGameDev account</h2>
+                <p style="margin:0 0 16px;">Hi {encodedName},</p>
+                <p style="margin:0 0 16px;">{encodedSummary}</p>
+                <p style="margin:0 0 16px;">If you made this change, no further action is required. If you did not authorize this change, reset your password immediately and contact us.</p>
                 """;
             var textBody =
                 $"Hi {user.DisplayName},\n\n{summaryLine}\n\nIf you did not authorize this change, reset your password immediately.\n";
@@ -1507,7 +1508,7 @@ internal sealed class IdentityAuthService : IAuthService
                 new EmailMessage(
                     To: user.Email,
                     Subject: subject,
-                    HtmlBody: htmlBody,
+                    HtmlBody: TransactionalEmailTemplate.Wrap(htmlBody),
                     TextBody: textBody,
                     Tag: tag),
                 cancellationToken);
@@ -1534,11 +1535,11 @@ internal sealed class IdentityAuthService : IAuthService
         var accountLabel = user.AccountType == AccountType.Studio ? "studio" : "candidate";
 
         var htmlBody = $"""
-            <h2>Confirm your email address</h2>
-            <p>Hi {encodedName},</p>
-            <p>Welcome to HireGameDev! Confirm your email address to activate your {accountLabel} account:</p>
-            <p><a href="{encodedUrl}" style="display:inline-block;padding:10px 18px;background:#f5c400;color:#14130f;text-decoration:none;border-radius:8px;font-weight:600;">Confirm email</a></p>
-            <p>If you did not sign up for HireGameDev, you can ignore this message.</p>
+            <h2 style="margin:0 0 20px;color:#24202c;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">Confirm your email address</h2>
+            <p style="margin:0 0 16px;">Hi {encodedName},</p>
+            <p style="margin:0 0 16px;">Welcome to HireGameDev! Confirm your email address to activate your {accountLabel} account:</p>
+            <p style="margin:0 0 16px;"><a href="{encodedUrl}" style="display:inline-block;padding:12px 20px;background:#7047c7;color:#ffffff;text-decoration:none;border-radius:7px;font-weight:700;">Confirm email</a></p>
+            <p style="margin:0 0 16px;">If you did not sign up for HireGameDev, you can ignore this message.</p>
             """;
 
         var textBody =
@@ -1548,7 +1549,7 @@ internal sealed class IdentityAuthService : IAuthService
             new EmailMessage(
                 To: user.Email!,
                 Subject: "Confirm your HireGameDev email",
-                HtmlBody: htmlBody,
+                HtmlBody: TransactionalEmailTemplate.Wrap(htmlBody),
                 TextBody: textBody,
                 Tag: "confirm_email"),
             cancellationToken);
@@ -1584,12 +1585,12 @@ internal sealed class IdentityAuthService : IAuthService
         {
             subject = "Welcome to HireGameDev — optional password setup";
             htmlBody = $"""
-                <h2>Welcome to HireGameDev!</h2>
-                <p>Hi {encodedName},</p>
-                <p>Your HireGameDev {accountLabel} account is ready and connected to {encodedProvider}.</p>
-                <p>You can continue signing in with {encodedProvider} anytime. If you would also like to sign in directly with your email and a password, use this optional secure link:</p>
-                <p><a href="{encodedUrl}" style="display:inline-block;padding:10px 18px;background:#f5c400;color:#14130f;text-decoration:none;border-radius:8px;font-weight:600;">Set a password (optional)</a></p>
-                <p>If you prefer social sign-in only, no action is needed.</p>
+                <h2 style="margin:0 0 20px;color:#24202c;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">Welcome to HireGameDev!</h2>
+                <p style="margin:0 0 16px;">Hi {encodedName},</p>
+                <p style="margin:0 0 16px;">Your HireGameDev {accountLabel} account is ready and connected to {encodedProvider}.</p>
+                <p style="margin:0 0 16px;">You can continue signing in with {encodedProvider} anytime. If you would also like to sign in directly with your email and a password, use this optional secure link:</p>
+                <p style="margin:0 0 16px;"><a href="{encodedUrl}" style="display:inline-block;padding:12px 20px;background:#7047c7;color:#ffffff;text-decoration:none;border-radius:7px;font-weight:700;">Set a password (optional)</a></p>
+                <p style="margin:0 0 16px;">If you prefer social sign-in only, no action is needed.</p>
                 """;
             textBody =
                 $"Hi {user.DisplayName},\n\nWelcome to HireGameDev! Your {accountLabel} account is connected to {providerDisplayName ?? "your social account"}.\n\nOptional: set a password for email sign-in:\n{actionUrl}\n";
@@ -1610,11 +1611,11 @@ internal sealed class IdentityAuthService : IAuthService
                 : "Choose a new password";
 
             htmlBody = $"""
-                <h2>{heading}</h2>
-                <p>Hi {encodedName},</p>
-                <p>Use the secure link below to {(isFirstTimePasswordSetup ? "add a password to your HireGameDev account" : "reset your HireGameDev password")}:</p>
-                <p><a href="{encodedUrl}" style="display:inline-block;padding:10px 18px;background:#f5c400;color:#14130f;text-decoration:none;border-radius:8px;font-weight:600;">{buttonLabel}</a></p>
-                <p>If you did not request this email, you can safely ignore it.</p>
+                <h2 style="margin:0 0 20px;color:#24202c;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">{heading}</h2>
+                <p style="margin:0 0 16px;">Hi {encodedName},</p>
+                <p style="margin:0 0 16px;">Use the secure link below to {(isFirstTimePasswordSetup ? "add a password to your HireGameDev account" : "reset your HireGameDev password")}:</p>
+                <p style="margin:0 0 16px;"><a href="{encodedUrl}" style="display:inline-block;padding:12px 20px;background:#7047c7;color:#ffffff;text-decoration:none;border-radius:7px;font-weight:700;">{buttonLabel}</a></p>
+                <p style="margin:0 0 16px;">If you did not request this email, you can safely ignore it.</p>
                 """;
             textBody =
                 $"Hi {user.DisplayName},\n\nOpen this link to {(isFirstTimePasswordSetup ? "set" : "reset")} your HireGameDev password:\n{actionUrl}\n\nIf you did not request this, ignore this email.";
@@ -1625,7 +1626,7 @@ internal sealed class IdentityAuthService : IAuthService
             new EmailMessage(
                 To: email,
                 Subject: subject,
-                HtmlBody: htmlBody,
+                HtmlBody: TransactionalEmailTemplate.Wrap(htmlBody),
                 TextBody: textBody,
                 Tag: tag),
             cancellationToken);

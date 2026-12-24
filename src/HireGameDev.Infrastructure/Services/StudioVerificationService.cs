@@ -12,6 +12,7 @@ using HireGameDev.Domain.Entities;
 using HireGameDev.Domain.Enums;
 using HireGameDev.Domain.Rules;
 using HireGameDev.Infrastructure.Identity;
+using HireGameDev.Infrastructure.Email;
 using HireGameDev.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -1084,16 +1085,16 @@ internal sealed class StudioVerificationService : IStudioVerificationService
 
             var htmlBody = isIdentityChange
                 ? $"""
-                    <h2>Identity re-verification request received</h2>
-                    <p>Hi {encodedOwner},</p>
-                    <p>We received your request to update the verified identity for <strong>{encodedStudio}</strong> (<code>/studios/{encodedSlug}</code>).</p>
-                    <p>Your live verified studio page and badge remain active under your current details until our team completes review within 24–48 hours.</p>
+                    <h2 style="margin:0 0 20px;color:#24202c;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">Identity re-verification request received</h2>
+                    <p style="margin:0 0 16px;">Hi {encodedOwner},</p>
+                    <p style="margin:0 0 16px;">We received your request to update the verified identity for <strong>{encodedStudio}</strong> (<code>/studios/{encodedSlug}</code>).</p>
+                    <p style="margin:0 0 16px;">Your live verified studio page and badge remain active under your current details until our team completes review within 24–48 hours.</p>
                     """
                 : $"""
-                    <h2>Studio verification received</h2>
-                    <p>Hi {encodedOwner},</p>
-                    <p>We received the verification request for <strong>{encodedStudio}</strong> (<code>/studios/{encodedSlug}</code>).</p>
-                    <p>Our team reviews studio submissions within 24–48 hours. You can continue refining your studio description, logo, titles, and draft roles in the meantime.</p>
+                    <h2 style="margin:0 0 20px;color:#24202c;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">Studio verification received</h2>
+                    <p style="margin:0 0 16px;">Hi {encodedOwner},</p>
+                    <p style="margin:0 0 16px;">We received the verification request for <strong>{encodedStudio}</strong> (<code>/studios/{encodedSlug}</code>).</p>
+                    <p style="margin:0 0 16px;">Our team reviews studio submissions within 24–48 hours. You can continue refining your studio description, logo, titles, and draft roles in the meantime.</p>
                     """;
 
             var textBody = isIdentityChange
@@ -1104,7 +1105,7 @@ internal sealed class StudioVerificationService : IStudioVerificationService
                 new EmailMessage(
                     To: owner.Email!,
                     Subject: subject,
-                    HtmlBody: htmlBody,
+                    HtmlBody: TransactionalEmailTemplate.Wrap(htmlBody),
                     TextBody: textBody,
                     Tag: tag),
                 cancellationToken);
@@ -1144,13 +1145,13 @@ internal sealed class StudioVerificationService : IStudioVerificationService
                     subject = $"{studioName} is now a Verified Studio on HireGameDev";
                     tag = "studio_verification_approved";
                     var noteBlock = encodedFeedback is not null
-                        ? $"<p><strong>Note from reviewer:</strong> {encodedFeedback}</p>"
+                        ? $"<p style="margin:0 0 16px;"><strong>Note from reviewer:</strong> {encodedFeedback}</p>"
                         : string.Empty;
 
                     htmlBody = $"""
-                        <h2>Your studio is verified!</h2>
-                        <p>Hi {encodedOwner},</p>
-                        <p><strong>{encodedStudio}</strong> is now officially verified on HireGameDev. Your public studio page at <code>/studios/{encodedSlug}</code> is now live to candidates, and job publishing is unlocked.</p>
+                        <h2 style="margin:0 0 20px;color:#24202c;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">Your studio is verified!</h2>
+                        <p style="margin:0 0 16px;">Hi {encodedOwner},</p>
+                        <p style="margin:0 0 16px;"><strong>{encodedStudio}</strong> is now officially verified on HireGameDev. Your public studio page at <code>/studios/{encodedSlug}</code> is now live to candidates, and job publishing is unlocked.</p>
                         {noteBlock}
                         """;
 
@@ -1165,13 +1166,13 @@ internal sealed class StudioVerificationService : IStudioVerificationService
                     subject = $"Verified identity updated for {studioName}";
                     tag = "studio_identity_change_approved";
                     var noteBlock = encodedFeedback is not null
-                        ? $"<p><strong>Note from reviewer:</strong> {encodedFeedback}</p>"
+                        ? $"<p style="margin:0 0 16px;"><strong>Note from reviewer:</strong> {encodedFeedback}</p>"
                         : string.Empty;
 
                     htmlBody = $"""
-                        <h2>Your studio identity update is live!</h2>
-                        <p>Hi {encodedOwner},</p>
-                        <p>Your updated verified studio identity for <strong>{encodedStudio}</strong> (<code>/studios/{encodedSlug}</code>) has been approved and is now live.</p>
+                        <h2 style="margin:0 0 20px;color:#24202c;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">Your studio identity update is live!</h2>
+                        <p style="margin:0 0 16px;">Hi {encodedOwner},</p>
+                        <p style="margin:0 0 16px;">Your updated verified studio identity for <strong>{encodedStudio}</strong> (<code>/studios/{encodedSlug}</code>) has been approved and is now live.</p>
                         {noteBlock}
                         """;
 
@@ -1186,11 +1187,11 @@ internal sealed class StudioVerificationService : IStudioVerificationService
                     tag = "studio_identity_change_rejected";
 
                     htmlBody = $"""
-                        <h2>Identity update request not approved</h2>
-                        <p>Hi {encodedOwner},</p>
-                        <p>Your live verified badge and public studio page for <strong>{encodedStudio}</strong> (<code>/studios/{encodedSlug}</code>) remain active and unchanged, but your proposed identity update needs attention:</p>
-                        <blockquote style="margin:12px 0;padding:10px 14px;border-left:3px solid #f5c400;background:#f6f6f3;">{encodedFeedback}</blockquote>
-                        <p>Open <strong>Studio Workspace &rarr; Verification</strong> when you are ready to submit an updated request.</p>
+                        <h2 style="margin:0 0 20px;color:#24202c;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">Identity update request not approved</h2>
+                        <p style="margin:0 0 16px;">Hi {encodedOwner},</p>
+                        <p style="margin:0 0 16px;">Your live verified badge and public studio page for <strong>{encodedStudio}</strong> (<code>/studios/{encodedSlug}</code>) remain active and unchanged, but your proposed identity update needs attention:</p>
+                        <blockquote style="margin:12px 0;padding:10px 14px;border-left:3px solid #7047c7;background:#f5f4f8;">{encodedFeedback}</blockquote>
+                        <p style="margin:0 0 16px;">Open <strong>Studio Workspace &rarr; Verification</strong> when you are ready to submit an updated request.</p>
                         """;
 
                     textBody =
@@ -1208,11 +1209,11 @@ internal sealed class StudioVerificationService : IStudioVerificationService
                     tag = "studio_verification_changes_requested";
 
                     htmlBody = $"""
-                        <h2>Update needed for studio verification</h2>
-                        <p>Hi {encodedOwner},</p>
-                        <p>Your studio workspace <strong>{encodedStudio}</strong> {actionLabel}:</p>
-                        <blockquote style="margin:12px 0;padding:10px 14px;border-left:3px solid #f5c400;background:#f6f6f3;">{encodedFeedback}</blockquote>
-                        <p>Open <strong>Studio Workspace &rarr; Verification</strong> to update your details and resubmit.</p>
+                        <h2 style="margin:0 0 20px;color:#24202c;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">Update needed for studio verification</h2>
+                        <p style="margin:0 0 16px;">Hi {encodedOwner},</p>
+                        <p style="margin:0 0 16px;">Your studio workspace <strong>{encodedStudio}</strong> {actionLabel}:</p>
+                        <blockquote style="margin:12px 0;padding:10px 14px;border-left:3px solid #7047c7;background:#f5f4f8;">{encodedFeedback}</blockquote>
+                        <p style="margin:0 0 16px;">Open <strong>Studio Workspace &rarr; Verification</strong> to update your details and resubmit.</p>
                         """;
 
                     textBody =
@@ -1225,7 +1226,7 @@ internal sealed class StudioVerificationService : IStudioVerificationService
                 new EmailMessage(
                     To: owner.Email!,
                     Subject: subject,
-                    HtmlBody: htmlBody,
+                    HtmlBody: TransactionalEmailTemplate.Wrap(htmlBody),
                     TextBody: textBody,
                     Tag: tag),
                 cancellationToken);

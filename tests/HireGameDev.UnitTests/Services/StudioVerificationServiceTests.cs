@@ -124,7 +124,8 @@ public sealed class StudioVerificationServiceTests
         Assert.Equal(StudioVerificationStatus.Pending, firstSubmit.Value.VerificationStatus);
         Assert.Equal(StudioEmailDomainSignal.PersonalEmail, firstSubmit.Value.DomainAssessment.Signal);
         Assert.Equal(2, firstSubmit.Value.VerificationProofUrls.Count);
-        Assert.Contains(harness.EmailSender.Sent, e => e.Tag == "studio_verification_submitted");
+        Assert.Contains(harness.EmailSender.Sent, e => e.Tag == "studio_verification_submitted"
+            && e.HtmlBody.Contains("HireGameDev") && e.HtmlBody.Contains("max-width:560px"));
 
         // Duplicate submission while pending is rejected.
         var duplicateSubmit = await harness.VerificationService.SubmitForVerificationAsync(
