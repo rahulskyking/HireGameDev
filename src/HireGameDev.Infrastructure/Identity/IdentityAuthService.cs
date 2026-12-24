@@ -152,9 +152,11 @@ internal sealed class IdentityAuthService : IAuthService
                 AfterData: new { accountType = roleName, method = "email_password" }),
             cancellationToken);
 
-        await SendConfirmationEmailInternalAsync(user, command.ConfirmationLinkBaseUrl, cancellationToken);
+        var sent = await AccountEmailDelivery.TrySendAsync(
+            () => SendConfirmationEmailInternalAsync(user, command.ConfirmationLinkBaseUrl, cancellationToken),
+            "confirmation", _logger, cancellationToken);
 
-        return Result.Success(new RegisterResult(user.Id, email, ConfirmationEmailSent: true));
+        return Result.Success(new RegisterResult(user.Id, email, ConfirmationEmailSent: sent));
     }
 
     public async Task<Result> ConfirmEmailAsync(
@@ -234,7 +236,10 @@ internal sealed class IdentityAuthService : IAuthService
             return Result.Success();
         }
 
-        await SendConfirmationEmailInternalAsync(user, command.ConfirmationLinkBaseUrl, cancellationToken);
+        // Return the same result for unknown addresses and delivery failures to avoid account enumeration.
+        await AccountEmailDelivery.TrySendAsync(
+            () => SendConfirmationEmailInternalAsync(user, command.ConfirmationLinkBaseUrl, cancellationToken),
+            "confirmation resend", _logger, cancellationToken);
         return Result.Success();
     }
 
@@ -349,13 +354,15 @@ internal sealed class IdentityAuthService : IAuthService
         }
 
         var isFirstTimePasswordSetup = string.IsNullOrEmpty(user.PasswordHash);
-        await SendPasswordLinkInternalAsync(
-            user,
-            command.ResetLinkBaseUrl,
-            isFirstTimePasswordSetup,
-            isWelcomeEmail: false,
-            providerDisplayName: null,
-            cancellationToken);
+        await AccountEmailDelivery.TrySendAsync(
+            () => SendPasswordLinkInternalAsync(
+                user,
+                command.ResetLinkBaseUrl,
+                isFirstTimePasswordSetup,
+                isWelcomeEmail: false,
+                providerDisplayName: null,
+                cancellationToken),
+            "password reset", _logger, cancellationToken);
 
         return Result.Success();
     }

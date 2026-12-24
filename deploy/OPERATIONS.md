@@ -62,3 +62,13 @@ mkdir -p .github/workflows && cp deploy/github-actions/ci.yml .github/workflows/
 git add .github/workflows/ci.yml && git commit -m "chore(ci): enable GitHub Actions build and efbundle workflow" && git push
 ```
 
+
+## Transactional email: starting with Resend Free
+
+1. Create a Resend account and check its current free-plan limits and terms at https://resend.com/pricing. The free tier has a daily cap; verification, recovery and other transactional messages all consume capacity. At the cap, sends can fail; this application does not queue or automatically retry them.
+2. Add and verify a domain you control in Resend, publishing the exact DNS records Resend provides. Set `Email__FromAddress` to an address on that verified domain. A domain and hosting may have separate costs.
+3. In the protected environment file set `Email__Provider=Resend` and **`Email__ResendApiKey`** to the API key. The older example used `Email__Resend__ApiKey`; that nested name is not read by the application. Never commit or paste keys into tickets/chat. Restart the service after updating the environment.
+4. Before allowing real signups, send test candidate and studio confirmations and password resets to real test inboxes, follow each HTTPS link on the correct portal, and test resend, expiry, spam folder and an intentionally unavailable provider in staging. Dev mode only writes local HTML previews and must not be used for real email.
+5. Monitor Resend usage, bounces and application error logs; alert an operator when sending fails or quota is nearly exhausted. Provider acceptance is not proof of inbox delivery. Failed account emails are logged and users can try again; password/confirmation recovery responses stay generic to protect account privacy. An account created during an email outage remains unconfirmed and can request a new link. Set a support contact and an operational plan for an extended outage. Never log API keys or email links.
+
+This configuration does not establish production readiness; complete the other release and privacy checks in `docs/FREE_RELEASE_READINESS.md`.

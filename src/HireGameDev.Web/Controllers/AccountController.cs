@@ -133,6 +133,9 @@ public sealed class AccountController : Controller
             return View(model);
         }
 
+        if (!result.Value.ConfirmationEmailSent)
+            TempData["EmailDeliveryWarning"] = "Your account was created, but we couldn't send the verification email. Please try resending it below later.";
+
         return RedirectToAction(nameof(RegisterConfirmation), new { email = result.Value.Email, returnUrl = safeReturnUrl });
     }
 
@@ -187,7 +190,7 @@ public sealed class AccountController : Controller
             new ResendConfirmationCommand(email, confirmBaseUrl),
             cancellationToken);
 
-        TempData["StatusMessage"] = "If an unconfirmed account matches that email, a fresh confirmation link has been sent.";
+        TempData["StatusMessage"] = "If an unconfirmed account matches that email, we will try to send a fresh confirmation link. If it does not arrive, please try again later.";
         return RedirectToAction(nameof(RegisterConfirmation), new { email, returnUrl = safeReturnUrl });
     }
 
@@ -590,7 +593,7 @@ public sealed class AccountController : Controller
             new ForgotPasswordCommand(email, resetBaseUrl),
             cancellationToken);
 
-        TempData["StatusMessage"] = $"Sent a secure Set-Password link to {email}.";
+        TempData["StatusMessage"] = $"If eligible, a secure Set-Password link will be sent to {email}. If it does not arrive, please try again later.";
         return RedirectToAction(nameof(Manage));
     }
 

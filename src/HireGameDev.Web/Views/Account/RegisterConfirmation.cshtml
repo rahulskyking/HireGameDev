@@ -11,10 +11,15 @@
             <span class="c-auth-card__eyebrow">Email Verification</span>
             <h1 id="confirm-pending-heading" class="c-auth-card__title">Check your email to confirm your account</h1>
             <p class="c-auth-card__subtitle">
-                We sent a verification link to <strong>@(string.IsNullOrWhiteSpace(email) ? "your email address" : email)</strong>.
-                Click the link in that email to activate your account before signing in.
+                Check <strong>@(string.IsNullOrWhiteSpace(email) ? "your email address" : email)</strong> for a verification link.
+                Click the link to activate your account before signing in.
             </p>
         </header>
+
+        @if (TempData["EmailDeliveryWarning"] is string emailWarning && !string.IsNullOrWhiteSpace(emailWarning))
+        {
+            <div class="c-alert c-alert--info" role="alert">@emailWarning</div>
+        }
 
         @if (TempData["StatusMessage"] is string statusMessage && !string.IsNullOrWhiteSpace(statusMessage))
         {
