@@ -56,6 +56,15 @@ else
             </form>
             <div class="premium-hero-links"><span>Explore</span>@foreach (var term in new[] { "Unity", "Unreal Engine", "Game Designer" }) { <a href="@(jobsPath + "?Keyword=" + Uri.EscapeDataString(term))">@term <span aria-hidden="true">↗</span></a> }</div>
         </div>
+        <aside class="premium-hero-paths" aria-label="Choose your path">
+            <p class="premium-hero-paths__label">YOUR NEXT STEP</p>
+            <h2>Made for the people behind games.</h2>
+            <p>Whether you’re looking for your next role or growing a team, start with the workspace that fits.</p>
+            <div class="premium-hero-paths__links">
+                <a href="@(ViewData["JobsRegisterUrl"] as string ?? "/Account/Register?type=candidate")"><span><strong>For candidates</strong><small>Build your profile and find roles</small></span><span aria-hidden="true">↗</span></a>
+                <a href="@(ViewData["StudioRegisterUrl"] as string ?? "/Account/Register?type=studio")"><span><strong>For studios</strong><small>Set up your hiring workspace</small></span><span aria-hidden="true">↗</span></a>
+            </div>
+        </aside>
         <div class="premium-hero-caption" aria-hidden="true"><span>THE CRAFT BEHIND THE PLAY</span><span>HIREGAMEDEV</span></div>
     </section>
 

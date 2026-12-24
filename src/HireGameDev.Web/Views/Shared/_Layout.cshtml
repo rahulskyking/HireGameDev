@@ -93,7 +93,7 @@
     <link rel="stylesheet" href="~/css/navigation-shell.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site-design-trial.css" asp-append-version="true" />
 </head>
-<body class="@((hasCandidateRole || hasStudioRole) ? "has-bottom-nav" : null) @(hasWorkspaceNav ? "has-workspace-nav" : null) @(hasStudioRole ? "has-studio-shell" : null) @(isAnonymousMarketplace ? "home-landing" : null)">
+<body class="@((hasCandidateRole || hasStudioRole) ? "has-bottom-nav" : null) @(hasWorkspaceNav ? "has-workspace-nav" : null) @(hasStudioRole ? "has-studio-shell" : null) @(hasCandidateRole ? "has-candidate-shell" : null) @(hasAdminRole ? "has-admin-shell" : null) @(isAnonymousMarketplace ? "home-landing" : null)">
     <a class="c-skip-link" href="#main-content">Skip to main content</a>
 
     <header class="c-navbar">
@@ -264,6 +264,15 @@
         {
             <aside class="studio-desktop-sidebar" aria-label="Studio workspace">
                 <div class="studio-sidebar-inner"><div class="studio-sidebar-head"><strong class="tree-label">Studio workspace</strong><button type="button" class="studio-sidebar-toggle" data-studio-sidebar-toggle aria-expanded="true" aria-label="Collapse studio sidebar">‹</button></div><nav aria-label="Studio navigation"><partial name="_StudioTreeNav" /></nav></div>
+            </aside>
+        }
+        @if (hasCandidateRole || hasAdminRole)
+        {
+            <aside class="workspace-desktop-sidebar" aria-label="@(hasAdminRole ? "Administration" : "Candidate workspace")">
+                <div class="workspace-desktop-sidebar__inner">
+                    <div class="workspace-desktop-sidebar__heading">@(hasAdminRole ? "Administration" : "Candidate workspace")</div>
+                    <nav class="workspace-nav" aria-label="@(hasAdminRole ? "Administration navigation" : "Candidate navigation")"><partial name="_PrimaryWorkspaceNav" /></nav>
+                </div>
             </aside>
         }
         <main id="main-content" role="main" class="l-main">

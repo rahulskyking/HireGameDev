@@ -6,12 +6,12 @@
     <header class="p-sg-section">
         <div class="p-hero__eyebrow">
             <span class="p-hero__dot" aria-hidden="true"></span>
-            <span>Development Only &middot; Blueprint v2.0 Design System</span>
+            <span>Development only &middot; HireGameDev design system</span>
         </div>
-        <h1>Neon Yellow + Obsidian Component Library</h1>
+        <h1>HireGameDev component library</h1>
         <p class="u-muted">
-            Canonical Phase 0 component inventory built on <code>tokens.css</code>, <code>base.css</code>, and <code>components.css</code>.
-            Every foreground/background pair across Light and Dark themes is verified against W3C WCAG 2.1 AA/AAA luminance formulas.
+            Shared component inventory built on <code>tokens.css</code>, <code>base.css</code>, and <code>components.css</code>.
+            Use this page to review shared components in both light and dark themes.
         </p>
     </header>
 
@@ -23,13 +23,13 @@
         </div>
 
         <div class="p-sg-grid-2">
-            @foreach (var previewTheme in new[] { ("light", "Light Surface (#ffffff / #f6f6f3)"), ("dark", "Obsidian Dark (#0b0b0c / #151517)") })
+            @foreach (var previewTheme in new[] { ("light", "Light surface"), ("dark", "Dark surface") })
             {
                 <div class="p-sg-theme-box" data-theme="@previewTheme.Item1">
                     <div>
                         <span class="u-mono u-muted">@previewTheme.Item1.ToUpperInvariant()</span>
                         <h3>@previewTheme.Item2</h3>
-                        <p class="c-hint">Muted copy stays crisp across surfaces while primary Neon Yellow CTAs maintain AAA legibility.</p>
+                        <p class="c-hint">Review readable text, primary actions and status indicators across both themes.</p>
                     </div>
 
                     <div class="c-btn-group">
@@ -71,84 +71,18 @@
         </div>
     </section>
 
-    <!-- 2. WCAG 2.1 Contrast Verification Matrix -->
+    <!-- 2. Contrast guidance -->
     <section class="p-sg-section" aria-labelledby="sg-wcag">
         <div class="p-sg-section__head">
-            <h2 id="sg-wcag">2. Verified WCAG 2.1 Contrast Ratios</h2>
-            <p class="c-hint">Calculated from relative luminance across worst-case surfaces (<code>--surface</code> / <code>--surface-2</code> + alpha-composited subtle fills).</p>
-        </div>
-
-        <div class="c-table-wrap">
-            <table class="c-table">
-                <thead>
-                    <tr>
-                        <th scope="col">UI Role / Token Pair</th>
-                        <th scope="col" class="c-table__num">Light Ratio</th>
-                        <th scope="col" class="c-table__num">Dark Ratio</th>
-                        <th scope="col" class="c-table__num">WCAG Target</th>
-                        <th scope="col">Grade</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Primary Text (<code>--text</code> on <code>--surface-2</code>)</td>
-                        <td class="c-table__num">15.69:1</td>
-                        <td class="c-table__num">14.97:1</td>
-                        <td class="c-table__num">&ge; 4.5:1</td>
-                        <td><span class="c-badge c-badge--success">AAA Pass</span></td>
-                    </tr>
-                    <tr>
-                        <td>Muted Text (<code>--text-muted</code> on <code>--surface-2</code>)</td>
-                        <td class="c-table__num">6.40:1</td>
-                        <td class="c-table__num">6.43:1</td>
-                        <td class="c-table__num">&ge; 4.5:1</td>
-                        <td><span class="c-badge c-badge--success">AA Pass</span></td>
-                    </tr>
-                    <tr>
-                        <td>Primary Neon Button (<code>--on-accent</code> on <code>--accent</code>)</td>
-                        <td class="c-table__num">11.31:1</td>
-                        <td class="c-table__num">15.52:1</td>
-                        <td class="c-table__num">&ge; 4.5:1</td>
-                        <td><span class="c-badge c-badge--success">AAA Pass</span></td>
-                    </tr>
-                    <tr>
-                        <td>Solid Danger Button (<code>--on-danger</code> on <code>--danger-solid</code>)</td>
-                        <td class="c-table__num">5.77:1</td>
-                        <td class="c-table__num">7.09:1</td>
-                        <td class="c-table__num">&ge; 4.5:1</td>
-                        <td><span class="c-badge c-badge--success">AA / AAA Pass</span></td>
-                    </tr>
-                    <tr>
-                        <td>Status Badges (<code>--*-ink</code> on <code>--*-subtle</code>)</td>
-                        <td class="c-table__num">5.18–6.04:1</td>
-                        <td class="c-table__num">5.56–9.64:1</td>
-                        <td class="c-table__num">&ge; 4.5:1</td>
-                        <td><span class="c-badge c-badge--success">AA / AAA Pass</span></td>
-                    </tr>
-                    <tr>
-                        <td>Input / Button Border (<code>--control-border</code> on <code>--surface</code>)</td>
-                        <td class="c-table__num">3.23:1</td>
-                        <td class="c-table__num">3.57:1</td>
-                        <td class="c-table__num">&ge; 3.0:1</td>
-                        <td><span class="c-badge c-badge--success">1.4.11 Pass</span></td>
-                    </tr>
-                    <tr>
-                        <td>Disabled Controls (<code>--disabled-text</code> on <code>--disabled-bg</code> + dashed border)</td>
-                        <td class="c-table__num">4.61:1</td>
-                        <td class="c-table__num">4.71:1</td>
-                        <td class="c-table__num">Legible + Distinct</td>
-                        <td><span class="c-badge c-badge--success">AA Legible</span></td>
-                    </tr>
-                </tbody>
-            </table>
+            <h2 id="sg-wcag">2. Colour and contrast</h2>
+            <p class="c-hint">Inspect the samples above in both themes. Contrast depends on the active tokens and component state; verify changes with the automated contrast checks and in the browser.</p>
         </div>
     </section>
 
-    <!-- 3. Color Swatches & Typography -->
     <section class="p-sg-section" aria-labelledby="sg-tokens">
         <div class="p-sg-section__head">
             <h2 id="sg-tokens">3. Active Theme Tokens &amp; Typography</h2>
-            <p class="c-hint">Self-hosted <code>Manrope</code> headings, <code>DM Sans</code> body copy, and Indian compensation notation (<code>₹ LPA</code>).</p>
+            <p class="c-hint">Self-hosted <code>Inter</code> typography, theme-aware surfaces and purple accents.</p>
         </div>
 
         <div class="p-sg-swatches">
@@ -170,7 +104,7 @@
             <div class="p-sg-swatch">
                 <div class="p-sg-swatch__chip" style="background: var(--accent);"></div>
                 <strong class="u-mono">--accent</strong>
-                <span class="c-hint">Neon Yellow CTA</span>
+                <span class="c-hint">Purple primary action</span>
             </div>
             <div class="p-sg-swatch">
                 <div class="p-sg-swatch__chip" style="background: var(--success);"></div>
@@ -189,7 +123,7 @@
             <h2>H2 Section &middot; Shipped Credits &amp; Studio Verification</h2>
             <h3>H3 Card Title &middot; Bengaluru &middot; Hybrid &middot; <span class="c-comp-pill">₹ 24–36 LPA</span></h3>
             <p class="u-muted" style="margin: 0;">
-                Body 16px (<code>DM Sans</code>) — Structured hiring signal built on playable builds, shipped titles, and verified studio domains rather than keyword stuffing.
+                Body copy (<code>Inter</code>) — Structured hiring signal built on playable builds, shipped titles, and verified studio domains rather than keyword stuffing.
             </p>
         </div>
     </section>
