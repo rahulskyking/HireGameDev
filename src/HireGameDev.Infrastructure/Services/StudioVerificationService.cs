@@ -1145,7 +1145,7 @@ internal sealed class StudioVerificationService : IStudioVerificationService
                     subject = $"{studioName} is now a Verified Studio on HireGameDev";
                     tag = "studio_verification_approved";
                     var noteBlock = encodedFeedback is not null
-                        ? $"<p style="margin:0 0 16px;"><strong>Note from reviewer:</strong> {encodedFeedback}</p>"
+                        ? $"<p style=\"margin:0 0 16px;\"><strong>Note from reviewer:</strong> {encodedFeedback}</p>"
                         : string.Empty;
 
                     htmlBody = $"""
@@ -1166,7 +1166,7 @@ internal sealed class StudioVerificationService : IStudioVerificationService
                     subject = $"Verified identity updated for {studioName}";
                     tag = "studio_identity_change_approved";
                     var noteBlock = encodedFeedback is not null
-                        ? $"<p style="margin:0 0 16px;"><strong>Note from reviewer:</strong> {encodedFeedback}</p>"
+                        ? $"<p style=\"margin:0 0 16px;\"><strong>Note from reviewer:</strong> {encodedFeedback}</p>"
                         : string.Empty;
 
                     htmlBody = $"""
