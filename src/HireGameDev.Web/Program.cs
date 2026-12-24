@@ -3,6 +3,8 @@ using HireGameDev.Application.Abstractions.Auth;
 using HireGameDev.Application.Abstractions.ReferenceData;
 using HireGameDev.Application.Abstractions.Settings;
 using HireGameDev.Infrastructure;
+using HireGameDev.Infrastructure.Email;
+using Microsoft.Extensions.Options;
 using HireGameDev.Web.Authorization;
 using HireGameDev.Web.Portals;
 using HireGameDev.Web.RateLimiting;
@@ -18,7 +20,7 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    // Optional git-ignored local secrets override (for Resend API key, Google/GitHub OAuth client secrets, etc.)
+    // Optional git-ignored local override, loaded after environment variables and user secrets.
     builder.Configuration.AddJsonFile(
         $"appsettings.{builder.Environment.EnvironmentName}.local.json",
         optional: true,
@@ -52,6 +54,15 @@ try
     builder.Services.AddHealthChecks();
 
     var app = builder.Build();
+
+    // Log configuration state only, never API keys, sender addresses or message content.
+    var emailOptions = app.Services.GetRequiredService<IOptions<EmailOptions>>().Value;
+    app.Logger.LogInformation("Email provider selected at startup: {EmailProvider}. Restart after changing providers.", emailOptions.Provider);
+    if (string.Equals(emailOptions.Provider, "Brevo", StringComparison.OrdinalIgnoreCase) &&
+        string.IsNullOrWhiteSpace(emailOptions.BrevoApiKey))
+        app.Logger.LogWarning("Brevo API key is missing. Configure Email:BrevoApiKey in a protected local setting or environment variable.");
+    if (app.Environment.IsDevelopment() && string.Equals(emailOptions.Provider, "Dev", StringComparison.OrdinalIgnoreCase))
+        app.Logger.LogWarning("Email provider Dev only writes local previews; it does not call Brevo. Set Email:Provider to Brevo and restart to send real email.");
 
     await using (var scope = app.Services.CreateAsyncScope())
     {

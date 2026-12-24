@@ -63,11 +63,30 @@ git add .github/workflows/ci.yml && git commit -m "chore(ci): enable GitHub Acti
 ```
 
 
+## Local development with Brevo
+
+The base configuration now selects Brevo; a Development override may still select `Dev`. To send real mail locally, create the git-ignored `src/HireGameDev.Web/appsettings.Development.local.json` (do not add secrets to source control):
+
+```json
+{
+  "Email": {
+    "Provider": "Brevo",
+    "FromAddress": "your-verified-sender@example.com",
+    "FromName": "HireGameDev",
+    "BrevoApiKey": "YOUR_PRIVATE_BREVO_API_KEY"
+  }
+}
+```
+
+Use a Brevo API key, an activated transactional account and a verified sender; replace the placeholders locally. The optional local file is loaded **after** environment variables and user secrets, and therefore overrides them. It is per-environment: the file above applies only when `ASPNETCORE_ENVIRONMENT=Development`. Restart after changes; the sender is selected during startup. The startup log identifies the selected provider and warns about a missing Brevo key without printing secrets. Explicitly set `Email:Provider` to `Dev` to use local previews rather than real mail.
+
+Trigger a request with a new email/password signup or resend for an unconfirmed account. Existing registration emails do not trigger a new signup. Password reset sends only for an active, confirmed account. API acceptance is not inbox delivery: inspect Brevo's transactional logs and spam folder. Check activation, sender verification, quota and the server's public outbound IP if an IP allowlist is enabled. A localhost link must be opened on the computer running the app. Do not paste API keys, addresses or verification links into support requests. The app and migrations still require a configured local database.
+
 ## Transactional email: starting with Brevo Free
 
 1. Create a Brevo account and check the current free plan and terms at https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans. Request activation of transactional sending if needed. The daily quota is shared across emails, including marketing. Domain and hosting may have separate costs.
 2. Verify the sender and authenticate a domain you control with Brevo, publishing the DNS records Brevo provides. Set `Email__FromAddress` to an address on that domain. Never use the SMTP login as the sender address.
-3. In the protected environment file set `Email__Provider=Brevo` and `Email__BrevoApiKey` to a Brevo **API key** (not an SMTP key). Never commit or paste keys into tickets/chat. Restart after changing configuration. Production config defaults to Brevo; an existing environment variable overrides that default, so check the deployed environment.
+3. In the protected environment file set `Email__Provider=Brevo` and `Email__BrevoApiKey` to a Brevo **API key** (not an SMTP key). Never commit or paste keys into tickets/chat. Restart after changing configuration. Production config defaults to Brevo; check deployed environment and any higher-priority local overrides.
 4. Before allowing real signups, test candidate and studio confirmations and password resets in actual inboxes; follow each HTTPS link on the correct portal. Test resends, expiry, spam folder and an unavailable provider in staging. Dev mode only writes local previews and must not be used for real email.
 5. Monitor Brevo usage, bounces, queued messages and application errors; set up operational alerts for failures and quota pressure. API acceptance is not inbox delivery. Brevo may queue transactional emails after the daily limit; a delayed verification or reset link can expire, so users may need to request a fresh one. The application itself does not queue or automatically retry. Failed account emails are logged and users can retry; recovery responses remain generic. Establish a support contact and outage plan. Never log API keys or email links.
 
