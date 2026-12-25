@@ -47,7 +47,7 @@ else
         <div class="premium-hero-content">
             <p class="premium-kicker"><span></span> MADE FOR THE PEOPLE WHO MAKE GAMES</p>
             <h1 id="premium-heading">Great games<br />start with <em>you.</em></h1>
-            <p class="premium-intro">Find your next role in games. Or find the people to bring your next world to life.</p>
+            <p class="premium-intro">Explore game development jobs, showcase your work, or find the people to build your next game.</p>
             <form class="premium-search" action="@jobsPath" method="get" role="search" aria-label="Search jobs">
                 <label class="u-sr-only" for="premium-job-search">Search by role, skill or studio</label>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
@@ -57,9 +57,9 @@ else
             <div class="premium-hero-links"><span>Explore</span>@foreach (var term in new[] { "Unity", "Unreal Engine", "Game Designer" }) { <a href="@(jobsPath + "?Keyword=" + Uri.EscapeDataString(term))">@term <span aria-hidden="true">↗</span></a> }</div>
         </div>
         <aside class="premium-hero-paths" aria-label="Choose your path">
-            <p class="premium-hero-paths__label">YOUR NEXT STEP</p>
-            <h2>Made for the people behind games.</h2>
-            <p>Whether you’re looking for your next role or growing a team, start with the workspace that fits.</p>
+            <p class="premium-hero-paths__label">GET STARTED</p>
+            <h2>Choose your path.</h2>
+            <p>Find a role or build your team in a workspace made for games.</p>
             <div class="premium-hero-paths__links">
                 <a href="@(ViewData["JobsRegisterUrl"] as string ?? "/Account/Register?type=candidate")"><span><strong>For candidates</strong><small>Build your profile and find roles</small></span><span aria-hidden="true">↗</span></a>
                 <a href="@(ViewData["StudioRegisterUrl"] as string ?? "/Account/Register?type=studio")"><span><strong>For studios</strong><small>Set up your hiring workspace</small></span><span aria-hidden="true">↗</span></a>
@@ -91,7 +91,7 @@ else
                     <h3>@job.Role</h3><p class="premium-example-meta">@job.Mode · @job.Location &nbsp;·&nbsp; @job.Type &nbsp;·&nbsp; @job.Experience</p>
                     <div class="premium-example-skills">@foreach (var skill in job.Skills) { <span>@skill</span> }</div>
                     <div class="premium-example-bottom"><strong>@job.Salary</strong><span>Illustrative pay</span></div>
-                    <details class="premium-example-details"><summary>Example details</summary><p>@job.Specialty</p><a href="@jobsUrl">Browse real jobs ↗</a></details>
+                    <details class="premium-example-details"><summary>Example details<span class="u-sr-only"> for @job.Role at @job.Company</span></summary><p>@job.Specialty</p><a href="@jobsUrl">Browse real jobs ↗</a></details>
                 </article>
             }
         </div>
@@ -105,7 +105,7 @@ else
                     <h3>@sample.Headline</h3><p class="premium-example-meta">@sample.Experience experience · @sample.Location<br />@sample.Remote</p>
                     <div class="premium-example-skills">@foreach (var skill in sample.Skills) { <span>@skill</span> }</div>
                     <p class="premium-example-highlight">@sample.Highlight</p>
-                    <details class="premium-example-details"><summary>Example details</summary><p>@sample.Experience experience in @sample.Discipline. @sample.Remote.</p></details>
+                    <details class="premium-example-details"><summary>Example details<span class="u-sr-only"> for @sample.Name</span></summary><p>@sample.Experience experience in @sample.Discipline. @sample.Remote.</p></details>
                 </article>
             }
         </div>
