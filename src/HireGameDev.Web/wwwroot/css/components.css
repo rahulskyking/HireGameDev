@@ -829,6 +829,14 @@
   color: var(--on-accent);
 }
 
+/* The uploader switches between a photo and its fallback with the hidden attribute.
+   Component display rules otherwise override the browser's default [hidden] styling. */
+.c-avatar[hidden],
+.c-entity-mark[hidden],
+.c-btn[data-avatar-clear][hidden] {
+  display: none;
+}
+
 .c-avatar {
   display: block;
   width: 56px;
