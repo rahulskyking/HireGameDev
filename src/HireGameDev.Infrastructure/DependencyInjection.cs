@@ -195,14 +195,14 @@ public static class DependencyInjection
         else if (storageProvider.Equals("CloudflareR2", StringComparison.OrdinalIgnoreCase) ||
                  storageProvider.Equals("R2", StringComparison.OrdinalIgnoreCase))
         {
-            throw new NotSupportedException(
-                "Storage:Provider 'CloudflareR2' is reserved for the future S3-compatible CloudflareR2StorageService adapter (ADR-016). " +
-                "Use 'Local' in M1.6 until Cloudflare R2 credentials and adapter are enabled.");
+            var r2Options = configuration.GetSection(StorageOptions.SectionName).Get<StorageOptions>() ?? new StorageOptions();
+            CloudflareR2StorageService.ValidateOptions(r2Options.CloudflareR2);
+            services.AddSingleton<IFileStorageService, CloudflareR2StorageService>();
         }
         else
         {
             throw new InvalidOperationException(
-                $"Unsupported Storage:Provider '{storageProvider}'. Expected 'Local' (or future 'CloudflareR2').");
+                $"Unsupported Storage:Provider '{storageProvider}'. Expected 'Local' or 'CloudflareR2'.");
         }
 
         services.AddSingleton<IImageProcessor, ImageSharpImageProcessor>();

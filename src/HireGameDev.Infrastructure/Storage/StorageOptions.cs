@@ -3,14 +3,14 @@ namespace HireGameDev.Infrastructure.Storage;
 /// <summary>
 /// Configuration for provider-independent object storage (ADR-016).
 /// Supports <c>Local</c> storage outside <c>wwwroot</c> now and clean config-driven cutover
-/// to S3-compatible <c>CloudflareR2</c> later without touching feature services or PostgreSQL keys.
+/// to S3-compatible <c>CloudflareR2</c> without touching feature services or PostgreSQL keys.
 /// </summary>
 public sealed class StorageOptions
 {
     public const string SectionName = "Storage";
 
     /// <summary>
-    /// Active storage backend: <c>Local</c> (default) or <c>CloudflareR2</c> (future S3-compatible adapter).
+    /// Active storage backend: <c>Local</c> (default) or <c>CloudflareR2</c> (S3-compatible adapter).
     /// </summary>
     public string Provider { get; set; } = "Local";
 
@@ -35,8 +35,7 @@ public sealed class LocalStorageOptions
 }
 
 /// <summary>
-/// Reserved S3-compatible configuration shape for future <c>CloudflareR2StorageService</c> migration (ADR-016).
-/// Not wired in M1.6.
+/// Cloudflare R2 configuration. Both buckets remain private; public objects are served via the application.
 /// </summary>
 public sealed class CloudflareR2StorageOptions
 {
@@ -52,5 +51,6 @@ public sealed class CloudflareR2StorageOptions
 
     public string PublicBucket { get; set; } = string.Empty;
 
+    // Reserved for a future explicitly configured public CDN; not used by the R2 adapter.
     public string PublicBaseUrl { get; set; } = string.Empty;
 }

@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const read = p => fs.readFileSync(p, 'utf8');
+const service = read('src/HireGameDev.Infrastructure/Storage/CloudflareR2StorageService.cs');
+const di = read('src/HireGameDev.Infrastructure/DependencyInjection.cs');
+const options = JSON.parse(read('src/HireGameDev.Web/appsettings.json'));
+assert.equal(options.Storage.Provider, 'Local');
+assert.match(di, /AddSingleton<IFileStorageService, CloudflareR2StorageService>/);
+assert.match(service, /StorageVisibility\.Private => _privateBucket/);
+assert.match(service, /StorageVisibility\.Public => _publicBucket/);
+assert.match(service, /"\/Media\/Public"/);
+assert.match(service, /ForcePathStyle = true/);
+assert.match(service, /DisablePayloadSigning = true/);
+assert.match(service, /DisableDefaultChecksumValidation = true/);
+assert.doesNotMatch(service, /GetPreSignedURL/);
+console.log('R2 storage configuration checks passed.');
