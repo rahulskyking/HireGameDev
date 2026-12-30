@@ -3,7 +3,7 @@
 <section class="p-sg-stack ui-refresh">
     <a asp-controller="Admin" asp-action="Index">← Admin console</a>
     <h1>Recommendation settings</h1>
-    <p>Choose separate thresholds for jobs suggested to Candidates and candidates suggested to Studios. These do not change match scores, access, discoverability, verification or application eligibility. At least one listed skill must still meet the job requirement.</p>
+    <p>Choose separate thresholds for jobs suggested to Candidates and candidates suggested to Studios. These do not change match scores, access, discoverability, verification or application eligibility. At least one listed skill must still meet the job requirement. Scores now include unknown applicable criteria without awarding points, so existing thresholds may yield fewer suggestions; review them before changing either threshold.</p>
     <p>Changes apply to new requests; other application instances can take up to one minute to refresh their settings. Values are provisional and have not been validated for real personal data.</p>
     @if (TempData["RecommendationPolicyMessage"] is string message) { <p role="status">@message</p> }
     <form asp-action="Update" method="post" class="c-card c-form">
