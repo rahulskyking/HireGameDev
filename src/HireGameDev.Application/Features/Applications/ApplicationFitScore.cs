@@ -7,7 +7,8 @@ namespace HireGameDev.Application.Features.Applications;
 public sealed record FitCriterion(string Label, string Explanation, decimal Weight, decimal? Fraction);
 public sealed record ApplicationFitScore(int? Percentage, int Coverage, IReadOnlyList<FitCriterion> Criteria)
 {
-    public const string Version = "1";
+    // Score calculation version; snapshot input AlgorithmVersion remains independent.
+    public const string Version = "2";
     public static ApplicationFitScore? Create(CandidateApplicationSnapshot? candidate, JobApplicationSnapshot? job)
     {
         var inputs = job?.MatchInputs;
@@ -30,7 +31,7 @@ public sealed record ApplicationFitScore(int? Percentage, int Coverage, IReadOnl
                 : inputs.SameCity == true ? "Candidate and job are in the same city" : "Location needs a conversation";
             criteria.Add(new("Work preferences", text, 15m, result));
         }
-        return MatchScoreMath.Calculate(criteria);
+        return MatchScoreMath.Calculate(criteria, includeUnknownInScore: true);
     }
 
     private static void AddSkills(List<FitCriterion> items, string group, decimal weight,

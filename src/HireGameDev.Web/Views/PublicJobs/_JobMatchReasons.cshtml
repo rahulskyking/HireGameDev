@@ -9,9 +9,9 @@
 <section class="jb-match-reasons" aria-labelledby="job-match-heading">
     <div class="jb-match-heading">
         <div><h2 id="job-match-heading">Your profile match</h2><p>Based on your current profile and this job.</p></div>
-        <div class="jb-match-score">@if (Model.Percentage.HasValue) { <strong>@Model.Percentage%</strong><small>of assessed criteria</small> } else { <strong>Not enough information</strong> }</div>
+        <div class="jb-match-score">@if (Model.Percentage.HasValue) { <strong>@Model.Percentage%</strong><small>profile match</small> } else { <strong>Not enough information</strong> }</div>
     </div>
-    <p class="jb-match-coverage">@Model.Coverage% of applicable criteria assessed. Missing information is excluded from the score, not treated as a mismatch.</p>
+    <p class="jb-match-coverage">@Model.Coverage% of applicable criteria assessed. Missing information earns no points yet; it does not mean the requirement is not met.</p>
     @if (Model.Coverage < 70 && Model.Percentage.HasValue) { <p class="jb-match-coverage">Coverage is limited; the score may change as more information is added.</p> }
     @if (skills.Length > 0)
     {
@@ -25,6 +25,6 @@
     {
         <div class="jb-match-other"><h3>Other factors</h3><ul>@foreach (var item in otherCriteria) { <li><strong>@item.Label</strong><span>@item.Explanation</span></li> }</ul></div>
     }
-    <details class="jb-match-method"><summary>How the score works</summary><p>Required skills count for 45%, preferred skills 15%, minimum experience 25%, and work preferences 15%. Unspecified job criteria are excluded. Unknown information reduces coverage but is excluded from the score. This comparison is not a prediction or an automatic hiring decision.</p></details>
+    <details class="jb-match-method"><summary>How the score works</summary><p>Required skills count for 45%, preferred skills 15%, minimum experience 25%, and work preferences 15%. Unspecified job criteria are excluded. Unknown information earns no points yet and reduces coverage; it is not a confirmed mismatch. Below-level skills earn no points. This comparison is not a prediction or an automatic hiring decision.</p></details>
     <p class="jb-match-profile"><a asp-controller="Candidate" asp-action="Profile">Update your profile →</a> <span>Your submitted application uses a saved snapshot.</span></p>
 </section>
