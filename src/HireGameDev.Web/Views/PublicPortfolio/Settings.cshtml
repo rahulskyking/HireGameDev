@@ -1,0 +1,51 @@
+@model PublicPortfolioSettings
+@{
+    ViewData["Title"] = "Public profile";
+    var fields = Model.Fields;
+    var options = new (PublicPortfolioFields Field, string Title, string Detail)[] {
+        (PublicPortfolioFields.Name, "Name", "Required for your public profile and readable link."),
+        (PublicPortfolioFields.Headline, "Headline", "Your professional headline."),
+        (PublicPortfolioFields.Photo, "Photo", "Your current profile photo."),
+        (PublicPortfolioFields.Location, "City", "Your city only, not your address."),
+        (PublicPortfolioFields.About, "About", "Your profile introduction."),
+        (PublicPortfolioFields.Skills, "Skills", "All skills on your profile."),
+        (PublicPortfolioFields.Experience, "Experience", "Your work history and descriptions."),
+        (PublicPortfolioFields.Games, "Game credits", "Your game credits; NDA masking is retained."),
+        (PublicPortfolioFields.Portfolio, "Portfolio links", "All links on your profile."),
+        (PublicPortfolioFields.Availability, "Availability", "Your current job-search availability.")
+    };
+}
+@section Styles { <link rel="stylesheet" href="~/css/public-portfolio.css" asp-append-version="true" /> }
+<div class="public-settings">
+    <a class="public-back" asp-controller="Candidate" asp-action="Profile">← Back to profile</a>
+    <header class="public-settings-head"><div><p class="public-eyebrow">YOUR PORTFOLIO</p><h1>Public profile</h1><p>Share your work with anyone, on or off HireGameDev.</p></div><span class="public-status @(Model.Published ? "is-live" : "")">@(Model.Published ? "● Live" : "● Not published")</span></header>
+    @if (TempData["StatusMessage"] is string status) { <div class="c-alert c-alert--success" role="status">@status</div> }
+    @if (TempData["ErrorMessage"] is string error) { <div class="c-alert c-alert--danger" role="alert">@error</div> }
+    <div class="public-settings-grid">
+        <section class="public-panel">
+            <h2>Choose what to share</h2>
+            <p>Select the sections visitors can see. Your name is required and appears in your link. The link stays the same if your name changes.</p>
+            <form asp-action="SaveFields" method="post">
+                <fieldset class="public-fields"><legend class="public-sr-only">Public profile sections</legend>
+                @foreach (var option in options) {
+                    var isChecked = fields.HasFlag(option.Field) || (Model.Slug is null && option.Field == PublicPortfolioFields.Name);
+                    <label class="public-field"><input type="checkbox" name="fields" value="@option.Field" checked="@isChecked" /><span><strong>@option.Title</strong><small>@option.Detail</small></span></label>
+                }
+                </fieldset>
+                <p class="public-note">Selected sections show your current profile, including new items you add later. If live, saved changes appear immediately. Review your text and links for personal information before sharing.</p>
+                <button type="submit" class="c-btn c-btn--primary">Save selection</button>
+            </form>
+        </section>
+        <aside class="public-side">
+            <section class="public-panel"><h2>Your share link</h2>
+                @if (Model.Slug is not null) { <p class="public-link">@ViewData["ShareUrl"]</p><p>@(Model.Published ? "Anyone with this link can view your profile." : "This link will work after you publish.")</p> }
+                else { <p>Save your selection to create your link.</p> }
+                <div class="public-actions"><a asp-action="Preview" class="c-btn c-btn--secondary">Preview saved selection</a>
+                @if (Model.Published) { <form asp-action="Publish" method="post"><input type="hidden" name="published" value="false" /><button class="c-btn c-btn--secondary" type="submit">Unpublish</button></form> }
+                else if (Model.Slug is not null) { <form asp-action="Publish" method="post"><input type="hidden" name="published" value="true" /><button class="c-btn c-btn--primary" type="submit">Publish profile</button></form> }
+                </div>
+            </section>
+            <section class="public-panel public-privacy"><h2>Your privacy</h2><p>Public sharing is separate from studio discovery. Your email, phone, compensation, applications and account settings are never included.</p><p>We ask search engines not to index this page. Anyone with the link can still share or copy it; unpublishing cannot remove copies already made.</p></section>
+        </aside>
+    </div>
+</div>

@@ -231,6 +231,7 @@ public static class DependencyInjection
         services.AddScoped<ICandidateCompletenessCalculator, CandidateCompletenessCalculator>();
         services.AddScoped<IEvidenceService, EvidenceService>();
         services.AddScoped<ICandidateProfileService, CandidateProfileService>();
+        services.AddScoped<IPublicPortfolioService, PublicPortfolioService>();
         services.AddScoped<ICandidatePhotoService, CandidatePhotoService>();
         services.AddScoped<ICandidateSkillsService, CandidateSkillsService>();
         services.AddScoped<ICandidateBackgroundService, CandidateBackgroundService>();

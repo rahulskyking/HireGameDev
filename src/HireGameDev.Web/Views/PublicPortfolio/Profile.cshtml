@@ -1,0 +1,28 @@
+@model PublicPortfolioPage
+@{
+    var preview = ViewData["IsPreview"] is true;
+    ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Name) ? "Public profile" : $"{Model.Name} · Portfolio";
+    var photoUrl = preview ? Url.Action("CandidateAvatar", "Media", new { candidateId = Model.CandidateId }) : Url.Action("Photo", "PublicPortfolio", new { slug = ViewData["PublicSlug"] });
+}
+@section Styles { <link rel="stylesheet" href="~/css/public-portfolio.css" asp-append-version="true" /> }
+<article class="public-profile">
+    @if (preview) { <div class="public-preview" role="status"><span>Preview of your saved public selection. This page is private.</span><a asp-action="Settings">Edit selection</a></div> }
+    <header class="public-hero">
+        <div class="public-hero-top"><span class="public-eyebrow">DEVELOPER PORTFOLIO</span><span class="public-brand">HireGameDev</span></div>
+        <div class="public-identity">
+            @if (Model.HasPhoto) { <img class="public-avatar" src="@photoUrl" alt="" /> }
+            <div><h1>@(Model.Name ?? "Your name")</h1>@if (!string.IsNullOrWhiteSpace(Model.Headline)) { <p class="public-headline">@Model.Headline</p> }
+                @if (!string.IsNullOrWhiteSpace(Model.Location) || !string.IsNullOrWhiteSpace(Model.Availability)) { <p class="public-meta">@Model.Location @if (!string.IsNullOrWhiteSpace(Model.Location) && !string.IsNullOrWhiteSpace(Model.Availability)) { <span>·</span> } @Model.Availability</p> }
+            </div>
+        </div>
+    </header>
+    <div class="public-body">
+        @if (!string.IsNullOrWhiteSpace(Model.About)) { <section class="public-section"><p class="public-eyebrow">A LITTLE ABOUT ME</p><h2>About</h2><p class="public-prose">@Model.About</p></section> }
+        @if (Model.Skills.Count > 0) { <section class="public-section"><p class="public-eyebrow">WHAT I WORK WITH</p><h2>Skills</h2><div class="public-tags">@foreach (var skill in Model.Skills) { <span>@skill</span> }</div></section> }
+        @if (Model.Experience.Count > 0) { <section class="public-section"><p class="public-eyebrow">THE JOURNEY SO FAR</p><h2>Experience</h2><div class="public-list">@foreach (var item in Model.Experience) { <div class="public-item"><div><h3>@item.Title</h3><p>@item.Company</p></div><span>@item.Start.ToString("MMM yyyy") — @(item.Current ? "Present" : item.End?.ToString("MMM yyyy") ?? "—")</span>@if (!string.IsNullOrWhiteSpace(item.Description)) { <p class="public-prose public-description">@item.Description</p> }</div> }</div></section> }
+        @if (Model.Games.Count > 0) { <section class="public-section"><p class="public-eyebrow">PROJECTS &amp; CREDITS</p><h2>Games</h2><div class="public-cards">@foreach (var game in Model.Games) { <div class="public-work"><span class="public-work-mark" aria-hidden="true">✳</span><h3>@game.Name</h3><p>@game.Role · @game.Studio</p>@if (game.Year.HasValue) { <small>@game.Year</small> }</div> }</div></section> }
+        @if (Model.Links.Count > 0) { <section class="public-section"><p class="public-eyebrow">EXPLORE MORE</p><h2>Portfolio</h2><div class="public-list">@foreach (var link in Model.Links) { <a class="public-external" href="@link.Url" target="_blank" rel="noopener noreferrer nofollow"><span>@link.Title</span><span aria-hidden="true">↗</span></a> }</div></section> }
+        @if (preview && Model.Name is null) { <p>Save your field selection to see your public profile preview.</p> }
+    </div>
+    <footer class="public-footer">Created on <strong>HireGameDev</strong></footer>
+</article>

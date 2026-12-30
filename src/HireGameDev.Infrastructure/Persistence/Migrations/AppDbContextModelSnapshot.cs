@@ -406,6 +406,10 @@ namespace HireGameDev.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(6,2)")
                         .HasColumnName("expected_ctc_lpa");
 
+                    b.Property<string>("PublicPortfolioSlug").HasColumnType("text").HasColumnName("public_portfolio_slug");
+                    b.Property<bool>("PublicPortfolioPublished").ValueGeneratedOnAdd().HasColumnType("boolean").HasColumnName("public_portfolio_published").HasDefaultValueSql("false");
+                    b.Property<int>("PublicPortfolioFields").ValueGeneratedOnAdd().HasColumnType("integer").HasColumnName("public_portfolio_fields").HasDefaultValueSql("0");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasColumnType("text")
@@ -513,6 +517,8 @@ namespace HireGameDev.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(3,1)")
                         .HasColumnName("years_experience")
                         .HasDefaultValueSql("0.0");
+
+                    b.HasIndex("PublicPortfolioSlug").IsUnique().HasDatabaseName("ix_candidate_profiles_public_portfolio_slug");
 
                     b.HasKey("Id")
                         .HasName("pk_candidate_profiles");

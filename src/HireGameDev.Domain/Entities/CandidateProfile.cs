@@ -9,6 +9,11 @@ public sealed class CandidateProfile : IAuditableEntity, ISoftDeletable
 
     public Guid UserId { get; set; }
 
+    // Independent, explicit opt-in for public portfolio sharing.
+    public string? PublicPortfolioSlug { get; set; }
+    public bool PublicPortfolioPublished { get; set; }
+    public int PublicPortfolioFields { get; set; }
+
     public string FullName { get; set; } = string.Empty;
 
     public string Headline { get; set; } = string.Empty;

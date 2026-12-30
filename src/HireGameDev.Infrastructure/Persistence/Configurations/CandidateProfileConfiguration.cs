@@ -80,6 +80,11 @@ internal sealed class CandidateProfileConfiguration : IEntityTypeConfiguration<C
         builder.Property(c => c.UserId)
             .IsRequired();
 
+        builder.Property(c => c.PublicPortfolioSlug).HasColumnType("text");
+        builder.Property(c => c.PublicPortfolioPublished).HasDefaultValueSql("false");
+        builder.Property(c => c.PublicPortfolioFields).HasDefaultValueSql("0");
+        builder.HasIndex(c => c.PublicPortfolioSlug).IsUnique().HasDatabaseName("ix_candidate_profiles_public_portfolio_slug");
+
         builder.Property(c => c.FullName)
             .HasColumnType("text")
             .IsRequired();
