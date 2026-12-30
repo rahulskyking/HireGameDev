@@ -2,131 +2,106 @@
 @inject IPortalNavigator PortalNavigator
 @{
     ViewData["Title"] = "Game developer jobs and studio hiring";
-    var isAnonymous = User.Identity?.IsAuthenticated != true;
-    ViewData["AnonymousMarketplace"] = isAnonymous;
+    // Everyone sees this page, signed in or not. The flag selects the landing theme and footer in _Layout.
+    ViewData["AnonymousMarketplace"] = true;
     var jobsUrl = ViewData["JobsUrl"] as string ?? "/jobs";
     var studioUrl = ViewData["StudioUrl"] as string ?? "/for-studios";
     var jobsPath = PortalNavigator.BuildPortalUrl(PortalSite.Jobs, Context, "/jobs");
-    // Homepage-only illustrative content. Search and other platform pages use their normal data.
-    var examples = new[] {
-        new { Company = "Moonfern Games", Initial = "M", Role = "Senior Unity Developer", Location = "Bengaluru", Mode = "Hybrid", Type = "Full-time", Experience = "5–8 years", Salary = "₹18–28 LPA", Skills = new[] { "Unity", "C#", "Gameplay" }, Specialty = "Indie adventure games" },
-        new { Company = "Copper Kite Interactive", Initial = "C", Role = "3D Character Artist", Location = "Pune", Mode = "Remote", Type = "Full-time", Experience = "3–5 years", Salary = "₹12–20 LPA", Skills = new[] { "Blender", "ZBrush", "Maya" }, Specialty = "Character art & animation" },
-        new { Company = "Pixel Banyan Studio", Initial = "P", Role = "Gameplay Programmer", Location = "Hyderabad", Mode = "Hybrid", Type = "Full-time", Experience = "4–7 years", Salary = "₹16–25 LPA", Skills = new[] { "Unreal Engine", "C++", "AI" }, Specialty = "Action & multiplayer" },
-        new { Company = "Lumen Lotus Games", Initial = "L", Role = "Game Designer", Location = "Mumbai", Mode = "Remote", Type = "Contract", Experience = "3–6 years", Salary = "₹10–18 LPA", Skills = new[] { "Level Design", "Systems", "Unity" }, Specialty = "Puzzle & narrative games" }
+    // Demo content only: fictional jobs and people, labelled as demo on the page.
+    var demoJobs = new[] {
+        new { Role = "Senior Unity Developer", Studio = "Moonfern Games", Place = "Bengaluru, hybrid", Salary = "₹18–28 LPA" },
+        new { Role = "3D Character Artist", Studio = "Copper Kite Interactive", Place = "Remote", Salary = "₹14–20 LPA" },
+        new { Role = "Gameplay Programmer", Studio = "Pixel Banyan Studio", Place = "Hyderabad, hybrid", Salary = "₹17–25 LPA" },
+        new { Role = "Game Designer", Studio = "Lumen Lotus Games", Place = "Mumbai, onsite", Salary = "₹12–18 LPA" }
     };
-    var samples = new[] {
-        new { Name = "Ananya Rao", Headline = "Senior Unity Developer", Discipline = "Programming", Experience = "7 years", Location = "Bengaluru", Remote = "Open to remote", Skills = new[] { "Unity", "C#", "Gameplay" }, Highlight = "Built a co-op adventure prototype." },
-        new { Name = "Arjun Mehta", Headline = "3D Character Artist", Discipline = "Art & Tech Art", Experience = "5 years", Location = "Pune", Remote = "Open to remote", Skills = new[] { "Blender", "ZBrush", "Maya" }, Highlight = "Created character art for an action game." },
-        new { Name = "Kavya Nair", Headline = "Game Designer", Discipline = "Game Design", Experience = "6 years", Location = "Hyderabad", Remote = "Open to remote", Skills = new[] { "Level Design", "Systems", "Unity" }, Highlight = "Designed levels for a puzzle adventure." },
-        new { Name = "Rohan Desai", Headline = "Technical Artist", Discipline = "Art & Tech Art", Experience = "8 years", Location = "Mumbai", Remote = "Open to remote", Skills = new[] { "Houdini", "Shaders", "VFX" }, Highlight = "Created procedural game environments." }
+    var demoPeople = new[] {
+        new { Name = "Ananya Rao", Craft = "Unity developer", Detail = "7 years, Bengaluru", Photo = "ananya" },
+        new { Name = "Arjun Mehta", Craft = "3D character artist", Detail = "5 years, Pune", Photo = "arjun" },
+        new { Name = "Kavya Nair", Craft = "Game designer", Detail = "6 years, Hyderabad", Photo = "kavya" },
+        new { Name = "Rohan Desai", Craft = "Technical artist", Detail = "8 years, Mumbai", Photo = "rohan" }
     };
-    var categories = new[] {
-        ("Programming", "Programming", "Gameplay, engines & tools", "M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14"),
-        ("Art", "Art & animation", "Characters, worlds & VFX", "M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4h-.5a1.5 1.5 0 0 1 0-3H16a5 5 0 0 0 5-5c0-3.3-4-6-9-6ZM7.5 10h.01M10 6.8h.01M15 7h.01"),
-        ("Design", "Game design", "Systems, levels & stories", "M12 3 3 8l9 5 9-5-9-5ZM3 8v8l9 5 9-5V8M12 13v8"),
-        ("Audio", "Audio", "Sound, music & implementation", "M9 18V5l10-2v13M9 18a3 2 0 1 1-3-2 3 2 0 0 1 3 2Zm10-2a3 2 0 1 1-3-2 3 2 0 0 1 3 2Z"),
-        ("Qa", "Quality assurance", "Testing, quality & performance", "M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3ZM8.5 12l2.3 2.3 4.7-4.7"),
-        ("Production", "Production", "Projects, people & operations", "M4 5h16v15H4V5Zm4-2v4m8-4v4M4 9h16M8 13h3m-3 3h6")
+    var crafts = new[] {
+        new { Value = "Programming", Label = "Programming" },
+        new { Value = "Art", Label = "Art" },
+        new { Value = "Design", Label = "Game design" },
+        new { Value = "Audio", Label = "Audio" },
+        new { Value = "Qa", Label = "QA" },
+        new { Value = "Production", Label = "Production" }
     };
 }
 @section Styles {
-    <link rel="stylesheet" href="~/css/home-simple.css" asp-append-version="true" />
-    @if (isAnonymous) {
-        <link rel="stylesheet" href="~/css/home-marketplace.css" asp-append-version="true" />
-        <link rel="stylesheet" href="~/css/premium-home.css" asp-append-version="true" />
-    }
+    <link rel="stylesheet" href="~/css/home-marketplace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
 }
-@if (!isAnonymous)
-{
-    <partial name="_HomeExisting" model="Model" />
-}
-else
-{
-<div class="premium-home">
-    <section class="premium-hero" aria-labelledby="premium-heading">
-        <div class="premium-hero-content">
-            <p class="premium-kicker"><span></span> MADE FOR THE PEOPLE WHO MAKE GAMES</p>
-            <h1 id="premium-heading">Great games<br />start with <em>you.</em></h1>
-            <p class="premium-intro">Explore game development jobs, showcase your work, or find the people to build your next game.</p>
-            <form class="premium-search" action="@jobsPath" method="get" role="search" aria-label="Search jobs">
-                <label class="u-sr-only" for="premium-job-search">Search by role, skill or studio</label>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
-                <input id="premium-job-search" name="Keyword" maxlength="100" placeholder="Role, skill or studio" />
-                <button type="submit">Find jobs <span aria-hidden="true">↗</span></button>
-            </form>
-            <div class="premium-hero-links"><span>Explore</span>@foreach (var term in new[] { "Unity", "Unreal Engine", "Game Designer" }) { <a href="@(jobsPath + "?Keyword=" + Uri.EscapeDataString(term))">@term <span aria-hidden="true">↗</span></a> }</div>
-        </div>
-        <aside class="premium-hero-paths" aria-label="Choose your path">
-            <p class="premium-hero-paths__label">GET STARTED</p>
-            <h2>Choose your path.</h2>
-            <p>Find a role or build your team in a workspace made for games.</p>
-            <div class="premium-hero-paths__links">
-                <a href="@(ViewData["JobsRegisterUrl"] as string ?? "/Account/Register?type=candidate")"><span><strong>For candidates</strong><small>Build your profile and find roles</small></span><span aria-hidden="true">↗</span></a>
-                <a href="@(ViewData["StudioRegisterUrl"] as string ?? "/Account/Register?type=studio")"><span><strong>For studios</strong><small>Set up your hiring workspace</small></span><span aria-hidden="true">↗</span></a>
+<div class="landing">
+    <section class="landing-hero" aria-labelledby="landing-title">
+        <div class="landing-hero__copy">
+            <h1 id="landing-title">Build games.<br />Get hired.</h1>
+            <p>Game jobs from verified studios, with the salary always shown.</p>
+            <div class="landing-actions">
+                <a class="landing-btn landing-btn--main" href="@jobsUrl">Find a job</a>
+                <a class="landing-btn" href="@studioUrl">Hire talent</a>
             </div>
-        </aside>
-        <div class="premium-hero-caption" aria-hidden="true"><span>THE CRAFT BEHIND THE PLAY</span><span>HIREGAMEDEV</span></div>
+        </div>
+        <div class="landing-stage" data-landing-stage>
+            <canvas role="img" aria-label="A 3D game controller built from small purple blocks"></canvas>
+            <button type="button" class="landing-motion" data-landing-motion hidden>Pause animation</button>
+        </div>
+    </section>
+    <section class="landing-section" aria-labelledby="landing-people">
+        <div class="landing-head">
+            <h2 id="landing-people">People who make games</h2>
+            <p><span class="landing-demo">Demo</span> Sample profiles. <a href="@studioUrl">Start hiring</a></p>
+        </div>
+        <ul class="landing-people">
+            @foreach (var person in demoPeople)
+            {
+                <li>
+                    <div class="landing-people__photo"><img src="~/images/demo-talent-@(person.Photo).jpg" alt="" width="600" height="600" loading="lazy" /></div>
+                    <h3>@person.Name</h3>
+                    <p>@person.Craft</p>
+                    <p>@person.Detail</p>
+                </li>
+            }
+        </ul>
     </section>
 
-    <div class="premium-intro-strip"><span>FOR THE WORLDS WE MAKE</span><p>One industry. <strong>Many ways to make your mark.</strong></p><a href="@jobsUrl">Explore opportunities <span aria-hidden="true">↗</span></a></div>
-
-    <section class="premium-section" aria-labelledby="premium-disciplines">
-        <div class="premium-section-heading"><div><p class="premium-label">01 &nbsp; / &nbsp; EXPLORE YOUR CRAFT</p><h2 id="premium-disciplines">Find your place<br /><span>in the process.</span></h2></div><div><p>From the first line of code to the final frame, there’s a place for your craft in games.</p><a href="@jobsUrl" class="premium-text-link">Browse all jobs <span aria-hidden="true">↗</span></a></div></div>
-        <div class="premium-discipline-grid">
-            @foreach (var (value, label, description, icon) in categories) {
-                <a class="premium-discipline" href="@(jobsPath + "?Category=" + value)">
-                    <span class="premium-discipline-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="@icon" /></svg></span>
-                    <span class="premium-discipline-copy"><strong>@label</strong><small>@description</small></span><span class="premium-arrow" aria-hidden="true">↗</span>
-                </a>
+    <section class="landing-section" id="why-hgd" aria-labelledby="landing-crafts">
+        <div class="landing-head"><h2 id="landing-crafts">Pick your craft</h2></div>
+        <div class="landing-crafts">
+            @foreach (var craft in crafts)
+            {
+                <a href="@(jobsPath + "?Category=" + craft.Value)">@craft.Label</a>
             }
         </div>
     </section>
-
-    <section class="premium-section premium-examples" aria-labelledby="premium-jobs-heading">
-        <div class="premium-section-heading"><div><p class="premium-label">EXAMPLE OPPORTUNITIES</p><h2 id="premium-jobs-heading">Imagine your<br /><span>next role.</span></h2></div><div><p>These are fictional examples, not live listings. Browse jobs to find real opportunities.</p><a href="@jobsUrl" class="premium-text-link">Browse real jobs <span aria-hidden="true">↗</span></a></div></div>
-        <div class="premium-example-grid premium-job-grid">
-            @foreach (var job in examples) {
-                <article class="premium-example-card">
-                    <div class="premium-example-top"><span class="premium-monogram" aria-hidden="true">@job.Initial</span><div><strong>@job.Company</strong><small>Example studio</small></div><span class="premium-example-badge">Example</span></div>
-                    <h3>@job.Role</h3><p class="premium-example-meta">@job.Mode · @job.Location &nbsp;·&nbsp; @job.Type &nbsp;·&nbsp; @job.Experience</p>
-                    <div class="premium-example-skills">@foreach (var skill in job.Skills) { <span>@skill</span> }</div>
-                    <div class="premium-example-bottom"><strong>@job.Salary</strong><span>Illustrative pay</span></div>
-                    <details class="premium-example-details"><summary>Example details<span class="u-sr-only"> for @job.Role at @job.Company</span></summary><p>@job.Specialty</p><a href="@jobsUrl">Browse real jobs ↗</a></details>
-                </article>
+    <section class="landing-section" aria-labelledby="landing-jobs">
+        <div class="landing-head">
+            <h2 id="landing-jobs">Jobs worth switching for</h2>
+            <p><span class="landing-demo">Demo</span> Sample jobs. <a href="@jobsUrl">See live jobs</a></p>
+        </div>
+        <ul class="landing-jobs">
+            @foreach (var job in demoJobs)
+            {
+                <li>
+                    <div><h3>@job.Role</h3><p>@job.Studio</p></div>
+                    <span class="landing-jobs__place">@job.Place</span>
+                    <strong>@job.Salary</strong>
+                </li>
             }
-        </div>
-    </section>
-    <section class="premium-section premium-examples" aria-labelledby="premium-people-heading">
-        <div class="premium-section-heading"><div><p class="premium-label">EXAMPLE PROFILES</p><h2 id="premium-people-heading">The craft behind<br /><span>the games.</span></h2></div><div><p>Fictional examples showing how game professionals can present their work.</p><a href="@studioUrl" class="premium-text-link">Explore studio hiring <span aria-hidden="true">↗</span></a></div></div>
-        <div class="premium-example-grid premium-profile-grid">
-            @foreach (var sample in samples) {
-                <article class="premium-example-card premium-person-card">
-                    <div class="premium-example-top"><span class="premium-avatar" aria-hidden="true">@sample.Name[0]</span><div><strong>@sample.Name</strong><small>@sample.Discipline</small></div><span class="premium-example-badge">Example</span></div>
-                    <h3>@sample.Headline</h3><p class="premium-example-meta">@sample.Experience experience · @sample.Location<br />@sample.Remote</p>
-                    <div class="premium-example-skills">@foreach (var skill in sample.Skills) { <span>@skill</span> }</div>
-                    <p class="premium-example-highlight">@sample.Highlight</p>
-                    <details class="premium-example-details"><summary>Example details<span class="u-sr-only"> for @sample.Name</span></summary><p>@sample.Experience experience in @sample.Discipline. @sample.Remote.</p></details>
-                </article>
-            }
-        </div>
+        </ul>
     </section>
 
-    <section class="premium-section premium-paths" id="why-hgd" aria-labelledby="premium-paths-heading">
-        <div class="premium-section-heading"><div><p class="premium-label">02 &nbsp; / &nbsp; YOUR NEXT MOVE</p><h2 id="premium-paths-heading">Built for both sides<br /><span>of the story.</span></h2></div><div><p>A focused place for game professionals and the studios looking for their skills.</p></div></div>
-        <div class="premium-path-grid">
-            <article class="premium-path premium-path-candidate"><div class="premium-path-top"><span>FOR GAME PROFESSIONALS</span><span aria-hidden="true">01</span></div><div class="premium-path-body"><div class="premium-path-symbol" aria-hidden="true">✳</div><h3>Your work deserves<br />to be seen.</h3><p>Build a profile around your skills, experience and portfolio. Explore opportunities that fit your craft.</p><a href="@jobsUrl">Explore jobs <span aria-hidden="true">↗</span></a></div></article>
-            <article class="premium-path premium-path-studio"><div class="premium-path-top"><span>FOR STUDIOS</span><span aria-hidden="true">02</span></div><div class="premium-path-body"><div class="premium-path-symbol" aria-hidden="true">✦</div><h3>Make something<br />great together.</h3><p>Create your studio profile, publish opportunities and manage hiring in your workspace.</p><a href="@studioUrl">Explore studio hiring <span aria-hidden="true">↗</span></a></div></article>
+
+
+    <section class="landing-quote" aria-label="Closing thought">
+        <p>Every great game starts with someone who decided to make it.</p>
+        <div class="landing-actions">
+            <a class="landing-btn landing-btn--main" href="@jobsUrl">Find a job</a>
+            <a class="landing-btn" href="@studioUrl">Hire talent</a>
         </div>
     </section>
-
-    <section class="premium-steps premium-section" aria-labelledby="premium-steps-heading">
-        <div class="premium-section-heading"><div><p class="premium-label">03 &nbsp; / &nbsp; THE WAY FORWARD</p><h2 id="premium-steps-heading">Less noise.<br /><span>More making.</span></h2></div><div><p>From finding your place to taking the next step, keep the focus on the work that matters.</p></div></div>
-        <div class="premium-steps-grid"><article><span>01</span><h3>Show your craft</h3><p>Share your skills, experience and work in a profile.</p></article><article><span>02</span><h3>Explore opportunities</h3><p>Browse roles by discipline, skill or studio.</p></article><article><span>03</span><h3>Take the next step</h3><p>Find a role or start building your studio’s team.</p></article></div>
-    </section>
-
-    <section class="premium-final" aria-labelledby="premium-final-heading"><div><p class="premium-label">READY WHEN YOU ARE</p><h2 id="premium-final-heading">Your next chapter<br />starts here<span>.</span></h2><p>Make your next move in the world of games.</p></div><div class="premium-final-actions"><a href="@(ViewData["JobsRegisterUrl"] as string ?? "/Account/Register")">Create a candidate account <span aria-hidden="true">↗</span></a><a href="@(ViewData["StudioRegisterUrl"] as string ?? "/Account/Register?type=studio")">Create a studio account <span aria-hidden="true">↗</span></a></div></section>
 </div>
-}
 @section Scripts {
-    @if (isAnonymous) { <script src="~/js/home-marketplace.js" asp-append-version="true" defer></script> }
+    <script src="~/js/landing.js" asp-append-version="true" defer></script>
 }
